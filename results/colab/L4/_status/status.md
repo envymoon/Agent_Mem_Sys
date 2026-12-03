@@ -1,12 +1,12 @@
-# L4  2026-12-03 05:31:27Z  (running)
+# L4  2026-12-03 05:41:53Z  (idle (queue empty))
 
-- code `cafde2c Colab status: setup for ablate_stall + q14b_kv`, runtime up 1.31 h (~3.0 CU)
-- queue: ['l1', 'score budget # after l1', 'lme', 'score budget # after lme', 'kprof', 'l1 # async', 'score budget # after async l1', 'lme # async', 'score budget # after async lme', 'kprof # retry', 'l1 # async retry', 'score budget # after async l1 retry', 'lme # async retry', 'score budget # after async lme retry', 'ablate_stall', 'q14b_kv']  done: ['pilot', 'l1', 'score budget # after l1', 'lme', 'score budget # after lme', 'kprof # retry', 'l1 # async retry', 'score budget # after async l1 retry', 'lme # async retry', 'score budget # after async lme retry', 'ablate_stall']  gave up: ['kprof', 'l1 # async', 'score budget # after async l1', 'lme # async', 'score budget # after async lme']
-- now: line `q14b_kv` attempt 1, run `q14b_mem0-pg_noprefix_t50`, suite alive True, last write 0.1 min ago
-- finished runs (58): ablate_stall_gptoss20b_mem0-pg_graph0_json0_t20, ablate_stall_gptoss20b_mem0-pg_graph0_json1_t20, ablate_stall_gptoss20b_mem0-pg_graph1_json0_t20, ablate_stall_gptoss20b_mem0-pg_graph1_json1_t20, kprof_gptoss20b_mem0-local_async_think5, kprof_gptoss20b_mem0-pg_async_think5, kprof_gptoss20b_mem0-qdrant_async_think5, kprof_gptoss20b_rag-pg_async_think5, kv_q14b_ram0, kv_q14b_ram8192, l1_gptoss20b_graphiti_sync_t100, l1_gptoss20b_graphiti_sync_t20, l1_gptoss20b_mem0-local_async_think5_t100, l1_gptoss20b_mem0-local_sync_t100, l1_gptoss20b_mem0-local_sync_t20, l1_gptoss20b_mem0-pg_async_think5_t100, l1_gptoss20b_mem0-pg_sync_t100, l1_gptoss20b_mem0-pg_sync_t20, l1_gptoss20b_mem0-qdrant_async_think5_t100, l1_gptoss20b_mem0-qdrant_sync_t100, l1_gptoss20b_mem0-qdrant_sync_t20, l1_gptoss20b_rag-pg_async_think5_t100, l1_gptoss20b_rag-pg_sync_t100, l1_gptoss20b_rag-pg_sync_t20, lme_gptoss20b_graphiti_i0_t60, lme_gptoss20b_mem0-local_i0_t60, lme_gptoss20b_mem0-local_i233_t0, lme_gptoss20b_mem0-local_i233_t0_async_think5, lme_gptoss20b_mem0-local_i366_t0, lme_gptoss20b_mem0-local_i366_t0_async_think5, lme_gptoss20b_mem0-local_i70_t0, lme_gptoss20b_mem0-local_i70_t0_async_think5, lme_gptoss20b_mem0-pg_i0_t60, lme_gptoss20b_mem0-pg_i233_t0, lme_gptoss20b_mem0-pg_i233_t0_async_think5, lme_gptoss20b_mem0-pg_i366_t0, lme_gptoss20b_mem0-pg_i366_t0_async_think5, lme_gptoss20b_mem0-pg_i70_t0, lme_gptoss20b_mem0-pg_i70_t0_async_think5, lme_gptoss20b_mem0-qdrant_i0_t60, lme_gptoss20b_mem0-qdrant_i233_t0, lme_gptoss20b_mem0-qdrant_i233_t0_async_think5, lme_gptoss20b_mem0-qdrant_i366_t0, lme_gptoss20b_mem0-qdrant_i366_t0_async_think5, lme_gptoss20b_mem0-qdrant_i70_t0, lme_gptoss20b_mem0-qdrant_i70_t0_async_think5, lme_gptoss20b_rag-pg_i0_t60, lme_gptoss20b_rag-pg_i233_t0, lme_gptoss20b_rag-pg_i233_t0_async_think5, lme_gptoss20b_rag-pg_i366_t0, lme_gptoss20b_rag-pg_i366_t0_async_think5, lme_gptoss20b_rag-pg_i70_t0, lme_gptoss20b_rag-pg_i70_t0_async_think5, q14b_mem0-pg_base_t50, q14b_mem0-pg_tight_ram0_t50, q14b_mem0-pg_tight_ram8192_t50, q14b_rag-pg_base_t50, rates_q14b
-- backup: {'mode': 'download+ack', 'ok': True, 'why': '90 acked', 'missing': ['ablate_stall_gptoss20b_mem0-pg_graph0_json0_t20', 'ablate_stall_gptoss20b_mem0-pg_graph0_json1_t20', 'ablate_stall_gptoss20b_mem0-pg_graph1_json0_t20', 'ablate_stall_gptoss20b_mem0-pg_graph1_json1_t20', 'kv_q14b_ram0', 'kv_q14b_ram8192', 'q14b_mem0-pg_base_t50', 'q14b_mem0-pg_tight_ram0_t50', 'q14b_mem0-pg_tight_ram8192_t50', 'q14b_rag-pg_base_t50', 'rates_q14b']}
-- stop: None; 1.17 h since start, cap 5.0 h
-- disk free 211.3 GB, RAM avail 46.8 GB, GPU NVIDIA L4, 96 %, 17668 MiB, 23034 MiB, 71.96 W
+- code `8026c39 Colab L4: ablate_stall (4 cells), q14b rates/kv_tier, 4 of 5 q14b runs`, runtime up 1.48 h (~3.4 CU)
+- queue: ['l1', 'score budget # after l1', 'lme', 'score budget # after lme', 'kprof', 'l1 # async', 'score budget # after async l1', 'lme # async', 'score budget # after async lme', 'kprof # retry', 'l1 # async retry', 'score budget # after async l1 retry', 'lme # async retry', 'score budget # after async lme retry', 'ablate_stall', 'q14b_kv']  done: ['pilot', 'l1', 'score budget # after l1', 'lme', 'score budget # after lme', 'kprof # retry', 'l1 # async retry', 'score budget # after async l1 retry', 'lme # async retry', 'score budget # after async lme retry', 'ablate_stall', 'q14b_kv']  gave up: ['kprof', 'l1 # async', 'score budget # after async l1', 'lme # async', 'score budget # after async lme']
+- now: line `None` attempt 0, run `None`, suite alive False, last write 0.5 min ago
+- finished runs (59): ablate_stall_gptoss20b_mem0-pg_graph0_json0_t20, ablate_stall_gptoss20b_mem0-pg_graph0_json1_t20, ablate_stall_gptoss20b_mem0-pg_graph1_json0_t20, ablate_stall_gptoss20b_mem0-pg_graph1_json1_t20, kprof_gptoss20b_mem0-local_async_think5, kprof_gptoss20b_mem0-pg_async_think5, kprof_gptoss20b_mem0-qdrant_async_think5, kprof_gptoss20b_rag-pg_async_think5, kv_q14b_ram0, kv_q14b_ram8192, l1_gptoss20b_graphiti_sync_t100, l1_gptoss20b_graphiti_sync_t20, l1_gptoss20b_mem0-local_async_think5_t100, l1_gptoss20b_mem0-local_sync_t100, l1_gptoss20b_mem0-local_sync_t20, l1_gptoss20b_mem0-pg_async_think5_t100, l1_gptoss20b_mem0-pg_sync_t100, l1_gptoss20b_mem0-pg_sync_t20, l1_gptoss20b_mem0-qdrant_async_think5_t100, l1_gptoss20b_mem0-qdrant_sync_t100, l1_gptoss20b_mem0-qdrant_sync_t20, l1_gptoss20b_rag-pg_async_think5_t100, l1_gptoss20b_rag-pg_sync_t100, l1_gptoss20b_rag-pg_sync_t20, lme_gptoss20b_graphiti_i0_t60, lme_gptoss20b_mem0-local_i0_t60, lme_gptoss20b_mem0-local_i233_t0, lme_gptoss20b_mem0-local_i233_t0_async_think5, lme_gptoss20b_mem0-local_i366_t0, lme_gptoss20b_mem0-local_i366_t0_async_think5, lme_gptoss20b_mem0-local_i70_t0, lme_gptoss20b_mem0-local_i70_t0_async_think5, lme_gptoss20b_mem0-pg_i0_t60, lme_gptoss20b_mem0-pg_i233_t0, lme_gptoss20b_mem0-pg_i233_t0_async_think5, lme_gptoss20b_mem0-pg_i366_t0, lme_gptoss20b_mem0-pg_i366_t0_async_think5, lme_gptoss20b_mem0-pg_i70_t0, lme_gptoss20b_mem0-pg_i70_t0_async_think5, lme_gptoss20b_mem0-qdrant_i0_t60, lme_gptoss20b_mem0-qdrant_i233_t0, lme_gptoss20b_mem0-qdrant_i233_t0_async_think5, lme_gptoss20b_mem0-qdrant_i366_t0, lme_gptoss20b_mem0-qdrant_i366_t0_async_think5, lme_gptoss20b_mem0-qdrant_i70_t0, lme_gptoss20b_mem0-qdrant_i70_t0_async_think5, lme_gptoss20b_rag-pg_i0_t60, lme_gptoss20b_rag-pg_i233_t0, lme_gptoss20b_rag-pg_i233_t0_async_think5, lme_gptoss20b_rag-pg_i366_t0, lme_gptoss20b_rag-pg_i366_t0_async_think5, lme_gptoss20b_rag-pg_i70_t0, lme_gptoss20b_rag-pg_i70_t0_async_think5, q14b_mem0-pg_base_t50, q14b_mem0-pg_noprefix_t50, q14b_mem0-pg_tight_ram0_t50, q14b_mem0-pg_tight_ram8192_t50, q14b_rag-pg_base_t50, rates_q14b
+- backup: {'mode': 'download+ack', 'ok': True, 'why': '101 acked', 'missing': ['q14b_mem0-pg_noprefix_t50']}
+- stop: None; 1.35 h since start, cap 5.0 h
+- disk free 211.3 GB, RAM avail 47.2 GB, GPU NVIDIA L4, 0 %, 16056 MiB, 23034 MiB, 32.39 W
 
 ## problems
 
@@ -20,15 +20,11 @@ none
     [2026-12-03 04:39:21Z] start 'ablate_stall' attempt 1/3 at cafde2c Colab status: setup for ablate_stall + q14b_kv
     [2026-12-03 04:49:51Z] finished 'ablate_stall'
     [2026-12-03 04:49:52Z] start 'q14b_kv' attempt 1/3 at cafde2c Colab status: setup for ablate_stall + q14b_kv
+    [2026-12-03 05:41:52Z] finished 'q14b_kv'
+    [2026-12-03 05:41:53Z] queue empty at 8026c39 Colab L4: ablate_stall (4 cells), q14b rates/kv_tier, 4 of 5 q14b runs; waiting up to 15 min for new lines in colab/queue.txt
 
 ## suite.log (tail)
 
-    L= 12288 rep2 recompute=9498 gpu=54 ram=1270(cache_n=12287) ssd_cold=1157 ssd_warm=949 ms kv=1920MB
-    | L | recompute | gpu hit | RAM cache | SSD cold | SSD warm | save | KV MB |
-    |---|---|---|---|---|---|---|---|
-    | 1024 | 619 | 41 | 145 | 139 | 125 | 257 | 160 |
-    | 2048 | 1284 | 42 | 248 | 232 | 199 | 480 | 320 |
-    | 4096 | 2711 | 44 | 456 | 442 | 362 | 719 | 640 |
     | 8192 | 5821 | 50 | 866 | 830 | 706 | 1380 | 1280 |
     | 12288 | 9512 | 55 | 1272 | 1157 | 949 | 4937 | 1920 |
     /root/llama.cpp/build/bin/llama-server -m /root/models/Qwen3-14B-Q4_K_M.gguf --alias local --port 8000 --host 127.0.0.1 -c 32768 -np 1 -ngl 99 -ctk f16 -ctv f16 -fa on --fit off --kv-unified --cache-ram 0 --slot-save-path /opt/svc/data/kv_slots/ --metrics --jinja --no-webui -t 12 -lv 4 --load-mode auto
@@ -83,3 +79,9 @@ none
     {"load_wall_s": 6.27185320854187, "offloaded": "41/41", "buffers_mib": {"model:CPU_Mapped": 417.3, "model:CUDA0": 8161.8, "KV:CUDA0": 5120.0, "compute:CUDA0": 174.3, "compute:CUDA_Host": 72.3}, "n_ctx_slot": 32768}
     proxy up
     [05:30:19] === q14b_mem0-pg_noprefix_t50 (mem0-pg) PROFILE=q14b
+    [05:41:11] done q14b_mem0-pg_noprefix_t50: {"n_turns": 50, "n_qa": 0, "count": 94, "total_s": 621.9219494449999}
+    /root/llama.cpp/build/bin/llama-server -m /root/models/gpt-oss-20b-MXFP4.gguf --alias local --port 8000 --host 127.0.0.1 -c 32768 -np 2 -ngl 99 -ctk f16 -ctv f16 -fa on --fit off --kv-unified --cache-ram 8192 --slot-save-path /opt/svc/data/kv_slots/ --metrics --jinja --no-webui -t 12 -lv 4 --load-mode auto
+    LLM (gpt-oss-20b-MXFP4.gguf, PROFILE=gptoss20b) up
+    {"load_wall_s": 10.476198434829712, "offloaded": "25/25", "buffers_mib": {"model:CPU_Mapped": 586.8, "model:CUDA0": 10949.4, "KV:CUDA0": 786.0, "compute:CUDA0": 123.0, "compute:CUDA_Host": 55.5}, "n_ctx_slot": 32768}
+    proxy up
+    [05:41:24] suite done -> /content/results/L4

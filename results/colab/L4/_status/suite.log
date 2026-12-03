@@ -124,3 +124,9 @@ LLM (Qwen3-14B-Q4_K_M.gguf, PROFILE=q14b) up
 {"load_wall_s": 6.27185320854187, "offloaded": "41/41", "buffers_mib": {"model:CPU_Mapped": 417.3, "model:CUDA0": 8161.8, "KV:CUDA0": 5120.0, "compute:CUDA0": 174.3, "compute:CUDA_Host": 72.3}, "n_ctx_slot": 32768}
 proxy up
 [05:30:19] === q14b_mem0-pg_noprefix_t50 (mem0-pg) PROFILE=q14b
+[05:41:11] done q14b_mem0-pg_noprefix_t50: {"n_turns": 50, "n_qa": 0, "count": 94, "total_s": 621.9219494449999}
+/root/llama.cpp/build/bin/llama-server -m /root/models/gpt-oss-20b-MXFP4.gguf --alias local --port 8000 --host 127.0.0.1 -c 32768 -np 2 -ngl 99 -ctk f16 -ctv f16 -fa on --fit off --kv-unified --cache-ram 8192 --slot-save-path /opt/svc/data/kv_slots/ --metrics --jinja --no-webui -t 12 -lv 4 --load-mode auto
+LLM (gpt-oss-20b-MXFP4.gguf, PROFILE=gptoss20b) up
+{"load_wall_s": 10.476198434829712, "offloaded": "25/25", "buffers_mib": {"model:CPU_Mapped": 586.8, "model:CUDA0": 10949.4, "KV:CUDA0": 786.0, "compute:CUDA0": 123.0, "compute:CUDA_Host": 55.5}, "n_ctx_slot": 32768}
+proxy up
+[05:41:24] suite done -> /content/results/L4

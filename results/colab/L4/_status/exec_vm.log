@@ -84,3 +84,9 @@ restored 47 finished runs from /content/Agent_Mem_Sys/results/colab/L4
 [2026-12-03 05:21:27Z] running | line=q14b_kv try=1 run=q14b_mem0-pg_tight_ram8192_t50 | 56 runs done | backup=download+ack missing=9 | idle 0.0 min
 [2026-12-03 05:29:20Z] running | line=q14b_kv try=1 run=q14b_mem0-pg_tight_ram0_t50 | 57 runs done | backup=download+ack missing=10 | idle 0.0 min
 [2026-12-03 05:31:27Z] running | line=q14b_kv try=1 run=q14b_mem0-pg_noprefix_t50 | 58 runs done | backup=download+ack missing=11 | idle 0.1 min
+[2026-12-03 05:39:20Z] running | line=q14b_kv try=1 run=q14b_mem0-pg_noprefix_t50 | 58 runs done | backup=download+ack missing=0 | idle 0.1 min
+[2026-12-03 05:41:27Z] running | line=q14b_kv try=1 run=None | 59 runs done | backup=download+ack missing=1 | idle 0.1 min
+[2026-12-03 05:41:52Z] finished 'q14b_kv'
+[2026-12-03 05:41:52Z] running | line=None try=0 run=None | 59 runs done | backup=download+ack missing=1 | idle 0.5 min
+[2026-12-03 05:41:53Z] queue empty at 8026c39 Colab L4: ablate_stall (4 cells), q14b rates/kv_tier, 4 of 5 q14b runs; waiting up to 15 min for new lines in colab/queue.txt
+[2026-12-03 05:41:53Z] idle (queue empty) | line=None try=0 run=None | 59 runs done | backup=download+ack missing=1 | idle 0.5 min

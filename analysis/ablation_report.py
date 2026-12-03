@@ -66,7 +66,7 @@ def summarize_ablate_stall(root: str) -> None:
 
         hw = _load_jsonl(os.path.join(d, "hw.jsonl"))
         cpus = [h["procs"]["llm_server"]["cpu"] for h in hw if (h.get("procs") or {}).get("llm_server")]
-        gpus = [h["gpu"]["util"] for h in hw if (h.get("gpu") or {}).get("util") is not None]
+        gpus = [g["util"] for h in hw for g in (h.get("gpu") or [])[:1] if g.get("util") is not None]  # gpu: list per device
 
         print(
             f"| {name} | {_fmt(ag_mpt, '.2f')} | {_fmt(mm_mpt, '.2f')} | {_fmt(mm_r_mpt, '.2f')} | "

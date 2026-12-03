@@ -1,12 +1,12 @@
 {
- "time": "2026-12-03 05:31:27Z",
+ "time": "2026-12-03 05:41:53Z",
  "final": false,
  "tag": "L4",
- "phase": "running",
- "code": "cafde2c Colab status: setup for ablate_stall + q14b_kv",
+ "phase": "idle (queue empty)",
+ "code": "8026c39 Colab L4: ablate_stall (4 cells), q14b rates/kv_tier, 4 of 5 q14b runs",
  "boot": "81434864",
- "runtime_up_h": 1.31,
- "cu_used_this_runtime": 3.0,
+ "runtime_up_h": 1.48,
+ "cu_used_this_runtime": 3.4,
  "queue": [
   "l1",
   "score budget # after l1",
@@ -36,7 +36,8 @@
   "score budget # after async l1 retry",
   "lme # async retry",
   "score budget # after async lme retry",
-  "ablate_stall"
+  "ablate_stall",
+  "q14b_kv"
  ],
  "gave_up": [
   "kprof",
@@ -53,11 +54,11 @@
   "score budget # after async lme": 3,
   "kprof # retry": 1
  },
- "current_line": "q14b_kv",
- "attempt": 1,
- "current_run": "q14b_mem0-pg_noprefix_t50",
- "suite_alive": true,
- "minutes_since_last_write": 0.1,
+ "current_line": null,
+ "attempt": 0,
+ "current_run": null,
+ "suite_alive": false,
+ "minutes_since_last_write": 0.5,
  "finished_runs": [
   "ablate_stall_gptoss20b_mem0-pg_graph0_json0_t20",
   "ablate_stall_gptoss20b_mem0-pg_graph0_json1_t20",
@@ -113,6 +114,7 @@
   "lme_gptoss20b_rag-pg_i70_t0",
   "lme_gptoss20b_rag-pg_i70_t0_async_think5",
   "q14b_mem0-pg_base_t50",
+  "q14b_mem0-pg_noprefix_t50",
   "q14b_mem0-pg_tight_ram0_t50",
   "q14b_mem0-pg_tight_ram8192_t50",
   "q14b_rag-pg_base_t50",
@@ -122,27 +124,17 @@
  "backup": {
   "mode": "download+ack",
   "ok": true,
-  "why": "90 acked",
+  "why": "101 acked",
   "missing": [
-   "ablate_stall_gptoss20b_mem0-pg_graph0_json0_t20",
-   "ablate_stall_gptoss20b_mem0-pg_graph0_json1_t20",
-   "ablate_stall_gptoss20b_mem0-pg_graph1_json0_t20",
-   "ablate_stall_gptoss20b_mem0-pg_graph1_json1_t20",
-   "kv_q14b_ram0",
-   "kv_q14b_ram8192",
-   "q14b_mem0-pg_base_t50",
-   "q14b_mem0-pg_tight_ram0_t50",
-   "q14b_mem0-pg_tight_ram8192_t50",
-   "q14b_rag-pg_base_t50",
-   "rates_q14b"
+   "q14b_mem0-pg_noprefix_t50"
   ]
  },
  "disk_free_gb": 211.3,
  "stop": null,
- "hours_since_start": 1.17,
+ "hours_since_start": 1.35,
  "max_hours": 5.0,
- "ram_avail_gb": 46.8,
- "gpu": "NVIDIA L4, 96 %, 17668 MiB, 23034 MiB, 71.96 W",
+ "ram_avail_gb": 47.2,
+ "gpu": "NVIDIA L4, 0 %, 16056 MiB, 23034 MiB, 32.39 W",
  "outbox_runs": [
   "ablate_stall_gptoss20b_mem0-pg_graph0_json0_t20",
   "ablate_stall_gptoss20b_mem0-pg_graph0_json1_t20",
@@ -198,6 +190,7 @@
   "lme_gptoss20b_rag-pg_i70_t0",
   "lme_gptoss20b_rag-pg_i70_t0_async_think5",
   "q14b_mem0-pg_base_t50",
+  "q14b_mem0-pg_noprefix_t50",
   "q14b_mem0-pg_tight_ram0_t50",
   "q14b_mem0-pg_tight_ram8192_t50",
   "q14b_rag-pg_base_t50",

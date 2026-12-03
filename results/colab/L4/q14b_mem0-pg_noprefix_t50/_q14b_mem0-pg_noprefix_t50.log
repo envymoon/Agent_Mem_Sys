@@ -1,0 +1,66 @@
+Error in cursor context (psycopg3)
+Traceback (most recent call last):
+  File "/content/Agent_Mem_Sys/.venv/lib/python3.12/site-packages/mem0/vector_stores/pgvector.py", line 235, in _get_cursor
+    yield cur
+  File "/content/Agent_Mem_Sys/.venv/lib/python3.12/site-packages/mem0/vector_stores/pgvector.py", line 269, in create_col
+    cur.execute(
+  File "/content/Agent_Mem_Sys/memprof/tracer.py", line 210, in wrapped
+    return orig(*a, **k)
+           ^^^^^^^^^^^^^
+  File "/content/Agent_Mem_Sys/.venv/lib/python3.12/site-packages/psycopg/cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.UniqueViolation: duplicate key value violates unique constraint "pg_type_typname_nsp_index"
+DETAIL:  Key (typname, typnamespace)=(mem0_q14b_mem0_pg_noprefix_t50_entities, 2200) already exists.
+Entity boost search failed for one entity: duplicate key value violates unique constraint "pg_type_typname_nsp_index"
+DETAIL:  Key (typname, typnamespace)=(mem0_q14b_mem0_pg_noprefix_t50_entities, 2200) already exists.
+[mem0-pg] turn   0 t=    9.0s
+[mem0-pg] turn   1 t=   15.8s
+[mem0-pg] turn   2 t=   23.1s
+[mem0-pg] turn   3 t=   33.5s
+[mem0-pg] turn   4 t=   43.7s
+[mem0-pg] turn   5 t=   53.4s
+[mem0-pg] turn   6 t=   64.6s
+[mem0-pg] turn   7 t=   76.3s
+[mem0-pg] turn   8 t=   85.0s
+[mem0-pg] turn   9 t=   97.5s
+[mem0-pg] turn  10 t=  108.4s
+[mem0-pg] turn  11 t=  120.9s
+[mem0-pg] turn  12 t=  133.3s
+[mem0-pg] turn  13 t=  144.8s
+[mem0-pg] turn  14 t=  156.5s
+[mem0-pg] turn  15 t=  169.3s
+[mem0-pg] turn  16 t=  182.8s
+[mem0-pg] turn  17 t=  194.7s
+[mem0-pg] turn  18 t=  207.1s
+[mem0-pg] turn  19 t=  220.3s
+[mem0-pg] turn  20 t=  233.2s
+[mem0-pg] turn  21 t=  246.8s
+[mem0-pg] turn  22 t=  260.9s
+[mem0-pg] turn  23 t=  273.4s
+[mem0-pg] turn  24 t=  285.4s
+[mem0-pg] turn  25 t=  297.6s
+[mem0-pg] turn  26 t=  308.2s
+[mem0-pg] turn  27 t=  318.7s
+[mem0-pg] turn  28 t=  330.5s
+[mem0-pg] turn  29 t=  341.2s
+[mem0-pg] turn  30 t=  352.4s
+[mem0-pg] turn  31 t=  362.0s
+[mem0-pg] turn  32 t=  374.7s
+[mem0-pg] turn  33 t=  387.1s
+[mem0-pg] turn  34 t=  394.3s
+[mem0-pg] turn  35 t=  402.1s
+[mem0-pg] turn  36 t=  409.7s
+[mem0-pg] turn  37 t=  416.6s
+[mem0-pg] turn  38 t=  430.0s
+[mem0-pg] turn  39 t=  440.8s
+[mem0-pg] turn  40 t=  450.8s
+[mem0-pg] turn  41 t=  458.2s
+[mem0-pg] turn  42 t=  466.8s
+[mem0-pg] turn  43 t=  474.3s
+[mem0-pg] turn  44 t=  483.6s
+[mem0-pg] turn  45 t=  494.9s
+[mem0-pg] turn  46 t=  508.0s
+[mem0-pg] turn  47 t=  521.5s
+[mem0-pg] turn  48 t=  532.6s
+[mem0-pg] turn  49 t=  545.2s
+{"n_turns": 50, "n_qa": 0, "count": 94, "total_s": 621.9219494449999}

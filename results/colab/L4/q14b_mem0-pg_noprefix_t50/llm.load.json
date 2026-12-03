@@ -1,0 +1,1 @@
+{"load_wall_s": 6.27185320854187, "offloaded": "41/41", "buffers_mib": {"model:CPU_Mapped": 417.3, "model:CUDA0": 8161.8, "KV:CUDA0": 5120.0, "compute:CUDA0": 174.3, "compute:CUDA_Host": 72.3}, "n_ctx_slot": 32768}
