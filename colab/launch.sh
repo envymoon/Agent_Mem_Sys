@@ -28,7 +28,7 @@ echo "session $S endpoint $EP"
 colab upload -s "$S" "$HOME/.local/share/python_keyring/keyring_pass.cfg" /content/_ka_keyring_pass.cfg >/dev/null \
   && colab upload -s "$S" "$HOME/.config/python_keyring/keyringrc.cfg" /content/_ka_keyringrc.cfg >/dev/null \
   || { echo "token upload failed"; exit 1; }
-colab exec -s "$S" -f colab/vm_start.py --env COLAB_ENDPOINT="$EP" --env COLAB_SESSION="$S" "$@" \
+colab exec -s "$S" -f colab/vm_start.py --timeout 600 --env COLAB_ENDPOINT="$EP" --env COLAB_SESSION="$S" "$@" \
   >"$LOGDIR/start.log" 2>&1 || { echo "start exec failed"; cat "$LOGDIR/start.log"; exit 1; }
 tail -2 "$LOGDIR/start.log"
 "$CLIPY" - "$S" "$LOGDIR/sessions.json" <<'PY'
