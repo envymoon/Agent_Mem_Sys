@@ -1,1 +1,126 @@
-
+embedder (Qwen3-Embedding-0.6B-Q8_0.gguf) up
+/root/llama.cpp/build/bin/llama-server -m /root/models/gpt-oss-20b-MXFP4.gguf --alias local --port 8000 --host 127.0.0.1 -c 32768 -np 2 -ngl 99 -ctk f16 -ctv f16 -fa on --fit off --kv-unified --cache-ram 8192 --slot-save-path /opt/svc/data/kv_slots/ --metrics --jinja --no-webui -t 12 -lv 4 --load-mode auto
+LLM (gpt-oss-20b-MXFP4.gguf, PROFILE=gptoss20b) up
+{"load_wall_s": 4.524763345718384, "offloaded": "25/25", "buffers_mib": {"model:CPU_Mapped": 586.8, "model:CUDA0": 10949.4, "KV:CUDA0": 786.0, "compute:CUDA0": 123.0, "compute:CUDA_Host": 55.5}, "n_ctx_slot": 32768}
+proxy up
+[04:39:30] === ablate_stall_gptoss20b_mem0-pg_graph1_json1_t20 (mem0-pg) PROFILE=gptoss20b
+[04:41:56] done ablate_stall_gptoss20b_mem0-pg_graph1_json1_t20: {"n_turns": 20, "n_qa": 0, "count": 39, "total_s": 126.00798669400001}
+/root/llama.cpp/build/bin/llama-server -m /root/models/gpt-oss-20b-MXFP4.gguf --alias local --port 8000 --host 127.0.0.1 -c 32768 -np 2 -ngl 99 -ctk f16 -ctv f16 -fa on --fit off --kv-unified --cache-ram 8192 --slot-save-path /opt/svc/data/kv_slots/ --metrics --jinja --no-webui -t 12 -lv 4 --load-mode auto
+env: GGML_CUDA_DISABLE_GRAPHS=1
+LLM (gpt-oss-20b-MXFP4.gguf, PROFILE=gptoss20b) up
+{"load_wall_s": 8.167086839675903, "offloaded": "25/25", "buffers_mib": {"model:CPU_Mapped": 586.8, "model:CUDA0": 10949.4, "KV:CUDA0": 786.0, "compute:CUDA0": 123.0, "compute:CUDA_Host": 55.5}, "n_ctx_slot": 32768}
+proxy up
+[04:42:06] === ablate_stall_gptoss20b_mem0-pg_graph0_json1_t20 (mem0-pg) PROFILE=gptoss20b
+[04:44:19] done ablate_stall_gptoss20b_mem0-pg_graph0_json1_t20: {"n_turns": 20, "n_qa": 0, "count": 32, "total_s": 101.53605923200007}
+/root/llama.cpp/build/bin/llama-server -m /root/models/gpt-oss-20b-MXFP4.gguf --alias local --port 8000 --host 127.0.0.1 -c 32768 -np 2 -ngl 99 -ctk f16 -ctv f16 -fa on --fit off --kv-unified --cache-ram 8192 --slot-save-path /opt/svc/data/kv_slots/ --metrics --jinja --no-webui -t 12 -lv 4 --load-mode auto
+LLM (gpt-oss-20b-MXFP4.gguf, PROFILE=gptoss20b) up
+{"load_wall_s": 8.578704118728638, "offloaded": "25/25", "buffers_mib": {"model:CPU_Mapped": 586.8, "model:CUDA0": 10949.4, "KV:CUDA0": 786.0, "compute:CUDA0": 123.0, "compute:CUDA_Host": 55.5}, "n_ctx_slot": 32768}
+proxy up
+[04:44:30] === ablate_stall_gptoss20b_mem0-pg_graph1_json0_t20 (mem0-pg) PROFILE=gptoss20b
+[04:46:43] done ablate_stall_gptoss20b_mem0-pg_graph1_json0_t20: {"n_turns": 20, "n_qa": 0, "count": 30, "total_s": 101.97966054899985}
+/root/llama.cpp/build/bin/llama-server -m /root/models/gpt-oss-20b-MXFP4.gguf --alias local --port 8000 --host 127.0.0.1 -c 32768 -np 2 -ngl 99 -ctk f16 -ctv f16 -fa on --fit off --kv-unified --cache-ram 8192 --slot-save-path /opt/svc/data/kv_slots/ --metrics --jinja --no-webui -t 12 -lv 4 --load-mode auto
+env: GGML_CUDA_DISABLE_GRAPHS=1
+LLM (gpt-oss-20b-MXFP4.gguf, PROFILE=gptoss20b) up
+{"load_wall_s": 8.170452117919922, "offloaded": "25/25", "buffers_mib": {"model:CPU_Mapped": 586.8, "model:CUDA0": 10949.4, "KV:CUDA0": 786.0, "compute:CUDA0": 123.0, "compute:CUDA_Host": 55.5}, "n_ctx_slot": 32768}
+proxy up
+[04:46:54] === ablate_stall_gptoss20b_mem0-pg_graph0_json0_t20 (mem0-pg) PROFILE=gptoss20b
+[04:49:28] done ablate_stall_gptoss20b_mem0-pg_graph0_json0_t20: {"n_turns": 20, "n_qa": 0, "count": 39, "total_s": 122.47929168400015}
+/root/llama.cpp/build/bin/llama-server -m /root/models/gpt-oss-20b-MXFP4.gguf --alias local --port 8000 --host 127.0.0.1 -c 32768 -np 2 -ngl 99 -ctk f16 -ctv f16 -fa on --fit off --kv-unified --cache-ram 8192 --slot-save-path /opt/svc/data/kv_slots/ --metrics --jinja --no-webui -t 12 -lv 4 --load-mode auto
+LLM (gpt-oss-20b-MXFP4.gguf, PROFILE=gptoss20b) up
+{"load_wall_s": 8.376336097717285, "offloaded": "25/25", "buffers_mib": {"model:CPU_Mapped": 586.8, "model:CUDA0": 10949.4, "KV:CUDA0": 786.0, "compute:CUDA0": 123.0, "compute:CUDA_Host": 55.5}, "n_ctx_slot": 32768}
+proxy up
+[04:49:38] suite done -> /content/results/L4
+[04:49:52] downloading Qwen/Qwen3-14B-GGUF/Qwen3-14B-Q4_K_M.gguf -> /root/models/Qwen3-14B-Q4_K_M.gguf
+[04:51:00] === rates_q14b depths 0,2048,4096,8192,12288,16384
+  d=     0 pp   1636.5 tok/s
+  d=     0 tg     27.7 tok/s
+  d=  2048 pp   1532.6 tok/s
+  d=  2048 tg     26.4 tok/s
+  d=  4096 pp   1402.3 tok/s
+  d=  4096 tg     25.5 tok/s
+  d=  8192 pp   1217.2 tok/s
+  d=  8192 tg     24.1 tok/s
+  d= 12288 pp   1063.9 tok/s
+  d= 12288 tg     22.7 tok/s
+  d= 16384 pp    936.5 tok/s
+  d= 16384 tg     21.4 tok/s
+embedder (Qwen3-Embedding-0.6B-Q8_0.gguf) up
+/root/llama.cpp/build/bin/llama-server -m /root/models/Qwen3-14B-Q4_K_M.gguf --alias local --port 8000 --host 127.0.0.1 -c 32768 -np 1 -ngl 99 -ctk f16 -ctv f16 -fa on --fit off --kv-unified --cache-ram 8192 --slot-save-path /opt/svc/data/kv_slots/ --metrics --jinja --no-webui -t 12 -lv 4 --load-mode auto
+LLM (Qwen3-14B-Q4_K_M.gguf, PROFILE=q14b) up
+{"load_wall_s": 3.3256101608276367, "offloaded": "41/41", "buffers_mib": {"model:CPU_Mapped": 417.3, "model:CUDA0": 8161.8, "KV:CUDA0": 5120.0, "compute:CUDA0": 174.1, "compute:CUDA_Host": 72.1}, "n_ctx_slot": 32768}
+proxy up
+[04:52:53] === kv_q14b_ram8192
+L=  1024 rep0 recompute=634 gpu=42 ram=145(cache_n=1023) ssd_cold=139 ssd_warm=126 ms kv=160MB
+L=  1024 rep1 recompute=614 gpu=40 ram=145(cache_n=1023) ssd_cold=139 ssd_warm=125 ms kv=160MB
+L=  1024 rep2 recompute=619 gpu=41 ram=146(cache_n=1023) ssd_cold=137 ssd_warm=125 ms kv=160MB
+L=  2048 rep0 recompute=1265 gpu=42 ram=248(cache_n=2047) ssd_cold=223 ssd_warm=199 ms kv=320MB
+L=  2048 rep1 recompute=1284 gpu=42 ram=248(cache_n=2047) ssd_cold=235 ssd_warm=200 ms kv=320MB
+L=  2048 rep2 recompute=1293 gpu=42 ram=248(cache_n=2047) ssd_cold=232 ssd_warm=199 ms kv=320MB
+L=  4096 rep0 recompute=2700 gpu=45 ram=456(cache_n=4095) ssd_cold=442 ssd_warm=362 ms kv=640MB
+L=  4096 rep1 recompute=2718 gpu=44 ram=456(cache_n=4095) ssd_cold=447 ssd_warm=357 ms kv=640MB
+L=  4096 rep2 recompute=2711 gpu=44 ram=453(cache_n=4095) ssd_cold=419 ssd_warm=379 ms kv=640MB
+L=  8192 rep0 recompute=5855 gpu=50 ram=866(cache_n=8191) ssd_cold=830 ssd_warm=706 ms kv=1280MB
+L=  8192 rep1 recompute=5821 gpu=50 ram=865(cache_n=8191) ssd_cold=831 ssd_warm=701 ms kv=1280MB
+L=  8192 rep2 recompute=5818 gpu=50 ram=870(cache_n=8191) ssd_cold=828 ssd_warm=713 ms kv=1280MB
+L= 12288 rep0 recompute=9512 gpu=55 ram=1272(cache_n=12287) ssd_cold=1212 ssd_warm=1018 ms kv=1920MB
+L= 12288 rep1 recompute=9514 gpu=55 ram=1275(cache_n=12287) ssd_cold=1145 ssd_warm=924 ms kv=1920MB
+L= 12288 rep2 recompute=9498 gpu=54 ram=1270(cache_n=12287) ssd_cold=1157 ssd_warm=949 ms kv=1920MB
+| L | recompute | gpu hit | RAM cache | SSD cold | SSD warm | save | KV MB |
+|---|---|---|---|---|---|---|---|
+| 1024 | 619 | 41 | 145 | 139 | 125 | 257 | 160 |
+| 2048 | 1284 | 42 | 248 | 232 | 199 | 480 | 320 |
+| 4096 | 2711 | 44 | 456 | 442 | 362 | 719 | 640 |
+| 8192 | 5821 | 50 | 866 | 830 | 706 | 1380 | 1280 |
+| 12288 | 9512 | 55 | 1272 | 1157 | 949 | 4937 | 1920 |
+/root/llama.cpp/build/bin/llama-server -m /root/models/Qwen3-14B-Q4_K_M.gguf --alias local --port 8000 --host 127.0.0.1 -c 32768 -np 1 -ngl 99 -ctk f16 -ctv f16 -fa on --fit off --kv-unified --cache-ram 0 --slot-save-path /opt/svc/data/kv_slots/ --metrics --jinja --no-webui -t 12 -lv 4 --load-mode auto
+LLM (Qwen3-14B-Q4_K_M.gguf, PROFILE=q14b) up
+{"load_wall_s": 6.27586817741394, "offloaded": "41/41", "buffers_mib": {"model:CPU_Mapped": 417.3, "model:CUDA0": 8161.8, "KV:CUDA0": 5120.0, "compute:CUDA0": 174.1, "compute:CUDA_Host": 72.1}, "n_ctx_slot": 32768}
+proxy up
+[04:57:20] === kv_q14b_ram0
+L=  1024 rep0 recompute=629 gpu=42 ram=629(cache_n=0) ssd_cold=136 ssd_warm=122 ms kv=160MB
+L=  1024 rep1 recompute=612 gpu=42 ram=644(cache_n=0) ssd_cold=137 ssd_warm=121 ms kv=160MB
+L=  1024 rep2 recompute=618 gpu=42 ram=638(cache_n=0) ssd_cold=137 ssd_warm=123 ms kv=160MB
+L=  2048 rep0 recompute=1287 gpu=43 ram=1307(cache_n=0) ssd_cold=257 ssd_warm=198 ms kv=320MB
+L=  2048 rep1 recompute=1296 gpu=43 ram=1310(cache_n=0) ssd_cold=229 ssd_warm=193 ms kv=320MB
+L=  2048 rep2 recompute=1288 gpu=43 ram=1308(cache_n=0) ssd_cold=224 ssd_warm=194 ms kv=320MB
+L=  4096 rep0 recompute=2682 gpu=46 ram=2701(cache_n=0) ssd_cold=410 ssd_warm=348 ms kv=640MB
+L=  4096 rep1 recompute=2673 gpu=46 ram=2697(cache_n=0) ssd_cold=401 ssd_warm=337 ms kv=640MB
+L=  4096 rep2 recompute=2655 gpu=46 ram=2680(cache_n=0) ssd_cold=447 ssd_warm=345 ms kv=640MB
+L=  8192 rep0 recompute=5795 gpu=51 ram=5853(cache_n=0) ssd_cold=824 ssd_warm=663 ms kv=1280MB
+L=  8192 rep1 recompute=5822 gpu=51 ram=5838(cache_n=0) ssd_cold=751 ssd_warm=619 ms kv=1280MB
+L=  8192 rep2 recompute=5804 gpu=51 ram=5824(cache_n=0) ssd_cold=751 ssd_warm=624 ms kv=1280MB
+L= 12288 rep0 recompute=9443 gpu=56 ram=9479(cache_n=0) ssd_cold=1208 ssd_warm=1029 ms kv=1920MB
+L= 12288 rep1 recompute=9461 gpu=56 ram=9497(cache_n=0) ssd_cold=1274 ssd_warm=1029 ms kv=1920MB
+L= 12288 rep2 recompute=9484 gpu=56 ram=9476(cache_n=0) ssd_cold=1201 ssd_warm=1039 ms kv=1920MB
+| L | recompute | gpu hit | RAM cache | SSD cold | SSD warm | save | KV MB |
+|---|---|---|---|---|---|---|---|
+| 1024 | 618 | 42 | 638 | 137 | 122 | 247 | 160 |
+| 2048 | 1288 | 43 | 1308 | 229 | 194 | 428 | 320 |
+| 4096 | 2673 | 46 | 2697 | 410 | 345 | 715 | 640 |
+| 8192 | 5804 | 51 | 5838 | 751 | 624 | 1594 | 1280 |
+| 12288 | 9461 | 56 | 9479 | 1208 | 1029 | 3455 | 1920 |
+/root/llama.cpp/build/bin/llama-server -m /root/models/Qwen3-14B-Q4_K_M.gguf --alias local --port 8000 --host 127.0.0.1 -c 32768 -np 2 -ngl 99 -ctk f16 -ctv f16 -fa on --fit off --kv-unified --cache-ram 8192 --slot-save-path /opt/svc/data/kv_slots/ --metrics --jinja --no-webui -t 12 -lv 4 --load-mode auto
+LLM (Qwen3-14B-Q4_K_M.gguf, PROFILE=q14b) up
+{"load_wall_s": 27.19747281074524, "offloaded": "41/41", "buffers_mib": {"model:CPU_Mapped": 417.3, "model:CUDA0": 8161.8, "KV:CUDA0": 5120.0, "compute:CUDA0": 174.3, "compute:CUDA_Host": 72.3}, "n_ctx_slot": 32768}
+proxy up
+[05:03:35] === q14b_rag-pg_base_t50 (rag-pg) PROFILE=q14b
+[05:10:16] done q14b_rag-pg_base_t50: {"n_turns": 50, "n_qa": 0, "count": 50, "total_s": 369.455999451}
+[05:10:16] === q14b_mem0-pg_base_t50 (mem0-pg) PROFILE=q14b
+[05:16:54] done q14b_mem0-pg_base_t50: {"n_turns": 50, "n_qa": 0, "count": 91, "total_s": 368.87161194500004}
+/root/llama.cpp/build/bin/llama-server -m /root/models/Qwen3-14B-Q4_K_M.gguf --alias local --port 8000 --host 127.0.0.1 -c 9216 -np 2 -ngl 99 -ctk f16 -ctv f16 -fa on --fit off --kv-unified --cache-ram 8192 --slot-save-path /opt/svc/data/kv_slots/ --metrics --jinja --no-webui -t 12 -lv 4 --load-mode auto
+LLM (Qwen3-14B-Q4_K_M.gguf, PROFILE=q14b) up
+{"load_wall_s": 6.282844305038452, "offloaded": "41/41", "buffers_mib": {"model:CPU_Mapped": 417.3, "model:CUDA0": 8161.8, "KV:CUDA0": 1440.0, "compute:CUDA0": 151.1, "compute:CUDA_Host": 49.1}, "n_ctx_slot": 9216}
+proxy up
+[05:17:03] === q14b_mem0-pg_tight_ram8192_t50 (mem0-pg) PROFILE=q14b
+[05:23:32] done q14b_mem0-pg_tight_ram8192_t50: {"n_turns": 50, "n_qa": 0, "count": 33, "total_s": 359.51810741500003}
+/root/llama.cpp/build/bin/llama-server -m /root/models/Qwen3-14B-Q4_K_M.gguf --alias local --port 8000 --host 127.0.0.1 -c 9216 -np 2 -ngl 99 -ctk f16 -ctv f16 -fa on --fit off --kv-unified --cache-ram 0 --slot-save-path /opt/svc/data/kv_slots/ --metrics --jinja --no-webui -t 12 -lv 4 --load-mode auto
+LLM (Qwen3-14B-Q4_K_M.gguf, PROFILE=q14b) up
+{"load_wall_s": 6.2768354415893555, "offloaded": "41/41", "buffers_mib": {"model:CPU_Mapped": 417.3, "model:CUDA0": 8161.8, "KV:CUDA0": 1440.0, "compute:CUDA0": 151.1, "compute:CUDA_Host": 49.1}, "n_ctx_slot": 9216}
+proxy up
+[05:23:41] === q14b_mem0-pg_tight_ram0_t50 (mem0-pg) PROFILE=q14b
+[05:30:10] done q14b_mem0-pg_tight_ram0_t50: {"n_turns": 50, "n_qa": 0, "count": 25, "total_s": 359.30963587599945}
+/root/llama.cpp/build/bin/llama-server -m /root/models/Qwen3-14B-Q4_K_M.gguf --alias local --port 8000 --host 127.0.0.1 -c 32768 -np 2 -ngl 99 -ctk f16 -ctv f16 -fa on --fit off --kv-unified --cache-ram 0 --slot-save-path /opt/svc/data/kv_slots/ --metrics --jinja --no-webui -t 12 -lv 4 --load-mode auto
+LLM (Qwen3-14B-Q4_K_M.gguf, PROFILE=q14b) up
+{"load_wall_s": 6.27185320854187, "offloaded": "41/41", "buffers_mib": {"model:CPU_Mapped": 417.3, "model:CUDA0": 8161.8, "KV:CUDA0": 5120.0, "compute:CUDA0": 174.3, "compute:CUDA_Host": 72.3}, "n_ctx_slot": 32768}
+proxy up
+[05:30:19] === q14b_mem0-pg_noprefix_t50 (mem0-pg) PROFILE=q14b

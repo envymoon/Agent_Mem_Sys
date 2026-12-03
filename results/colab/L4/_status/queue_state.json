@@ -9,7 +9,8 @@
   "l1 # async retry",
   "score budget # after async l1 retry",
   "lme # async retry",
-  "score budget # after async lme retry"
+  "score budget # after async lme retry",
+  "ablate_stall"
  ],
  "gave_up": [
   "kprof",

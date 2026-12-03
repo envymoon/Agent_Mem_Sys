@@ -65,3 +65,22 @@ restored 47 finished runs from /content/Agent_Mem_Sys/results/colab/L4
 [2026-12-03 04:21:26Z] bootstrap: gpu=['NVIDIA L4'] OUT=/content/results/L4 PROFILE=gptoss20b DL_PROFILES=gptoss20b cap=5 h keepalive=pid 2126
 [2026-12-03 04:21:26Z] setup attempt 1 | line=None try=0 run=None | 47 runs done | backup=download+ack missing=47 | idle 5.9 min
 [2026-12-03 04:31:26Z] setup attempt 1 | line=None try=0 run=None | 47 runs done | backup=download+ack missing=47 | idle 15.9 min
+[2026-12-03 04:39:19Z] setup attempt 1: rc=0 in 17.6 min
+[2026-12-03 04:39:19Z] supervisor up: OUT=/content/results/L4 SYNC= queue=['l1', 'score budget # after l1', 'lme', 'score budget # after lme', 'kprof', 'l1 # async', 'score budget # after async l1', 'lme # async', 'score budget # after async lme', 'kprof # retry', 'l1 # async retry', 'score budget # after async l1 retry', 'lme # async retry', 'score budget # after async lme retry', 'ablate_stall', 'q14b_kv']
+[2026-12-03 04:39:21Z] start 'ablate_stall' attempt 1/3 at cafde2c Colab status: setup for ablate_stall + q14b_kv
+[2026-12-03 04:39:21Z] running | line=ablate_stall try=1 run=None | 47 runs done | backup=download+ack missing=0 | idle 23.8 min
+[2026-12-03 04:41:27Z] running | line=ablate_stall try=1 run=ablate_stall_gptoss20b_mem0-pg_graph1_json1_t20 | 47 runs done | backup=download+ack missing=0 | idle 0.0 min
+[2026-12-03 04:49:19Z] running | line=ablate_stall try=1 run=ablate_stall_gptoss20b_mem0-pg_graph0_json0_t20 | 50 runs done | backup=download+ack missing=3 | idle 0.0 min
+[2026-12-03 04:49:51Z] finished 'ablate_stall'
+[2026-12-03 04:49:51Z] running | line=None try=0 run=None | 51 runs done | backup=download+ack missing=4 | idle 0.2 min
+[2026-12-03 04:49:52Z] start 'q14b_kv' attempt 1/3 at cafde2c Colab status: setup for ablate_stall + q14b_kv
+[2026-12-03 04:49:52Z] running | line=q14b_kv try=1 run=None | 51 runs done | backup=download+ack missing=4 | idle 0.2 min
+[2026-12-03 04:51:27Z] running | line=q14b_kv try=1 run=rates_q14b | 51 runs done | backup=download+ack missing=4 | idle 0.1 min
+[2026-12-03 04:59:19Z] running | line=q14b_kv try=1 run=kv_q14b_ram0 | 53 runs done | backup=download+ack missing=6 | idle 0.5 min
+[2026-12-03 05:01:27Z] running | line=q14b_kv try=1 run=kv_q14b_ram0 | 53 runs done | backup=download+ack missing=6 | idle 0.1 min
+[2026-12-03 05:09:19Z] running | line=q14b_kv try=1 run=q14b_rag-pg_base_t50 | 54 runs done | backup=download+ack missing=7 | idle 0.0 min
+[2026-12-03 05:11:27Z] running | line=q14b_kv try=1 run=q14b_mem0-pg_base_t50 | 55 runs done | backup=download+ack missing=8 | idle 0.0 min
+[2026-12-03 05:19:20Z] running | line=q14b_kv try=1 run=q14b_mem0-pg_tight_ram8192_t50 | 56 runs done | backup=download+ack missing=9 | idle 0.1 min
+[2026-12-03 05:21:27Z] running | line=q14b_kv try=1 run=q14b_mem0-pg_tight_ram8192_t50 | 56 runs done | backup=download+ack missing=9 | idle 0.0 min
+[2026-12-03 05:29:20Z] running | line=q14b_kv try=1 run=q14b_mem0-pg_tight_ram0_t50 | 57 runs done | backup=download+ack missing=10 | idle 0.0 min
+[2026-12-03 05:31:27Z] running | line=q14b_kv try=1 run=q14b_mem0-pg_noprefix_t50 | 58 runs done | backup=download+ack missing=11 | idle 0.1 min

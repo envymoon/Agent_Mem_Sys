@@ -1,0 +1,94 @@
+Error in cursor context (psycopg3)
+Traceback (most recent call last):
+  File "/content/Agent_Mem_Sys/.venv/lib/python3.12/site-packages/mem0/vector_stores/pgvector.py", line 235, in _get_cursor
+    yield cur
+  File "/content/Agent_Mem_Sys/.venv/lib/python3.12/site-packages/mem0/vector_stores/pgvector.py", line 269, in create_col
+    cur.execute(
+  File "/content/Agent_Mem_Sys/memprof/tracer.py", line 210, in wrapped
+    return orig(*a, **k)
+           ^^^^^^^^^^^^^
+  File "/content/Agent_Mem_Sys/.venv/lib/python3.12/site-packages/psycopg/cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.UniqueViolation: duplicate key value violates unique constraint "pg_type_typname_nsp_index"
+DETAIL:  Key (typname, typnamespace)=(mem0_q14b_mem0_pg_tight_ram8192_t50_entities, 2200) already exists.
+Entity boost search failed for one entity: duplicate key value violates unique constraint "pg_type_typname_nsp_index"
+DETAIL:  Key (typname, typnamespace)=(mem0_q14b_mem0_pg_tight_ram8192_t50_entities, 2200) already exists.
+[mem0-pg] turn   0 t=    8.8s
+[mem0-pg] turn   1 t=   15.6s
+[mem0-pg] turn   2 t=   22.4s
+[mem0-pg] turn   3 t=   29.0s
+[mem0-pg] turn   4 t=   36.1s
+[mem0-pg] turn   5 t=   43.5s
+[mem0-pg] turn   6 t=   50.4s
+[mem0-pg] turn   7 t=   57.8s
+Error parsing extraction response: Unterminated string starting at: line 5 column 15 (char 53)
+[mem0-pg] turn   8 t=   65.7s
+[mem0-pg] turn   9 t=   73.9s
+Error parsing extraction response: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+[mem0-pg] turn  10 t=   80.5s
+[mem0-pg] turn  11 t=   87.7s
+Error parsing extraction response: Unterminated string starting at: line 4 column 7 (char 28)
+[mem0-pg] turn  12 t=   94.8s
+Error parsing extraction response: Expecting ',' delimiter: line 12 column 6 (char 413)
+[mem0-pg] turn  13 t=  100.4s
+Error parsing extraction response: Expecting value: line 5 column 14 (char 52)
+[mem0-pg] turn  14 t=  107.9s
+Error parsing extraction response: Unterminated string starting at: line 5 column 15 (char 53)
+[mem0-pg] turn  15 t=  115.8s
+Error parsing extraction response: Expecting value: line 5 column 14 (char 52)
+[mem0-pg] turn  16 t=  123.2s
+Error parsing extraction response: Unterminated string starting at: line 1 column 20 (char 19)
+[mem0-pg] turn  17 t=  130.1s
+Error parsing extraction response: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+[mem0-pg] turn  18 t=  136.8s
+Error parsing extraction response: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+[mem0-pg] turn  19 t=  143.6s
+Error parsing extraction response: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+[mem0-pg] turn  20 t=  150.2s
+Error parsing extraction response: Unterminated string starting at: line 1 column 2 (char 1)
+[mem0-pg] turn  21 t=  156.9s
+Error parsing extraction response: Unterminated string starting at: line 1 column 2 (char 1)
+[mem0-pg] turn  22 t=  163.5s
+Error parsing extraction response: Unterminated string starting at: line 1 column 33 (char 32)
+[mem0-pg] turn  23 t=  170.6s
+[mem0-pg] turn  24 t=  178.5s
+Error parsing extraction response: Unterminated string starting at: line 5 column 15 (char 53)
+[mem0-pg] turn  25 t=  184.5s
+[mem0-pg] turn  26 t=  192.2s
+[mem0-pg] turn  27 t=  198.5s
+Error parsing extraction response: Expecting ',' delimiter: line 12 column 6 (char 437)
+[mem0-pg] turn  28 t=  204.2s
+[mem0-pg] turn  29 t=  212.2s
+[mem0-pg] turn  30 t=  219.8s
+Error parsing extraction response: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+[mem0-pg] turn  31 t=  226.5s
+[mem0-pg] turn  32 t=  234.0s
+Error parsing extraction response: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+[mem0-pg] turn  33 t=  240.7s
+[mem0-pg] turn  34 t=  248.0s
+Error parsing extraction response: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+[mem0-pg] turn  35 t=  254.7s
+Error parsing extraction response: Expecting ',' delimiter: line 7 column 6 (char 377)
+[mem0-pg] turn  36 t=  260.3s
+Error parsing extraction response: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+[mem0-pg] turn  37 t=  267.0s
+Error parsing extraction response: Unterminated string starting at: line 1 column 118 (char 117)
+[mem0-pg] turn  38 t=  275.1s
+Error parsing extraction response: Unterminated string starting at: line 4 column 7 (char 28)
+[mem0-pg] turn  39 t=  282.2s
+Error parsing extraction response: Expecting property name enclosed in double quotes: line 3 column 6 (char 21)
+[mem0-pg] turn  40 t=  289.2s
+Error parsing extraction response: Unterminated string starting at: line 1 column 20 (char 19)
+[mem0-pg] turn  41 t=  296.1s
+[mem0-pg] turn  42 t=  303.9s
+[mem0-pg] turn  43 t=  310.5s
+Error parsing extraction response: Expecting ',' delimiter: line 1 column 574 (char 573)
+[mem0-pg] turn  44 t=  316.1s
+[mem0-pg] turn  45 t=  323.8s
+[mem0-pg] turn  46 t=  331.2s
+Error parsing extraction response: Expecting ',' delimiter: line 13 column 6 (char 449)
+[mem0-pg] turn  47 t=  336.8s
+[mem0-pg] turn  48 t=  345.0s
+Error parsing extraction response: Expecting ',' delimiter: line 7 column 6 (char 327)
+[mem0-pg] turn  49 t=  350.6s
+{"n_turns": 50, "n_qa": 0, "count": 33, "total_s": 359.51810741500003}

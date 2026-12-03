@@ -1,0 +1,101 @@
+Error in cursor context (psycopg3)
+Traceback (most recent call last):
+  File "/content/Agent_Mem_Sys/.venv/lib/python3.12/site-packages/mem0/vector_stores/pgvector.py", line 235, in _get_cursor
+    yield cur
+  File "/content/Agent_Mem_Sys/.venv/lib/python3.12/site-packages/mem0/vector_stores/pgvector.py", line 269, in create_col
+    cur.execute(
+  File "/content/Agent_Mem_Sys/memprof/tracer.py", line 210, in wrapped
+    return orig(*a, **k)
+           ^^^^^^^^^^^^^
+  File "/content/Agent_Mem_Sys/.venv/lib/python3.12/site-packages/psycopg/cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.UniqueViolation: duplicate key value violates unique constraint "pg_type_typname_nsp_index"
+DETAIL:  Key (typname, typnamespace)=(mem0_q14b_mem0_pg_tight_ram0_t50_entities, 2200) already exists.
+Entity boost search failed for one entity: duplicate key value violates unique constraint "pg_type_typname_nsp_index"
+DETAIL:  Key (typname, typnamespace)=(mem0_q14b_mem0_pg_tight_ram0_t50_entities, 2200) already exists.
+[mem0-pg] turn   0 t=    9.0s
+[mem0-pg] turn   1 t=   15.7s
+[mem0-pg] turn   2 t=   22.3s
+[mem0-pg] turn   3 t=   28.8s
+[mem0-pg] turn   4 t=   35.3s
+[mem0-pg] turn   5 t=   42.0s
+[mem0-pg] turn   6 t=   48.8s
+[mem0-pg] turn   7 t=   55.1s
+Error parsing extraction response: Unterminated string starting at: line 5 column 15 (char 53)
+[mem0-pg] turn   8 t=   62.9s
+Error parsing extraction response: Unterminated string starting at: line 1 column 33 (char 32)
+[mem0-pg] turn   9 t=   70.7s
+Error parsing extraction response: Expecting value: line 5 column 14 (char 52)
+[mem0-pg] turn  10 t=   78.2s
+Error parsing extraction response: Unterminated string starting at: line 1 column 33 (char 32)
+[mem0-pg] turn  11 t=   85.4s
+Error parsing extraction response: Unterminated string starting at: line 1 column 154 (char 153)
+[mem0-pg] turn  12 t=   93.5s
+Error parsing extraction response: Unterminated string starting at: line 2 column 3 (char 4)
+[mem0-pg] turn  13 t=  100.2s
+Error parsing extraction response: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+[mem0-pg] turn  14 t=  106.8s
+Error parsing extraction response: Unterminated string starting at: line 1 column 33 (char 32)
+[mem0-pg] turn  15 t=  114.2s
+Error parsing extraction response: Unterminated string starting at: line 5 column 15 (char 53)
+[mem0-pg] turn  16 t=  122.1s
+Error parsing extraction response: Expecting property name enclosed in double quotes: line 1 column 24 (char 23)
+[mem0-pg] turn  17 t=  129.1s
+Error parsing extraction response: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+[mem0-pg] turn  18 t=  135.7s
+Error parsing extraction response: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+[mem0-pg] turn  19 t=  142.5s
+Error parsing extraction response: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+[mem0-pg] turn  20 t=  149.1s
+Error parsing extraction response: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+[mem0-pg] turn  21 t=  155.9s
+Error parsing extraction response: Unterminated string starting at: line 1 column 2 (char 1)
+[mem0-pg] turn  22 t=  162.6s
+Error parsing extraction response: Unterminated string starting at: line 1 column 2 (char 1)
+[mem0-pg] turn  23 t=  169.3s
+[mem0-pg] turn  24 t=  177.6s
+Error parsing extraction response: Unterminated string starting at: line 5 column 15 (char 53)
+[mem0-pg] turn  25 t=  183.2s
+[mem0-pg] turn  26 t=  191.4s
+Error parsing extraction response: Expecting ',' delimiter: line 7 column 6 (char 197)
+[mem0-pg] turn  27 t=  197.0s
+[mem0-pg] turn  28 t=  204.7s
+Error parsing extraction response: Expecting ',' delimiter: line 1 column 205 (char 204)
+[mem0-pg] turn  29 t=  211.0s
+Error parsing extraction response: Unterminated string starting at: line 1 column 33 (char 32)
+[mem0-pg] turn  30 t=  219.1s
+Error parsing extraction response: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+[mem0-pg] turn  31 t=  225.8s
+Error parsing extraction response: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+[mem0-pg] turn  32 t=  232.4s
+[mem0-pg] turn  33 t=  240.1s
+Error parsing extraction response: Unterminated string starting at: line 5 column 15 (char 53)
+[mem0-pg] turn  34 t=  247.8s
+Error parsing extraction response: Expecting value: line 2 column 14 (char 15)
+[mem0-pg] turn  35 t=  254.7s
+Error parsing extraction response: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+[mem0-pg] turn  36 t=  261.5s
+Error parsing extraction response: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+[mem0-pg] turn  37 t=  268.1s
+Error parsing extraction response: Unterminated string starting at: line 1 column 33 (char 32)
+[mem0-pg] turn  38 t=  275.4s
+Error parsing extraction response: Unterminated string starting at: line 5 column 7 (char 45)
+[mem0-pg] turn  39 t=  282.8s
+Error parsing extraction response: Unterminated string starting at: line 5 column 15 (char 53)
+[mem0-pg] turn  40 t=  290.5s
+Error parsing extraction response: Unterminated string starting at: line 1 column 14 (char 13)
+[mem0-pg] turn  41 t=  297.3s
+[mem0-pg] turn  42 t=  305.0s
+Error parsing extraction response: Expecting ',' delimiter: line 1 column 178 (char 177)
+[mem0-pg] turn  43 t=  311.9s
+Error parsing extraction response: Unterminated string starting at: line 1 column 33 (char 32)
+[mem0-pg] turn  44 t=  319.8s
+Error parsing extraction response: Unterminated string starting at: line 5 column 15 (char 53)
+[mem0-pg] turn  45 t=  327.4s
+[mem0-pg] turn  46 t=  335.4s
+Error parsing extraction response: Unterminated string starting at: line 1 column 33 (char 32)
+[mem0-pg] turn  47 t=  342.2s
+[mem0-pg] turn  48 t=  350.1s
+Error parsing extraction response: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+[mem0-pg] turn  49 t=  356.0s
+{"n_turns": 50, "n_qa": 0, "count": 25, "total_s": 359.30963587599945}

@@ -1,0 +1,148 @@
+{
+  "args": {
+    "system": "mem0-pg",
+    "dataset": "locomo",
+    "data": "/root/locomo/data/locomo10.json",
+    "conv": 0,
+    "memorize_source": "auto",
+    "turns": 20,
+    "qa": 0,
+    "topk": 10,
+    "window": 6,
+    "answer_tokens": 1024,
+    "qa_tokens": 512,
+    "async_add": false,
+    "think": 0.0,
+    "kprof": "",
+    "no_hwmon": false,
+    "vllm_metrics": "http://127.0.0.1:8000",
+    "label": "ablate_stall_gptoss20b_mem0-pg_graph0_json1_t20",
+    "out": "/content/results/L4/ablate_stall_gptoss20b_mem0-pg_graph0_json1_t20"
+  },
+  "cfg": {
+    "proxy": "http://127.0.0.1:8100/v1",
+    "emb_dim": 1024,
+    "pg_dsn": "postgresql://postgres@127.0.0.1:5432/memprof",
+    "qdrant": "http://127.0.0.1:6333",
+    "neo4j_uri": "bolt://127.0.0.1:7687",
+    "neo4j_user": "neo4j",
+    "neo4j_password": "memprof-neo4j",
+    "letta": "http://127.0.0.1:8283/v1",
+    "letta_ctx": 32768,
+    "llm_name": "gpt-4.1-mini",
+    "small_llm_name": "gpt-4.1-nano",
+    "emb_name": "text-embedding-3-small"
+  },
+  "label": "ablate_stall_gptoss20b_mem0-pg_graph0_json1_t20",
+  "tracer_overhead_us": 45.123177150000004,
+  "t_start_ns": 1767962285840,
+  "pg_before": {
+    "calls": 107,
+    "exec_ms": 71.417516,
+    "blks_hit": 11579,
+    "blks_read": 922,
+    "wal_bytes": 4757569,
+    "wal_write": 742,
+    "wal_sync": 5,
+    "wal_write_ms": 1.528,
+    "wal_sync_ms": 15.243,
+    "io_reads": 1584,
+    "io_writes": 1011,
+    "io_fsyncs": 0,
+    "io_read_ms": 6.5280000000000005,
+    "io_write_ms": 0.0,
+    "io_fsync_ms": 0.0
+  },
+  "io_devices": [],
+  "n_turns": 20,
+  "n_qa": 0,
+  "total_s": 101.53605923200007,
+  "count": 32,
+  "footprint": {
+    "sqlite:history.db": 32768,
+    "pg:mem0_ablate_stall_gptoss20b_mem0_pg_graph0_js": 589824,
+    "pg:mem0_ablate_stall_gptoss20b_mem0_pg_graph0_js_entities": 704512
+  },
+  "pg_after": {
+    "calls": 1032,
+    "exec_ms": 262.55164699999995,
+    "blks_hit": 39792,
+    "blks_read": 924,
+    "wal_bytes": 5577869,
+    "wal_write": 811,
+    "wal_sync": 73,
+    "wal_write_ms": 3.54,
+    "wal_sync_ms": 143.029,
+    "io_reads": 1630,
+    "io_writes": 1011,
+    "io_fsyncs": 0,
+    "io_read_ms": 7.187000000000001,
+    "io_write_ms": 0.0,
+    "io_fsync_ms": 0.0
+  },
+  "io_total": {
+    "procs": {
+      "embed_server": {
+        "rchar": 0,
+        "wchar": 46605,
+        "syscr": 0,
+        "syscw": 1449,
+        "read_bytes": 0,
+        "write_bytes": 114688
+      },
+      "llm_server": {
+        "rchar": 0,
+        "wchar": 240826,
+        "syscr": 0,
+        "syscw": 6572,
+        "read_bytes": 0,
+        "write_bytes": 311296
+      },
+      "proxy": {
+        "rchar": 0,
+        "wchar": 54319,
+        "syscr": 0,
+        "syscw": 132,
+        "read_bytes": 0,
+        "write_bytes": 118784
+      },
+      "postgres": {
+        "rchar": 19119394,
+        "wchar": 3392472,
+        "syscr": 4996,
+        "syscw": 369,
+        "read_bytes": 933888,
+        "write_bytes": 3416064
+      },
+      "qdrant": {
+        "rchar": 0,
+        "wchar": 35792,
+        "syscr": 0,
+        "syscw": 4474,
+        "read_bytes": 0,
+        "write_bytes": 0
+      },
+      "neo4j": {
+        "rchar": 8185,
+        "wchar": 0,
+        "syscr": 42,
+        "syscw": 0,
+        "read_bytes": 0,
+        "write_bytes": 217088
+      },
+      "harness": {
+        "rchar": 52013064,
+        "wchar": 985655,
+        "syscr": 10081,
+        "syscw": 574,
+        "read_bytes": 0,
+        "write_bytes": 1384448
+      }
+    },
+    "dev": {},
+    "psi_io": {
+      "some_total_us": 100513,
+      "full_total_us": 98804
+    }
+  }
+}
