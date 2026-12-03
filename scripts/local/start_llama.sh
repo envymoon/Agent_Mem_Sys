@@ -47,7 +47,12 @@ llm() {
   A+=($P_EXTRA ${LLAMA_EXTRA:-})
   echo "$BIN/llama-server ${A[*]}" | tee "$LOGD/llm.cmd"
   local t0; t0=$(date +%s.%N)
+  unset GGML_CUDA_DISABLE_GRAPHS
   local W=()
+  if [ "${DISABLE_GRAPHS:-0}" = 1 ]; then
+    export GGML_CUDA_DISABLE_GRAPHS=1
+    echo "env: GGML_CUDA_DISABLE_GRAPHS=1" | tee -a "$LOGD/llm.cmd"
+  fi
   if [ "${NSYS:-0}" = 1 ]; then  # kernel-level profiling: CUDA trace (incl. kernels inside CUDA graphs) collected only
     # between `nsys start` / `nsys stop` on this session (bench/multi_e2e.py --kprof); no CPU sampling
     # (sampling / cpuctxsw are `nsys start` options, set in multi_e2e.py; launch rejects them)
@@ -92,9 +97,10 @@ emb() {  # --kv-unified: one request may use the whole EMB_CTX (raw LongMemEval 
 proxy() {
   pkill -f memprof.llm_proxy 2>/dev/null || true; sleep 0.5
   local inj='{}'; [ "${CACHE_PROMPT:-1}" = 0 ] && inj='{"cache_prompt": false}'
+  local dp=(); [ -n "${DROP_PARAMS:-}" ] && dp=(--drop-params "$DROP_PARAMS")
   nohup .venv/bin/python -m memprof.llm_proxy --port 8100 --chat http://127.0.0.1:8000 --embed http://127.0.0.1:8001 \
     --chat-model local --embed-model local-embed --ctx "$CTX" $([ "$P_NOTHINK" = 1 ] && echo --no-think) \
-    --chat-kwargs "$P_CHAT_KWARGS" --inject "$inj" \
+    --chat-kwargs "$P_CHAT_KWARGS" --inject "$inj" "${dp[@]}" \
     --log results/_proxy_idle.jsonl >"$LOGD/proxy.log" 2>&1 </dev/null &
   wait_http http://127.0.0.1:8100/memprof/health proxy 100 "$LOGD/proxy.log" $!
 }

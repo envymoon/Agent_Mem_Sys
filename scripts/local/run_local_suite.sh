@@ -219,6 +219,42 @@ PYX
         fresh_stores; log "=== $n"
         $PY bench/scale_disk.py --backend "$b" --sizes "${SIZES:-1000,10000,50000,100000}" --out "$OUT/$n" 2>&1 | grep -v -i warn | tee -a "$OUT/suite.log"
       done ;;
+  ablate_stall)  # Q1 micro-ablation (~15-25 min): 2x2 {CUDA graph ON/OFF} x {response_format ON/OFF} on mem0-pg (sync, solo decode)
+      T_ABL=${T_ABL:-20}
+      for cell in "graph1_json1:0:" "graph0_json1:1:" "graph1_json0:0:response_format" "graph0_json0:1:response_format"; do
+        IFS=: read -r tag dg dp <<<"$cell"
+        ( export DISABLE_GRAPHS=$dg DROP_PARAMS=$dp
+          stack
+          run "ablate_stall_${PROFILE}_mem0-pg_${tag}_t${T_ABL}" mem0-pg --turns "$T_ABL" --qa 0 )
+      done; stack ;;
+  q14b_kv)  # Q2 dense no-think + real KV hierarchy pressure (~1-1.5 h): Qwen3-14B (32k KV ~5 GB)
+      ( unset P_NOTHINK P_CHAT_KWARGS P_BENCH
+        export PROFILE=q14b; source scripts/local/profiles.sh
+        export ANSWER_TOKENS=${Q14B_ANSWER_TOKENS:-256} QA_TOKENS=${Q14B_QA_TOKENS:-256}
+        mkdir -p "$MEMPROF_MODELS"
+        if [ ! -s "$LLM_GGUF" ] || [ -f "$LLM_GGUF.part" ]; then
+          log "downloading $LLM_REPO/$LLM_FILE -> $LLM_GGUF"
+          touch "$LLM_GGUF.part"
+          curl -fL --retry 5 -C - -o "$LLM_GGUF" "https://huggingface.co/$LLM_REPO/resolve/main/$LLM_FILE" && rm -f "$LLM_GGUF.part"
+        fi
+        rates q14b
+        for cr in 8192 0; do
+          n=kv_q14b_ram$cr; [ -f "$OUT/$n/kv_tier.json" ] && { log "skip $n"; continue; }
+          ( export CACHE_RAM=$cr NP=1; stack; log "=== $n"
+            $PY bench/kv_tier_bench.py --out "$OUT/$n" --label "$n" --lens "${KV_LENS:-1024,2048,4096,8192,12288}" 2>&1 | tee -a "$OUT/suite.log" )
+        done
+        T_Q14B=${T_Q14B:-50}
+        ( export CTX=32768 CACHE_RAM=8192 CACHE_PROMPT=1; stack
+          run "q14b_rag-pg_base_t${T_Q14B}" rag-pg --turns "$T_Q14B" --qa 0 --async-add --think "$THINK"
+          run "q14b_mem0-pg_base_t${T_Q14B}" mem0-pg --turns "$T_Q14B" --qa 0 --async-add --think "$THINK" )
+        ( export CTX=9216 CACHE_RAM=8192 CACHE_PROMPT=1; stack
+          run "q14b_mem0-pg_tight_ram8192_t${T_Q14B}" mem0-pg --turns "$T_Q14B" --qa 0 --async-add --think "$THINK" )
+        ( export CTX=9216 CACHE_RAM=0 CACHE_PROMPT=1; stack
+          run "q14b_mem0-pg_tight_ram0_t${T_Q14B}" mem0-pg --turns "$T_Q14B" --qa 0 --async-add --think "$THINK" )
+        ( export CTX=32768 CACHE_RAM=0 CACHE_PROMPT=0; stack
+          run "q14b_mem0-pg_noprefix_t${T_Q14B}" mem0-pg --turns "$T_Q14B" --qa 0 --async-add --think "$THINK" )
+      )
+      stack ;;
   *) log "unknown suite $suite" ;;
 esac; done
 sync_out

@@ -17,3 +17,7 @@ l1 # async retry
 score budget # after async l1 retry
 lme # async retry
 score budget # after async lme retry
+# 补充消融（Q1: CUDA graph x JSON grammar 2x2; Q2: Qwen3-14B 稠密无 thinking + KV 层级压力）：
+ablate_stall
+q14b_kv
+
