@@ -106,7 +106,7 @@ ol.steps li::marker { font-family: var(--font-mono); color: var(--accent); }
   <h1>Agent 记忆系统 L4 剖析</h1>
   <p class="lede">在一张 L4 上同时跑对话 agent、记忆系统和本地 LLM，逐环节记录每一轮的时间和资源都花在哪里。比较对象是 mem0 的三种存储后端和一个纯检索的 RAG 基线。写入路径全部改为异步，并保留此前的同步数据做对照。LoCoMo 和 LongMemEval-S 只用来提供真实负载，分数仅作参考。</p>
   <nav class="toc" aria-label="目录">
-    <a href="#tldr">结论</a><a href="#setup">环境</a><a href="#method">实验设置与测量方法</a><a href="#stages">每轮分解</a><a href="#add">mem0 add 内部</a><a href="#kernel">GPU kernel</a><a href="#async">同步与异步</a><a href="#scale">规模增长</a><a href="#rag">mem0 与 rag-pg</a><a href="#bottleneck">瓶颈排序</a><a href="#scores">分数</a><a href="#caveats">注意事项</a>
+    <a href="#tldr">结论</a><a href="#setup">环境</a><a href="#method">实验设置与测量方法</a><a href="#stages">每轮分解</a><a href="#add">mem0 add 内部</a><a href="#kernel">GPU kernel</a><a href="#async">同步与异步</a><a href="#scale">规模增长</a><a href="#rag">mem0 与 rag-pg</a><a href="#ablate">补充一：decode 变慢</a><a href="#q14b">补充二：14B 与 KV 层级</a><a href="#bottleneck">瓶颈排序</a><a href="#scores">分数</a><a href="#caveats">注意事项</a>
   </nav>
 </header>
 
@@ -122,10 +122,12 @@ ol.steps li::marker { font-family: var(--font-mono); color: var(--accent); }
     <li><b>瓶颈在记忆写入，不在检索。</b>mem0 每轮在后台花 4.5–4.8 s 写记忆，而用户等待的前台只有 1.38 s。在 nsys 抓取的约 19 s 窗口里（第 10–12 轮），mem0 的 GPU kernel 时间是 11.6–16.3 s，rag-pg 只有 3.0 s，约为 4–5 倍。</li>
     <li><b>mem0 add 实质上就是一次 LLM 调用。</b>抽取调用占 add 的 97%。它的 prompt 约 8.5k token，但前缀缓存命中 91%，所以 prefill 加排队只要 0.33 s；时间主要花在 decode 上，3.9 s 中有 2.9 s 是 gpt-oss 的 reasoning。embedding、NER、数据库读写等 9 个阶段合计约 135 ms。</li>
     <li><b>decode 受显存带宽限制，prefill 两头都没吃满。</b>Nsight Compute 显示：decode 时 MXFP4 MoE matvec 达到 DRAM 峰值的 85%，Q8_0 dense matvec 达到 68%，tensor core 完全空闲。输出头（Q8_0，约 20 万词表）每个 token 要 2.4 ms，约占全部 kernel 时间的 14%。prefill 的 mmq kernel 只用到 SM 55%、tensor 28%、DRAM 26%，每个 SM 的活跃 warp 被限制在 16.7%。</li>
-    <li><b>记忆抽取的 decode 阶段 GPU 有四成时间在空转。</b>记忆 reasoning 段 GPU 忙碌率只有 48–58%，而 agent 的单流 decode 是 84–87%。llama-server 进程稳定占满约一个 CPU 核（89–103%）。推测每个 token 的 CPU 路径是瓶颈：mem0 用 <code>response_format</code> 要求 JSON，需要逐 token 做语法约束采样；另外抓 trace 时关闭了 CUDA graph，kernel 启动开销也被放大。这一条是推断，尚未单独验证。</li>
+    <li><b>记忆 decode 每 token 只比 agent 慢约 1 ms，原因是上下文更长，不是 JSON 语法约束。</b>补充实验一把两个因素分开测：去掉 <code>response_format</code> 没有可测影响；关闭 CUDA graph 每 token 慢约 0.6 ms（约 4.5%）。剩下约 1 ms 的差距，与 llama-bench 中 KV 深度从 0 增加到 8k 带来的 0.96 ms 吻合。kernel 抓取中记忆 reasoning 段的 GPU 忙碌率只有 48–58%（agent 段 84–87%），但这一段的每 token 时间与 agent 相当，所以低忙碌率不是记忆 decode 本身变慢造成的，原因尚未定位。</li>
     <li><b>异步写入大幅缩短用户等待，但有两个代价。</b>用户每轮等待时间：LoCoMo 从 5.6–6.0 s 降到 1.38 s；LongMemEval 从 9.4–10.3 s 降到 3.5–3.8 s。代价一是争抢 GPU，agent 每个 token 的 decode 时间从 12.2 ms 涨到 14.4 ms（LoCoMo），LongMemEval 上从 12.7 ms 涨到 18.5 ms。代价二是记忆变得不新鲜：提交延迟中位数在 LoCoMo 上是 4.1–4.8 s，在 LongMemEval 上是 17–34 s，最长 188 s，队列最多积压 17 条。原因是 LongMemEval 上一次 add 要 7.8–8.5 s，几乎等于两轮之间的间隔（约 3.5 s 回答加 5 s 思考）。</li>
     <li><b>只有 mem0-local 随存储增长明显变慢。</b>在 240 轮的会话里，mem0-local 的检索从 176 ms 涨到 430 ms；它的向量库是进程内的嵌入式 Qdrant，压测进程占 71% CPU，常驻内存 2.25 GB。mem0-pg 和 mem0-qdrant 基本持平，在 115–160 ms 之间；rag-pg 一直是 13–17 ms。add 里的实体查找也是同样规律：mem0-local 447 ms，mem0-pg 165 ms，mem0-qdrant 43 ms。</li>
     <li><b>mem0 把读时的 prefill 换成了写时的 decode。</b>rag-pg 写入不调 LLM，只要 23–41 ms，提交延迟低于 0.4 s；代价是回答 prompt 有 4.8k token（mem0 是 1.1k），LongMemEval 上 prefill 要 1.67 s（mem0 是 0.56 s）。最终用户等待时间相近，rag-pg 4.2 s，异步 mem0 3.5–3.8 s，但 mem0 消耗的 GPU 时间多出数倍。</li>
+    <li><b>换成不带 reasoning 的稠密 14B，写入并没有更便宜。</b>Qwen3-14B 的抽取只输出约 110 token，但每 token 45 ms，一次 add 6.2 s，比 gpt-oss-20b 的 4.6 s 还长（补充实验二）。</li>
+    <li><b>前缀缓存同时保护写入和前台。</b>在 14B 上关掉前缀缓存后，抽取的 prefill 从 0.7 s 涨到 6.7 s，并且和前台 decode 合批，使 agent 每 token 从 40 ms 涨到 99 ms，用户等待从 2.3 s 涨到 5.9 s。8k 前缀从主机内存恢复约 0.9 s，重算要 5.8 s，显存命中只要 50 ms。</li>
   </ol>
 </section>
 
@@ -594,6 +596,99 @@ ol.steps li::marker { font-family: var(--font-mono); color: var(--accent); }
   <p>两者的成本结构几乎相反。rag-pg 写入时什么都不做，读的时候把原文整段塞进 prompt，所以成本在读路径的 prefill 上，并且随检索出的原文长度增长。mem0 在写入时用 LLM 把对话压缩成短事实，读路径的 prompt 很短，但每轮都要付出一次 8–9k token 的 reasoning 调用，并且新记忆要等写完才能检索。在单卡上，mem0 的 GPU 总工作量约为 rag-pg 的 4–5 倍。</p>
 </section>
 
+<section id="ablate">
+  <h2>补充实验一：记忆 decode 为什么慢</h2>
+  <p>kernel 抓取里，记忆抽取的 reasoning 段 GPU 忙碌率只有 48–58%，agent 段是 84–87%。上一版报告推测原因是 JSON 语法约束采样，或者抓取时关闭了 CUDA graph。这个实验把两个因素拆开，各自单独测。</p>
+  <div class="m">
+    <h4>设置<span class="mono">ablate_stall_gptoss20b_mem0-pg_*_t20</span></h4>
+    <ul>
+      <li>mem0-pg，gpt-oss-20b，LoCoMo 前 20 轮，不做 QA。</li>
+      <li>同步写入：agent 回答和记忆抽取不重叠，任何时刻只有一路 decode，避免争抢。</li>
+      <li>2×2 共 4 格，每格重启 llama-server 和代理：
+        <ul>
+          <li>CUDA graph 开或关：关时设 <code>GGML_CUDA_DISABLE_GRAPHS=1</code>，写在每格的 <span class="mono">llm.cmd</span> 里。</li>
+          <li>JSON 约束保留或去掉：去掉时代理以 <code>--drop-params response_format</code> 启动，在转发前删掉 mem0 请求里的 <code>response_format</code>。</li>
+        </ul></li>
+      <li>每 token 时间取 llama.cpp 返回的 <code>predicted_ms / predicted_n</code>，即服务器端 decode，不含 HTTP 和流式传输。</li>
+      <li>对照：llama-bench 在同一张卡上测的 tg64，KV 深度分别为 0 和 8192（<span class="mono">rates_gptoss20b</span>）。</li>
+    </ul>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>CUDA graph</th><th>JSON 约束</th><th class="n">agent<br>ms/token</th><th class="n">记忆抽取<br>ms/token</th><th class="n">抽取 prompt<br>token</th><th class="n">抽取输出<br>token</th></tr></thead>
+    <tbody>
+      <tr><td>开</td><td>保留</td><td class="n">12.83</td><td class="n">13.88</td><td class="n">8286</td><td class="n">303</td></tr>
+      <tr><td>开</td><td>去掉</td><td class="n">12.91</td><td class="n">13.92</td><td class="n">8255</td><td class="n">228</td></tr>
+      <tr><td>关</td><td>保留</td><td class="n">13.46</td><td class="n">14.50</td><td class="n">8271</td><td class="n">209</td></tr>
+      <tr><td>关</td><td>去掉</td><td class="n">13.49</td><td class="n">14.50</td><td class="n">8304</td><td class="n">280</td></tr>
+      <tr class="hi"><td colspan="2">llama-bench tg64，深度 0 → 8192</td><td class="n" colspan="2">11.99 → 12.95</td><td class="n">—</td><td class="n">—</td></tr>
+    </tbody>
+  </table></div>
+  <ol class="find">
+    <li><b>JSON 语法约束没有可测的影响。</b>在相同的 graph 设置下，保留和去掉 <code>response_format</code> 的每 token 时间相差不超过 0.08 ms。四格的 llama-server CPU 都在 99% 左右，所以“占满一个核”与语法约束无关。</li>
+    <li><b>关闭 CUDA graph 每 token 慢约 0.6 ms（约 4.5%）。</b>agent 和记忆抽取慢得一样多。kernel 抓取时 graph 是关的，所以抓取中的每 token 时间比正常运行偏高约 4.5%，但这远不足以解释 40% 的空转。</li>
+    <li><b>记忆抽取每 token 比 agent 慢约 1.0 ms，原因是上下文更长。</b>抽取请求的 KV 深度约 8.3k token，agent 只有约 0.5k。llama-bench 中深度从 0 增加到 8192，每 token 从 11.99 ms 增加到 12.95 ms，差值 0.96 ms，与实测差距吻合。这是注意力读取更长 KV 的正常代价，没有额外的 CPU 开销。</li>
+    <li><b>对第一层结论 4 的修正。</b>JSON 语法这个推测不成立。kernel 抓取中，记忆抽取每 token 15.0–15.3 ms，agent 14.8–17.0 ms，两者相当。所以记忆 reasoning 段 48–58% 的 GPU 忙碌率不是因为记忆 decode 本身更慢，空转从哪来尚未定位。可能与 nsys 抓取或阶段划分方式有关，需要在开启 CUDA graph 的抓取方式下复测。</li>
+  </ol>
+  <div class="note"><b>可验证性。</b>代理日志记录的是 mem0 发出的原始请求，删除发生在记录之后，所以“去掉”两格的日志里仍显示 <code>json_object</code>。删除是否生效只能从启动配置确认，运行目录里没有直接证据。四格都没有出现 JSON 解析错误。每格 20 轮，只跑了一次；抽取输出长度因 reasoning 长短而波动（209–303 token），所以比较的是每 token 时间，不是 add 总时间。</div>
+</section>
+
+<section id="q14b">
+  <h2>补充实验二：稠密模型 Qwen3-14B 与 KV 层级</h2>
+  <p>两个问题：第一，换成不带 reasoning 的稠密模型，mem0 写入的成本结构会不会变？第二，抽取 prompt 的 KV 前缀放在显存、主机内存或 SSD 上时，恢复各要多久？</p>
+  <div class="m">
+    <h4>设置<span class="mono">rates_q14b、kv_q14b_*、q14b_*</span></h4>
+    <ul>
+      <li>模型：Qwen3-14B Q4_K_M（9 GB），关闭思考，f16 KV，每 token 的 KV 约 164 KB。回答和抽取的 <code>max_tokens</code> 都是 256。</li>
+      <li>KV 层级测试（<span class="mono">bench/kv_tier_bench.py</span>）：单 slot（<code>-np 1</code>），上下文 32768。先用 LoCoMo 对话文本构造长度为 L 的前缀，再发一个只需多算 1 个 token 的请求，测它的延迟。前缀所在位置分 5 种：
+        <ul>
+          <li>重算：<code>cache_prompt=false</code>，从头 prefill。</li>
+          <li>显存命中：前缀还在 slot 的 KV 里。</li>
+          <li>主机内存命中：slot 先被别的请求覆盖，前缀从 llama.cpp 的 <code>--cache-ram</code> 主机缓存恢复。</li>
+          <li>SSD 冷读：用 <code>/slots?action=save</code> 把 slot 存成文件，覆盖 slot，用 fadvise 丢掉页缓存，再 restore。</li>
+          <li>SSD 热读：同上，但不丢页缓存。</li>
+        </ul>
+        每个点取多次重复的中位数。整组测试跑两遍：<code>--cache-ram 8192</code>（MB）和 <code>--cache-ram 0</code>。</li>
+      <li>端到端：LoCoMo 前 50 轮，异步写入，思考 5 s，不做 QA。llama-server 的设置与第一层相同（<code>-np 2 --kv-unified</code>，上下文 32768）。</li>
+    </ul>
+  </div>
+
+  <h3>KV 前缀恢复到 GPU 的延迟（ms）</h3>
+  <div class="tbl"><table>
+    <thead><tr><th class="n">前缀长度<br>token</th><th class="n">KV 大小<br>MB</th><th class="n">重算</th><th class="n">显存命中</th><th class="n">主机内存命中<br>cache-ram 8192</th><th class="n">主机内存命中<br>cache-ram 0</th><th class="n">SSD 冷读</th><th class="n">SSD 热读</th><th class="n">存成文件</th></tr></thead>
+    <tbody>
+      <tr><td class="n">1024</td><td class="n">168</td><td class="n">619</td><td class="n">41</td><td class="n">145</td><td class="n">638</td><td class="n">139</td><td class="n">125</td><td class="n">257</td></tr>
+      <tr><td class="n">2048</td><td class="n">336</td><td class="n">1284</td><td class="n">42</td><td class="n">248</td><td class="n">1308</td><td class="n">232</td><td class="n">199</td><td class="n">480</td></tr>
+      <tr><td class="n">4096</td><td class="n">671</td><td class="n">2712</td><td class="n">44</td><td class="n">456</td><td class="n">2697</td><td class="n">442</td><td class="n">362</td><td class="n">719</td></tr>
+      <tr class="hi"><td class="n">8192</td><td class="n">1342</td><td class="n">5821</td><td class="n">50</td><td class="n">866</td><td class="n">5838</td><td class="n">830</td><td class="n">706</td><td class="n">1380</td></tr>
+      <tr><td class="n">12288</td><td class="n">2013</td><td class="n">9512</td><td class="n">55</td><td class="n">1272</td><td class="n">9479</td><td class="n">1157</td><td class="n">949</td><td class="n">4937</td></tr>
+    </tbody>
+  </table></div>
+  <ol class="find">
+    <li><b>层级之间差一到两个数量级。</b>8k 前缀（mem0 抽取 prompt 的长度）重算要 5.8 s，从主机内存或 SSD 恢复约 0.7–0.9 s，显存命中只要 50 ms。重算的单 token 成本随长度上升（1k 时 0.60 ms，12k 时 0.77 ms），恢复的成本与 KV 字节数成正比。</li>
+    <li><b>恢复速度受 llama.cpp 的拷贝路径限制，与存储介质关系不大。</b>主机内存命中把 2.0 GB 搬回 GPU 要 1.27 s，约 1.6 GB/s，远低于 PCIe 带宽。从文件恢复反而略快：冷读约 1.8 GB/s，热读约 2.1 GB/s。</li>
+    <li><b>cache-ram 设为 0 时，主机内存这一层就不存在了。</b>slot 一旦被覆盖，请求就退回重算，<code>cache_n</code> 为 0，延迟与重算相同。</li>
+    <li><b>存成文件很慢。</b>12k 前缀保存要 3.5–4.9 s，只有约 0.4–0.6 GB/s。所以 SSD 层适合存放长期不变、反复使用的前缀，不适合每轮都存一次。</li>
+  </ol>
+
+  <h3>端到端（LoCoMo 50 轮，异步写入，思考 5 s）</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>配置</th><th class="n">用户等待<br>s</th><th class="n">agent 生成<br>s</th><th class="n">agent decode<br>ms/token</th><th class="n">一次 add<br>s</th><th class="n">抽取 prefill<br>+ 排队 s</th><th class="n">抽取 decode<br>s</th><th class="n">抽取输出<br>token</th><th class="n">前缀命中</th><th class="n">提交延迟<br>中位数 / 最大 s</th></tr></thead>
+    <tbody>
+      <tr><td>rag-pg</td><td class="n">2.39</td><td class="n">2.37</td><td class="n">36.8</td><td class="n">0.02</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">0.02 / 0.03</td></tr>
+      <tr><td>mem0-pg</td><td class="n">2.32</td><td class="n">2.21</td><td class="n">39.9</td><td class="n">6.16</td><td class="n">0.73</td><td class="n">5.09</td><td class="n">110</td><td class="n">90.5%</td><td class="n">6.4 / 9.9</td></tr>
+      <tr class="hi"><td>mem0-pg，关闭前缀缓存</td><td class="n">5.94</td><td class="n">5.82</td><td class="n">98.8</td><td class="n">12.47</td><td class="n">6.73</td><td class="n">5.53</td><td class="n">124</td><td class="n">0</td><td class="n">16.9 / 86.9</td></tr>
+      <tr><td>对照：gpt-oss-20b 上的 mem0-pg（第一层 LoCoMo 异步）</td><td class="n">1.39</td><td class="n">1.30</td><td class="n">14.4</td><td class="n">4.63</td><td class="n">0.35</td><td class="n">≈4.0</td><td class="n">≈250</td><td class="n">91%</td><td class="n">4.4 / 23.4</td></tr>
+    </tbody>
+  </table></div>
+  <ol class="find">
+    <li><b>没有 reasoning，写入也没有变便宜。</b>14B 稠密模型的抽取只输出约 110 token，不到 gpt-oss 的一半，但每个 token 要 45 ms，而 gpt-oss（MoE，激活参数少）约 14 ms。结果一次 add 要 6.2 s，比 gpt-oss 的 4.6 s 还长。写入成本取决于输出 token 数乘以每 token 的成本，两者都要看。</li>
+    <li><b>前台用户等待与 rag-pg 持平。</b>mem0 是 2.32 s，rag-pg 是 2.39 s。mem0 的 agent prompt 短（609 对 1096 token），但后台写入争抢 GPU，agent 每 token 慢约 8%（39.9 对 36.8 ms），两者大致抵消。</li>
+    <li><b>前缀缓存保护的不只是写入，还有前台。</b>关掉后，抽取的 prefill 从 0.73 s 涨到 6.73 s。更严重的是前台：后台 8.7k token 的 prefill 和前台 decode 合批，前台每生成一个 token 都要等 prefill 的批次，agent decode 从 39.9 涨到 98.8 ms/token，用户等待从 2.3 s 涨到 5.9 s。一次 add 12.5 s，超过两轮之间的间隔（约 5.9 s 回答加 5 s 思考），队列开始积压，提交延迟最长 87 s。</li>
+  </ol>
+  <div class="note"><b>两组“收紧上下文”的运行无效，未列入上表。</b>原计划把上下文设为 9216 token，让抽取 prompt 的前缀在显存里放不下而被逐出，分别配 <code>cache-ram 8192</code> 和 <code>0</code>。但服务器用的是 <code>-np 2 --kv-unified</code>，两路请求共享这 9216 token：8k 以上的抽取请求和 agent 请求同时在跑时，KV 放不下。结果 cache-ram 8192 组有 56%、cache-ram 0 组有 70% 的 chat 请求在流中途结束，没有 finish_reason，输出被截断，mem0 日志里出现 JSON 解析错误。这些请求全部发生在两路请求重叠的时候。所以这两组的延迟数字不能用：它们看起来更快，只是因为输出被截断了。从现象推测，KV 容量不够时 llama.cpp 截断了请求，而不是让它排队等待；服务器日志没有随运行目录保存，无法直接确认。要测逐出，需要用 <code>-np 1</code>，或者把上下文设成能容纳两路请求、但放不下缓存的大小。</div>
+  <div class="note"><b>其他局限。</b>SSD 冷读的数据目录在 overlay 文件系统上，块设备读计数为空。进程确实读了 2.0 GB，但无法确认页缓存真的被丢弃，所以“冷读”可能偏乐观（同 5.7）。所有运行各跑一次。</div>
+</section>
+
 <section id="bottleneck">
   <h2>瓶颈排序</h2>
   <div class="tbl"><table>
@@ -601,10 +696,10 @@ ol.steps li::marker { font-family: var(--font-mono); color: var(--accent); }
     <tbody>
       <tr><td class="n">1</td><td>记忆抽取的 reasoning decode</td><td class="wrap-cell">LoCoMo 上占 add 的 65%，LongMemEval 上约 48%；每次 188–244 个推理 token，2.9–4.1 s</td><td class="wrap-cell">降低抽取调用的 reasoning effort，或换不带 reasoning 的小模型做抽取；限制输出长度</td></tr>
       <tr><td class="n">2</td><td>decode 受显存带宽限制</td><td class="wrap-cell">MoE matvec 达到 DRAM 峰值的 85%，tensor core 空闲</td><td class="wrap-cell">合批多路 decode（已见 85–90% 忙碌率）、投机解码；输出头 2.4 ms/token 可考虑裁剪词表或更低位宽</td></tr>
-      <tr><td class="n">3</td><td>记忆 decode 时 GPU 空转约 40%</td><td class="wrap-cell">记忆 reasoning 段忙碌率 48–58%，agent 段 84–87%；llama-server 占满一个 CPU 核</td><td class="wrap-cell">单独测量 JSON 语法约束采样的开销；开启 CUDA graph 后复测（见注意事项）</td></tr>
+      <tr><td class="n">3</td><td>记忆 decode 时 GPU 忙碌率偏低</td><td class="wrap-cell">kernel 抓取中记忆 reasoning 段 48–58%，agent 段 84–87%。补充实验一已排除 JSON 语法约束；CUDA graph 只解释约 4.5%；两者每 token 时间相当</td><td class="wrap-cell">换用能追踪 CUDA graph 的抓取方式复测，确认空转是否真实存在</td></tr>
       <tr><td class="n">4</td><td>写入速度跟不上对话</td><td class="wrap-cell">LME 上 add ≈ 8 s ≈ 每轮间隔，队列积压到 17 条，提交延迟最长 188 s</td><td class="wrap-cell">合并多轮再抽取；写入优先级调度；在检索时补查队列中尚未提交的原文</td></tr>
       <tr><td class="n">5</td><td>mem0-local 存储随规模变慢</td><td class="wrap-cell">检索 176 → 430 ms，实体查找 447 ms，压测进程 71% CPU</td><td class="wrap-cell">超过几千条记忆时换服务化后端（pgvector 或 Qdrant）</td></tr>
-      <tr><td class="n">6</td><td>静态抽取 prompt 很长</td><td class="wrap-cell">每次 8.5–9.1k token，靠 91% 的前缀缓存才把 prefill 压到 0.33–0.61 s</td><td class="wrap-cell">保持前缀缓存常驻（不要被 agent 请求挤出），或精简 prompt</td></tr>
+      <tr><td class="n">6</td><td>静态抽取 prompt 很长</td><td class="wrap-cell">每次 8.5–9.1k token，靠 91% 的前缀缓存才把 prefill 压到 0.33–0.61 s</td><td class="wrap-cell">保持前缀缓存常驻（不要被 agent 请求挤出），或精简 prompt。14B 上缓存丢失时 prefill 0.7 → 6.7 s，并把前台 decode 拖慢 2.5 倍；主机内存层能把 8k 前缀的恢复压到约 0.9 s</td></tr>
     </tbody>
   </table></div>
   <p>embedding、NER、SQL 和向量库读写在 LoCoMo 规模下合计不到 0.3 s，不是当前的瓶颈。</p>
@@ -628,12 +723,13 @@ ol.steps li::marker { font-family: var(--font-mono); color: var(--accent); }
   <div class="note"><b>CUDA graph。</b>nsys 2025.3 不支持 <code>--cuda-graph-trace</code>，为了看到单个 kernel，kernel 抓取时 llama-server 以 <code>GGML_CUDA_DISABLE_GRAPHS=1</code> 运行。这会增加 kernel 启动开销，使 kernel 抓取中的 GPU 忙碌率偏低，尤其是单路 decode。各类 kernel 的占比和 ncu 计数器不受影响。</div>
   <div class="note"><b>类别名。</b>VM 上分析 kernel 时用的是旧分类名 “matmul (quantized, other)”，在 gpt-oss-20b 上它对应 Q8_0 dense matmul（注意力投影和输出头）。本报告统一写作 “Q8_0 dense”。</div>
   <div class="note"><b>对照条件。</b>同步对照组没有思考时间，异步组有 5 s，所以两组的平均 GPU 利用率不能直接比较。同步运行是 reasoning 拆分功能上线前做的，没有 reasoning / answer 分段，表中只比较了总 decode 和每 token 时间。</div>
+  <div class="note"><b>补充实验。</b>两个补充实验各跑一次：补充一每格 20 轮，补充二每组 50 轮。补充一中去掉 <code>response_format</code> 的操作在请求日志里看不到，只能从启动配置确认。补充二的两组“收紧上下文”运行因 KV 溢出而无效，未采用，详见该节。</div>
   <div class="note"><b>样本。</b>kernel 抓取覆盖第 10–12 轮的前台回答及其后台写入（约 19 s）。ncu 数据来自 llama-bench，而不是真实请求。LongMemEval 只有 3 个 haystack。所有实验各跑一次，没有重复。</div>
 </section>
 
 <footer>
-  <div>数据：<span class="mono">results/colab/L4/</span>（l1_*、lme_*、kprof_*、kprof_ncu、rates_gptoss20b），分支 <span class="mono">claude/gifted-maxwell-td8cnz</span>。</div>
-  <div>汇总脚本：<span class="mono">analysis/report_l1_data.py</span>；每个运行目录内有 breakdown_multi.json、kernel_profile.json。</div>
+  <div>数据：<span class="mono">results/colab/L4/</span>（l1_*、lme_*、kprof_*、kprof_ncu、rates_gptoss20b；补充实验：ablate_stall_*、rates_q14b、kv_q14b_*、q14b_*），分支 <span class="mono">claude/gifted-maxwell-td8cnz</span>。</div>
+  <div>汇总脚本：<span class="mono">analysis/report_l1_data.py</span>、<span class="mono">analysis/ablation_report.py</span>；每个运行目录内有 breakdown_multi.json、kernel_profile.json。</div>
 </footer>
 </div>
 <div id="tip" hidden></div>
