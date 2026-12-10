@@ -32,8 +32,8 @@ colab exec -s "$S" -f colab/vm_start.py --timeout 600 --env COLAB_ENDPOINT="$EP"
   >"$LOGDIR/start.log" 2>&1 || { echo "start exec failed"; cat "$LOGDIR/start.log"; exit 1; }
 tail -2 "$LOGDIR/start.log"
 "$CLIPY" - "$S" "$LOGDIR/sessions.json" <<'PY'
-import json, sys
-d = json.load(open("/root/.config/colab-cli/sessions.json"))
+import json, os, sys
+d = json.load(open(os.path.expanduser("~/.config/colab-cli/sessions.json")))
 s = dict(d[sys.argv[1]], running=None)
 assert s.get("kernel_id"), "no kernel id after the start exec"
 json.dump({sys.argv[1]: s}, open(sys.argv[2], "w"))
