@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hardware Profiling of 4 Agent Memory Systems on NVIDIA L4</title>
+  <title>Hardware Profiling of 5 Agent Memory Systems on NVIDIA L4</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     .slide { display: none; }
@@ -21,7 +21,7 @@
     <!-- Top Navigation Chrome -->
     <header class="no-print bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
-        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">4-SYS &times; 5-HW</span>
+        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">5-SYS &times; 5-HW</span>
         <span class="text-sm font-semibold truncate">Agent Memory System Hardware Profiling (NVIDIA L4)</span>
       </div>
       <div class="flex items-center gap-2">
@@ -41,17 +41,17 @@
       <!-- SLIDE 1: TITLE -->
       <section class="slide active flex-col justify-between bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 sm:p-10 min-h-[540px]" data-title="1. Title">
         <div class="space-y-4">
-          <div class="text-xs font-bold tracking-wider uppercase text-[var(--primary)]">FULL-MACHINE HARDWARE PROFILING REPORT &middot; 4 AGENT MEMORY SYSTEMS &times; 5 HARDWARE SUBSYSTEMS</div>
-          <h1 class="text-2xl sm:text-4xl font-bold leading-tight">Hardware Profiling of Agent Memory Systems<br/>(rag-pg, mem0-pg, mem0-qdrant, mem0-local)</h1>
+          <div class="text-xs font-bold tracking-wider uppercase text-[var(--primary)]">FULL-MACHINE HARDWARE PROFILING REPORT &middot; 5 AGENT MEMORY SYSTEMS &times; 5 HARDWARE SUBSYSTEMS</div>
+          <h1 class="text-2xl sm:text-4xl font-bold leading-tight">Hardware Profiling of Agent Memory Systems<br/>(rag-pg, mem0-{pg,qdrant,local}, graphiti)</h1>
           <p class="text-sm sm:text-base text-[var(--muted-foreground)] max-w-3xl">
-            Empirical Telemetry Across CPU, GPU, Host DRAM, Storage, and Communication on NVIDIA L4 &mdash; Separating Hardware Baselines (S2&ndash;S3) from Cross-System Agent Memory Hardware Profiles (S4&ndash;S13)
+            Empirical Telemetry Across CPU, GPU, Host DRAM, Storage, and Communication on NVIDIA L4 &mdash; Separating Hardware Baselines (S2&ndash;S3) from 5-System Agent Memory Hardware Profiles (S4&ndash;S13)
           </p>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 my-6">
           <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-4">
-            <div class="text-xs font-bold uppercase text-[var(--primary)]">4 Agent Mem Systems</div>
-            <div class="text-sm font-semibold mt-1">rag-pg &middot; mem0-pg</div>
-            <div class="text-xs text-[var(--muted-foreground)] mt-0.5">mem0-qdrant &middot; mem0-local</div>
+            <div class="text-xs font-bold uppercase text-[var(--primary)]">5 Agent Mem Systems</div>
+            <div class="text-sm font-semibold mt-1">rag-pg &middot; mem0-{pg,qd,loc}</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-0.5">graphiti (Neo4j Graph DB)</div>
           </div>
           <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-4">
             <div class="text-xs font-bold uppercase text-[var(--primary)]">GPU &amp; Microarch</div>
@@ -80,7 +80,7 @@
         <div class="space-y-1">
           <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">01 &middot; Hardware Baseline Reference (Platform Ruler)</div>
           <h2 class="text-xl sm:text-2xl font-bold">Measured 5-Subsystem Hardware Ceilings on Colab NVIDIA L4 VM</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">Platform ceilings (STREAM, fio, PCIe DMA, TCP) establish the physical ruler used to evaluate all 4 Agent Memory Systems in S4&ndash;S13.</p>
+          <p class="text-xs text-[var(--muted-foreground)]">Platform ceilings (STREAM, fio, PCIe DMA, TCP) establish the physical ruler used to evaluate all 5 Agent Memory Systems in S4&ndash;S13.</p>
         </div>
 
         <div class="my-3 bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 overflow-x-auto">
@@ -201,48 +201,54 @@
         </footer>
       </section>
 
-      <!-- SLIDE 4 (NEW): 4 AGENT MEMORY SYSTEMS TOPOLOGY -->
-      <section class="slide flex-col justify-between bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-7 min-h-[540px]" data-title="4. 4 Systems">
+      <!-- SLIDE 4: 5 AGENT MEMORY SYSTEMS TOPOLOGY -->
+      <section class="slide flex-col justify-between bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-7 min-h-[540px]" data-title="4. 5 Systems">
         <div class="space-y-1">
           <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">03 &middot; Agent Memory Systems Under Test (Hardware Architecture)</div>
-          <h2 class="text-xl sm:text-2xl font-bold">Physical Process Topology &amp; Hardware Paths of 4 Agent Memory Systems</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">All 4 systems run on the same NVIDIA L4 host with identical LLM/embedding engines; their storage &amp; execution architectures hit different hardware.</p>
+          <h2 class="text-xl sm:text-2xl font-bold">Physical Process Topology &amp; Hardware Paths of 5 Agent Memory Systems</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">All 5 systems run on the same NVIDIA L4 host with identical LLM/embedding engines; their storage engines span RDBMS, Rust vector DB, in-proc, and JVM Graph DB.</p>
         </div>
 
         <div class="overflow-x-auto my-3">
           <table class="w-full text-xs border-collapse">
             <thead>
               <tr class="border-b border-[var(--border)] bg-[var(--background)] text-left">
-                <th class="p-2.5 font-semibold">Agent Mem System</th>
-                <th class="p-2.5 font-semibold">Memory Store &amp; Process Topology</th>
-                <th class="p-2.5 font-semibold">Active Hardware Path per Turn</th>
-                <th class="p-2.5 font-semibold">Workloads Profiled in Repo</th>
+                <th class="p-2 font-semibold">Agent Mem System</th>
+                <th class="p-2 font-semibold">Memory Store &amp; Process Topology</th>
+                <th class="p-2 font-semibold">Active Hardware Path per Turn</th>
+                <th class="p-2 font-semibold">Workloads Profiled in Repo</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-[var(--card-border)]">
               <tr>
-                <td class="p-2.5 font-bold">rag-pg</td>
-                <td class="p-2.5">External PostgreSQL + pgvector (client-server over localhost TCP)</td>
-                <td class="p-2.5">harness &rarr; proxy &rarr; llm/embed (GPU) + Postgres (IPC + Disk)</td>
-                <td class="p-2.5">LoCoMo (l1_*, 100t), LME (lme_*, 240t), nsys, 1k&ndash;100k scale</td>
+                <td class="p-2 font-bold">rag-pg</td>
+                <td class="p-2">External PostgreSQL + pgvector (localhost TCP)</td>
+                <td class="p-2">harness &rarr; proxy &rarr; llm/embed (GPU) + Postgres (IPC + Disk)</td>
+                <td class="p-2">LoCoMo (100t), LME (240t), nsys, 1k&ndash;100k scale</td>
               </tr>
               <tr class="bg-[var(--secondary)]/30">
-                <td class="p-2.5 font-bold">mem0-pg</td>
-                <td class="p-2.5">Mem0 + External PostgreSQL + pgvector (async write + retrieval, -np 2)</td>
-                <td class="p-2.5">2-slot concurrent GPU (llm) + heavy Postgres WAL writes &amp; cold reads</td>
-                <td class="p-2.5">LoCoMo, LME, Qwen3-14B, nsys, CUDA Graph 2&times;2, 1k&ndash;100k scale</td>
+                <td class="p-2 font-bold">mem0-pg</td>
+                <td class="p-2">Mem0 + External PostgreSQL + pgvector (-np 2)</td>
+                <td class="p-2">2-slot concurrent GPU (llm) + heavy Postgres WAL writes &amp; cold reads</td>
+                <td class="p-2">LoCoMo, LME, Qwen3-14B, nsys, Graph 2&times;2, 1k&ndash;100k</td>
               </tr>
               <tr>
-                <td class="p-2.5 font-bold">mem0-qdrant</td>
-                <td class="p-2.5">Mem0 + External Rust Qdrant daemon (gRPC/HTTP over loopback)</td>
-                <td class="p-2.5">2-slot concurrent GPU (llm) + Qdrant daemon (lower disk write/read)</td>
-                <td class="p-2.5">LoCoMo, LME (240t), nsys (T10&ndash;12), 1k&ndash;100k scale</td>
+                <td class="p-2 font-bold">mem0-qdrant</td>
+                <td class="p-2">Mem0 + External Rust Qdrant daemon (-np 2)</td>
+                <td class="p-2">2-slot concurrent GPU (llm) + Qdrant daemon (lower disk write/read)</td>
+                <td class="p-2">LoCoMo, LME (240t), nsys (T10&ndash;12), 1k&ndash;100k</td>
               </tr>
               <tr class="bg-[var(--secondary)]/30">
-                <td class="p-2.5 font-bold">mem0-local</td>
-                <td class="p-2.5">Mem0 + In-Process Embedded Qdrant/SQLite inside Python harness</td>
-                <td class="p-2.5">2-slot concurrent GPU (llm) + all vector/index ops on host CPU/DRAM</td>
-                <td class="p-2.5">LoCoMo, LME (240t), nsys (T10&ndash;12), 1k&ndash;50k scale</td>
+                <td class="p-2 font-bold">mem0-local</td>
+                <td class="p-2">Mem0 + In-Process Embedded Qdrant/SQLite (-np 2)</td>
+                <td class="p-2">2-slot concurrent GPU (llm) + all vector/index ops on host CPU/DRAM</td>
+                <td class="p-2">LoCoMo, LME (240t), nsys (T10&ndash;12), 1k&ndash;50k</td>
+              </tr>
+              <tr class="bg-[var(--secondary)]/30">
+                <td class="p-2 font-bold">graphiti</td>
+                <td class="p-2">Graphiti + External Neo4j JVM Graph DB (sync)</td>
+                <td class="p-2">Highest sustained GPU util (88%) + Neo4j JVM bursts (8.5 cores, 2.9 GB RSS)</td>
+                <td class="p-2">LoCoMo (20t, 100t), LME (60t) &mdash; 4 Hz hw.jsonl</td>
               </tr>
             </tbody>
           </table>
@@ -252,15 +258,15 @@
           <div class="rounded-xl border border-[var(--card-border)] border-l-4 border-l-[var(--primary)] bg-[var(--background)] p-4 space-y-1.5">
             <div class="text-xs font-bold uppercase text-[var(--primary)]">Shared vs. System-Specific Hardware Footprint</div>
             <ul class="text-xs space-y-1 text-[var(--muted-foreground)] list-disc pl-4">
-              <li><strong class="text-[var(--foreground)]">Shared</strong>: <code class="font-mono">llama-server</code> (GPU GDDR6 + 1 CPU core + ~10 GB host RSS) and <code class="font-mono">embed-server</code> (~1.4 GB host RSS).</li>
-              <li><strong class="text-[var(--foreground)]">Divergent</strong>: (1) GPU concurrency &amp; context depth (<code class="font-mono">-np 2</code> sustained load), (2) host CPU &amp; page-fault pressure (embedded vs. daemon), (3) disk WAL/index I/O &amp; 100k cold read, (4) loopback IPC traffic.</li>
+              <li><strong class="text-[var(--foreground)]">Shared</strong>: <code class="font-mono">llama-server</code> (GPU GDDR6 + 1 CPU core + ~10 GB host RSS) and <code class="font-mono">embed-server</code>.</li>
+              <li><strong class="text-[var(--foreground)]">Divergent</strong>: (1) GPU utilization &amp; 72 W throttling, (2) host CPU spikes (<code class="font-mono">mem0-local</code> 12c vs <code class="font-mono">graphiti</code> Neo4j 8.5c), (3) DB RSS (Neo4j 2.9 GB vs PG 785 MB), (4) 100k cold reads.</li>
             </ul>
           </div>
           <div class="rounded-xl border border-[var(--card-border)] border-l-4 border-l-[var(--success)] bg-[var(--background)] p-4 space-y-1.5">
             <div class="text-xs font-bold uppercase text-[var(--success)]">How to Read Slides 5&ndash;13</div>
             <ul class="text-xs space-y-1 text-[var(--muted-foreground)] list-disc pl-4">
-              <li><strong class="text-[var(--foreground)]">Slide 5</strong> presents the core 4-System &times; 5-Subsystem horizontal hardware comparison matrix.</li>
-              <li><strong class="text-[var(--foreground)]">Slides 6&ndash;13</strong> drill into each hardware subsystem, explicitly tagging which Agent Memory System produced each number and using S2&ndash;S3 / <code class="font-mono">ncu</code> / PCIe traces as root-cause evidence.</li>
+              <li><strong class="text-[var(--foreground)]">Slide 5</strong> presents the core 5-System &times; 5-Subsystem horizontal hardware comparison matrix.</li>
+              <li><strong class="text-[var(--foreground)]">Slides 6&ndash;13</strong> drill into each hardware subsystem, tagging exact run labels and explicitly noting where <code class="font-mono">graphiti</code> was not run (<code class="font-mono">nsys</code>, 100k scale).</li>
             </ul>
           </div>
         </div>
@@ -270,26 +276,26 @@
         </footer>
       </section>
 
-      <!-- SLIDE 5 (NEW): 4-SYSTEM x 5-SUBSYSTEM COMPARISON MATRIX -->
-      <section class="slide flex-col justify-between bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-7 min-h-[540px]" data-title="5. 4×5 Matrix">
+      <!-- SLIDE 5: 5-SYSTEM x 5-SUBSYSTEM COMPARISON MATRIX -->
+      <section class="slide flex-col justify-between bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-7 min-h-[540px]" data-title="5. 5×5 Matrix">
         <div class="space-y-1">
-          <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">04 &middot; Core Cross-System Finding (4 Agent Memory Systems &times; 5 Subsystems)</div>
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">04 &middot; Core Cross-System Finding (5 Agent Memory Systems &times; 5 Subsystems)</div>
           <h2 class="text-xl sm:text-2xl font-bold">Different Agent Memory Architectures Shift Bottlenecks Across Hardware</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">Direct horizontal comparison of rag-pg, mem0-pg, mem0-qdrant, and mem0-local across all 5 measured physical subsystems.</p>
+          <p class="text-xs text-[var(--muted-foreground)]">Direct horizontal comparison of rag-pg, mem0-pg, mem0-qdrant, mem0-local, and graphiti (Neo4j) across all 5 physical subsystems.</p>
         </div>
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 my-3">
           <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-2.5">
-            <div class="text-xs font-semibold mb-1">GPU Kernel Time (nsys, s)</div>
+            <div class="text-xs font-semibold mb-1">GPU Util / Busy (%)</div>
             <div id="chart-cmp-gpu"></div>
           </div>
           <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-2.5">
-            <div class="text-xs font-semibold mb-1">Harness Peak CPU% (LME)</div>
+            <div class="text-xs font-semibold mb-1">Mem Engine Peak CPU%</div>
             <div id="chart-cmp-cpu"></div>
           </div>
           <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-2.5">
-            <div class="text-xs font-semibold mb-1">Host DRAM Faults (k)</div>
-            <div id="chart-cmp-flt"></div>
+            <div class="text-xs font-semibold mb-1">DB / Store Peak RSS (MB)</div>
+            <div id="chart-cmp-rss"></div>
           </div>
           <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-2.5">
             <div class="text-xs font-semibold mb-1">100k Cold Read (MB)</div>
@@ -302,47 +308,53 @@
             <thead>
               <tr class="border-b border-[var(--border)] bg-[var(--background)] text-left">
                 <th class="p-2 font-semibold">Subsystem</th>
-                <th class="p-2 font-semibold">rag-pg (Simple RAG)</th>
-                <th class="p-2 font-semibold">mem0-pg (External PG)</th>
-                <th class="p-2 font-semibold">mem0-qdrant (Rust DB)</th>
-                <th class="p-2 font-semibold">mem0-local (Embedded)</th>
+                <th class="p-2 font-semibold">rag-pg</th>
+                <th class="p-2 font-semibold">mem0-pg</th>
+                <th class="p-2 font-semibold">mem0-qdrant</th>
+                <th class="p-2 font-semibold">mem0-local</th>
+                <th class="p-2 font-semibold">graphiti (Neo4j)</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-[var(--card-border)]">
               <tr class="bg-[var(--secondary)]/30">
-                <td class="p-2 font-bold">1. GPU (NVML/nsys)</td>
-                <td class="p-2">24% util, 45 W; 3.0s kernel (120k)</td>
-                <td class="p-2 font-semibold">85.6% util, 69.3 W &rarr; 1,455 MHz; 11.6s</td>
-                <td class="p-2">16.3s kernel (771k); 8.5% FlashAttn</td>
-                <td class="p-2">70.8% util, 64.2 W &rarr; 1,513 MHz; 13.9s</td>
+                <td class="p-2 font-bold">1. GPU</td>
+                <td class="p-2">24%, 45 W; 3.0s nsys</td>
+                <td class="p-2 font-semibold">85.6%, 69.3 W &rarr; 1,455 MHz</td>
+                <td class="p-2">16.3s nsys (82% busy)</td>
+                <td class="p-2">70.8%, 64.2 W &rarr; 1,513 MHz</td>
+                <td class="p-2 font-semibold">88.1%, 70.2 W &rarr; 1,412 MHz</td>
               </tr>
               <tr class="bg-[var(--secondary)]/30">
-                <td class="p-2 font-bold">2. CPU (12c Xeon)</td>
-                <td class="p-2">Sys 7.9%, harness 0.5%</td>
-                <td class="p-2">Sys 12.1%, pg 3.0%, llm 102%</td>
-                <td class="p-2">Sys 11.9%, qd 1.0%, llm 103%</td>
-                <td class="p-2 font-semibold">Sys 17.2%, harness 71% (1,200% = 12c!)</td>
+                <td class="p-2 font-bold">2. CPU (12c)</td>
+                <td class="p-2">Sys 7.9%, harn 0.5%</td>
+                <td class="p-2">Sys 12.1%, pg 3%, llm 102%</td>
+                <td class="p-2">Sys 11.9%, qd 1%, llm 103%</td>
+                <td class="p-2 font-semibold">harn 71% (1,200% = 12c!)</td>
+                <td class="p-2 font-semibold">neo4j 4.9% (851% = 8.5c!)</td>
               </tr>
-              <tr>
+              <tr class="bg-[var(--secondary)]/30">
                 <td class="p-2 font-bold">3. Host DRAM</td>
-                <td class="p-2">pg 232 MB; 19.7k minflt</td>
-                <td class="p-2">pg 785 MB (3.4&times;); 120.5k minflt</td>
+                <td class="p-2">pg 232M; 19.7k minflt</td>
+                <td class="p-2">pg 785M (3.4&times;); 121k flt</td>
                 <td class="p-2">qdrant 84&ndash;314 MB RSS</td>
-                <td class="p-2 font-semibold">486.8k minflt (25&times; rag-pg!)</td>
+                <td class="p-2 font-semibold">487k minflt (25&times; rag!)</td>
+                <td class="p-2 font-semibold">neo4j 2,944 MB (3.8&times; PG!)</td>
               </tr>
               <tr class="bg-[var(--secondary)]/30">
-                <td class="p-2 font-bold">4. Storage (LME/100k)</td>
-                <td class="p-2">100k cold rd 58.5 MB (27 ms)</td>
-                <td class="p-2 font-semibold">229 MB wr; 100k rd 508 MB (1.37 s)</td>
-                <td class="p-2">119 MB wr; 100k rd 22.4 MB (432 ms)</td>
-                <td class="p-2 font-semibold">197 MB wr; 50k hot p50 = 2.48 s</td>
+                <td class="p-2 font-bold">4. Storage</td>
+                <td class="p-2">100k rd 58.5M (27 ms)</td>
+                <td class="p-2 font-semibold">229M wr; 100k rd 508M</td>
+                <td class="p-2">119M wr; 100k rd 22.4M</td>
+                <td class="p-2 font-semibold">197M wr; 50k hot 2.48 s</td>
+                <td class="p-2">neo4j 22.5M wr (60t); no 100k</td>
               </tr>
               <tr>
-                <td class="p-2 font-bold">5. Comm (lo/turn)</td>
-                <td class="p-2">0.035 MB / 17.7 pkts</td>
-                <td class="p-2 font-semibold">0.463 MB / 310.3 pkts (13.2&times;)</td>
-                <td class="p-2">Lightweight loopback RPC</td>
-                <td class="p-2">In-process (no DB socket)</td>
+                <td class="p-2 font-bold">5. Comm</td>
+                <td class="p-2">lo 0.035 MB / 17.7 pkt</td>
+                <td class="p-2 font-semibold">lo 0.463 MB (13.2&times;)</td>
+                <td class="p-2">Light loopback RPC</td>
+                <td class="p-2">In-proc (no DB socket)</td>
+                <td class="p-2">PCIe 11.1/6.1 GB/s; no lo</td>
               </tr>
             </tbody>
           </table>
@@ -356,9 +368,9 @@
       <!-- SLIDE 6: GPU KERNELS (NSYS) -->
       <section class="slide flex-col justify-between bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-7 min-h-[540px]" data-title="6. GPU nsys">
         <div class="space-y-1">
-          <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">05 &middot; GPU &mdash; CUDA Kernel Profile Across 4 Agent Memory Systems (nsys)</div>
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">05 &middot; GPU &mdash; CUDA Kernel Profile Across Agent Memory Systems (nsys)</div>
           <h2 class="text-xl sm:text-2xl font-bold">Kernel Time &amp; Launch Breakdown: rag-pg vs. mem0-{local,pg,qdrant}</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">nsys CUDA trace on Turns 10&ndash;12 (~14&ndash;20 s window); mem0-* drives 4&ndash;6&times; more GPU kernel time &amp; launches than rag-pg.</p>
+          <p class="text-xs text-[var(--muted-foreground)]">nsys CUDA trace on Turns 10&ndash;12 (~14&ndash;20 s window); mem0-* drives 4&ndash;6&times; more GPU kernel time &amp; launches than rag-pg (graphiti not traced in nsys).</p>
         </div>
 
         <div class="space-y-4 my-3">
@@ -426,8 +438,8 @@
       <section class="slide flex-col justify-between bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-7 min-h-[540px]" data-title="7. GPU ncu">
         <div class="space-y-1">
           <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">06 &middot; GPU &mdash; Microarchitecture Root Cause (Deep ncu)</div>
-          <h2 class="text-xl sm:text-2xl font-bold">Why mem0-* Saturates GDDR6 (85%) &amp; Caps Prefill Occupancy at 16.7%</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">Deep ncu counters (SpeedOfLight + Occupancy + MemoryWorkloadAnalysis) at mem0's 8k decode depth &amp; 1k prefill explain S5&ndash;S6 GPU behavior.</p>
+          <h2 class="text-xl sm:text-2xl font-bold">Why mem0-* &amp; graphiti Saturate GDDR6 (85%) &amp; Cap Prefill Occ at 16.7%</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Deep ncu counters (SpeedOfLight + Occupancy + MemoryWorkloadAnalysis) at 8k decode depth &amp; 1k prefill explain S5&ndash;S6 GPU saturation.</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 my-3">
@@ -575,12 +587,12 @@
         </footer>
       </section>
 
-      <!-- SLIDE 9: GPU POWER & SM FREQUENCY -->
+      <!-- SLIDE 9: GPU POWER & SM FREQUENCY (WITH GRAPHITI) -->
       <section class="slide flex-col justify-between bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-7 min-h-[540px]" data-title="9. GPU Power">
         <div class="space-y-1">
           <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">08 &middot; GPU &mdash; Power &amp; TDP Throttling Across Agent Memory Systems</div>
-          <h2 class="text-xl sm:text-2xl font-bold">rag-pg Runs Unthrottled (45 W) vs. mem0-* Hits 72 W TDP Cap (&ndash;33% SM Clock)</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">4 Hz NVML telemetry (hw.jsonl): mem0-* workloads sustain 64&ndash;69.3 W, triggering 26&ndash;33% SM frequency throttling below 2,040 MHz boost.</p>
+          <h2 class="text-xl sm:text-2xl font-bold">graphiti (70.2 W) &amp; mem0-* Hit 72 W TDP Cap (&ndash;31% SM Clock) vs. rag-pg (45 W)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">4 Hz NVML telemetry (hw.jsonl): graphiti sustains the highest GPU load (88.1%, 70.2 W), throttling SM clock to 1,412 MHz.</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 my-3">
@@ -589,7 +601,7 @@
             <div id="chart-power" class="w-full"></div>
           </div>
           <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3">
-            <div class="text-xs font-semibold mb-1">SM Frequency Throttling Under mem0-* Sustained Load (MHz)</div>
+            <div class="text-xs font-semibold mb-1">SM Frequency Throttling Under Sustained Load (MHz)</div>
             <div id="chart-clock" class="w-full"></div>
           </div>
         </div>
@@ -611,6 +623,8 @@
               <tr><td class="p-2 font-mono">l1_gptoss20b_rag-pg_async</td><td class="p-2 text-right">24.0%</td><td class="p-2 text-right">&mdash;</td><td class="p-2 text-right">16,548 MB</td><td class="p-2 text-right">45.0 / 77.0 W</td><td class="p-2 text-right">&mdash;</td><td class="p-2 text-right">&mdash;</td></tr>
               <tr><td class="p-2 font-mono">l1_gptoss20b_mem0-local_async</td><td class="p-2 text-right">70.8%</td><td class="p-2 text-right">69.8% (99%)</td><td class="p-2 text-right">16,548 MB</td><td class="p-2 text-right">64.2 / 77.4 W</td><td class="p-2 text-right">1,513 / 945 MHz</td><td class="p-2 text-right">11.8 / 9.2 GB/s</td></tr>
               <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-mono font-semibold">lme_gptoss20b_mem0-pg_i366</td><td class="p-2 text-right">85.6%</td><td class="p-2 text-right font-bold">84.9% (100%)</td><td class="p-2 text-right">16,564 MB</td><td class="p-2 text-right font-bold">69.3 / 76.9 W</td><td class="p-2 text-right font-bold">1,455 / 900 MHz</td><td class="p-2 text-right">12.8 / 9.2 GB/s</td></tr>
+              <tr><td class="p-2 font-mono">l1_gptoss20b_graphiti_sync_t100</td><td class="p-2 text-right">85.5%</td><td class="p-2 text-right">83.4% (99%)</td><td class="p-2 text-right">14,764 MB</td><td class="p-2 text-right">70.1 / 78.3 W</td><td class="p-2 text-right">1,443 / 945 MHz</td><td class="p-2 text-right">4.68 / 3.16 GB/s</td></tr>
+              <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-mono font-semibold">lme_gptoss20b_graphiti_i0_t60</td><td class="p-2 text-right font-bold">88.1%</td><td class="p-2 text-right font-bold">82.7% (100%)</td><td class="p-2 text-right">14,766 MB</td><td class="p-2 text-right font-bold">70.2 / 77.6 W</td><td class="p-2 text-right font-bold">1,412 / 915 MHz</td><td class="p-2 text-right">11.1 / 6.10 GB/s</td></tr>
               <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-mono font-semibold">q14b_mem0-pg_base_t50</td><td class="p-2 text-right">90.3%</td><td class="p-2 text-right font-bold">80.0% (100%)</td><td class="p-2 text-right">18,150 MB</td><td class="p-2 text-right font-bold">68.9 / 75.3 W</td><td class="p-2 text-right font-bold">1,376 / 1,140 MHz</td><td class="p-2 text-right">14.8 / 13.5 GB/s</td></tr>
             </tbody>
           </table>
@@ -621,12 +635,12 @@
         </footer>
       </section>
 
-      <!-- SLIDE 10: CPU SUBSYSTEM -->
+      <!-- SLIDE 10: CPU SUBSYSTEM (WITH GRAPHITI) -->
       <section class="slide flex-col justify-between bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-7 min-h-[540px]" data-title="10. CPU">
         <div class="space-y-1">
-          <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">09 &middot; CPU Subsystem Across 4 Agent Memory Systems</div>
-          <h2 class="text-xl sm:text-2xl font-bold">External DB Systems Use &lt;12% Host CPU vs. mem0-local Spikes All 12 Cores</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">4 Hz psutil telemetry across all 4 Agent Memory Systems + 10-turn /proc/&lt;pid&gt;/{stat,status} user/sys &amp; context-switch profile.</p>
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">09 &middot; CPU Subsystem Across 5 Agent Memory Systems</div>
+          <h2 class="text-xl sm:text-2xl font-bold">mem0-local Spikes 12 Cores (1,200%) &amp; graphiti Neo4j Spikes 8.5 Cores (851%)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">4 Hz psutil telemetry across all 5 Agent Memory Systems + 10-turn /proc/&lt;pid&gt;/{stat,status} user/sys &amp; context-switch profile.</p>
         </div>
 
         <div class="space-y-4 my-3">
@@ -638,18 +652,18 @@
                   <th class="p-2 text-right font-semibold">Sys Total (Max)</th>
                   <th class="p-2 text-right font-semibold">llm_server (Max)</th>
                   <th class="p-2 text-right font-semibold">embed</th>
-                  <th class="p-2 text-right font-semibold">postgres</th>
-                  <th class="p-2 text-right font-semibold">qdrant</th>
+                  <th class="p-2 text-right font-semibold">DB Daemon (Max)</th>
                   <th class="p-2 text-right font-semibold">proxy</th>
                   <th class="p-2 text-right font-semibold">harness (Max)</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-[var(--card-border)]">
-                <tr><td class="p-2 font-semibold">l1 &middot; mem0-pg (100t)</td><td class="p-2 text-right">10.6% (46.7%)</td><td class="p-2 text-right">88.8% (258%)</td><td class="p-2 text-right">1.1%</td><td class="p-2 text-right">0.6%</td><td class="p-2 text-right">0.1%</td><td class="p-2 text-right">0.9%</td><td class="p-2 text-right">2.7% (555%)</td></tr>
-                <tr><td class="p-2 font-semibold">lme &middot; rag-pg (i366, 240t)</td><td class="p-2 text-right">7.9% (52.0%)</td><td class="p-2 text-right">62.7% (329%)</td><td class="p-2 text-right">1.3%</td><td class="p-2 text-right">0.1%</td><td class="p-2 text-right">0.1%</td><td class="p-2 text-right">0.3%</td><td class="p-2 text-right">0.5% (515%)</td></tr>
-                <tr><td class="p-2 font-semibold">lme &middot; mem0-pg (i366, 240t)</td><td class="p-2 text-right">12.1% (47.6%)</td><td class="p-2 text-right">102.0% (336%)</td><td class="p-2 text-right">2.8%</td><td class="p-2 text-right">3.0%</td><td class="p-2 text-right">0.1%</td><td class="p-2 text-right">1.2%</td><td class="p-2 text-right">3.7% (557%)</td></tr>
-                <tr><td class="p-2 font-semibold">lme &middot; mem0-qdrant (i366, 240t)</td><td class="p-2 text-right">11.9% (47.0%)</td><td class="p-2 text-right">103.0% (332%)</td><td class="p-2 text-right">2.8%</td><td class="p-2 text-right">0.0%</td><td class="p-2 text-right">1.0%</td><td class="p-2 text-right">1.2%</td><td class="p-2 text-right">3.0% (546%)</td></tr>
-                <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">lme &middot; mem0-local (i366, 240t)</td><td class="p-2 text-right font-bold">17.2% (100.0%)</td><td class="p-2 text-right">100.3% (333%)</td><td class="p-2 text-right">2.6%</td><td class="p-2 text-right">0.0%</td><td class="p-2 text-right">0.1%</td><td class="p-2 text-right">1.0%</td><td class="p-2 text-right font-bold">71.1% (1,200%)</td></tr>
+                <tr><td class="p-2 font-semibold">lme &middot; rag-pg (i366, 240t)</td><td class="p-2 text-right">7.9% (52.0%)</td><td class="p-2 text-right">62.7% (329%)</td><td class="p-2 text-right">1.3%</td><td class="p-2 text-right">pg 0.1%</td><td class="p-2 text-right">0.3%</td><td class="p-2 text-right">0.5% (515%)</td></tr>
+                <tr><td class="p-2 font-semibold">lme &middot; mem0-pg (i366, 240t)</td><td class="p-2 text-right">12.1% (47.6%)</td><td class="p-2 text-right">102.0% (336%)</td><td class="p-2 text-right">2.8%</td><td class="p-2 text-right">pg 3.0%</td><td class="p-2 text-right">1.2%</td><td class="p-2 text-right">3.7% (557%)</td></tr>
+                <tr><td class="p-2 font-semibold">lme &middot; mem0-qdrant (i366, 240t)</td><td class="p-2 text-right">11.9% (47.0%)</td><td class="p-2 text-right">103.0% (332%)</td><td class="p-2 text-right">2.8%</td><td class="p-2 text-right">qd 1.0%</td><td class="p-2 text-right">1.2%</td><td class="p-2 text-right">3.0% (546%)</td></tr>
+                <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">lme &middot; mem0-local (i366, 240t)</td><td class="p-2 text-right font-bold">17.2% (100%)</td><td class="p-2 text-right">100.3% (333%)</td><td class="p-2 text-right">2.6%</td><td class="p-2 text-right">in-proc</td><td class="p-2 text-right">1.0%</td><td class="p-2 text-right font-bold">71.1% (1,200%)</td></tr>
+                <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">l1 &middot; graphiti (sync, 100t)</td><td class="p-2 text-right">12.6% (71.8%)</td><td class="p-2 text-right">111.2% (382%)</td><td class="p-2 text-right">0.5%</td><td class="p-2 text-right font-bold">neo4j 4.9% (851%)</td><td class="p-2 text-right">1.0%</td><td class="p-2 text-right">2.4% (546%)</td></tr>
+                <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">lme &middot; graphiti (i0, 60t)</td><td class="p-2 text-right">12.7% (72.0%)</td><td class="p-2 text-right">113.3% (380%)</td><td class="p-2 text-right">0.5%</td><td class="p-2 text-right font-bold">neo4j 4.1% (840%)</td><td class="p-2 text-right">0.7%</td><td class="p-2 text-right">2.1% (553%)</td></tr>
               </tbody>
             </table>
           </div>
@@ -679,8 +693,8 @@
             <div class="lg:col-span-2 rounded-xl border border-[var(--card-border)] border-l-4 border-l-[var(--warning)] bg-[var(--background)] p-4 space-y-2">
               <div class="text-xs font-bold uppercase text-[var(--warning)]">Agent Mem &rarr; CPU Hardware Binding</div>
               <ul class="text-xs space-y-1.5 text-[var(--muted-foreground)] list-disc pl-4">
-                <li>External DB architectures (<code class="font-mono">rag-pg</code>, <code class="font-mono">mem0-pg</code>, <code class="font-mono">mem0-qdrant</code>) leave 88&ndash;92% of the 12-core Xeon idle.</li>
-                <li>Embedded <strong class="text-[var(--foreground)]">mem0-local</strong> shifts vector indexing into Python, saturating all 12 cores (1,200% peak).</li>
+                <li><code class="font-mono">rag-pg</code>, <code class="font-mono">mem0-pg</code>, <code class="font-mono">mem0-qdrant</code> keep host CPU &lt;12%.</li>
+                <li><strong class="text-[var(--foreground)]">mem0-local</strong> saturates all 12 cores (1,200% peak); <strong class="text-[var(--foreground)]">graphiti</strong>'s Neo4j JVM averages 4&ndash;5% but bursts to <strong class="text-[var(--foreground)]">840&ndash;851% (8.5 cores)</strong>.</li>
                 <li>&gt;99% user-space (19.43 s usr / 0.18 s sys); <code class="font-mono">perf</code> PMU unavailable in Colab (IPC/LLC-miss need bare-metal).</li>
               </ul>
             </div>
@@ -692,12 +706,12 @@
         </footer>
       </section>
 
-      <!-- SLIDE 11: HOST MEMORY (DRAM) -->
+      <!-- SLIDE 11: HOST MEMORY (DRAM, WITH GRAPHITI) -->
       <section class="slide flex-col justify-between bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-7 min-h-[540px]" data-title="11. Host DRAM">
         <div class="space-y-1">
-          <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">10 &middot; Host Memory (DRAM) Across 4 Agent Memory Systems</div>
-          <h2 class="text-xl sm:text-2xl font-bold">STREAM DRAM Ceiling (62.6 GB/s), Per-System RSS &amp; 25&times; Page-Fault Gap</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">Host DRAM bandwidth ruler (537 MB arrays &gt; LLC) paired with per-process RSS &amp; page faults across rag-pg, mem0-pg, and mem0-local.</p>
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">10 &middot; Host Memory (DRAM) Across 5 Agent Memory Systems</div>
+          <h2 class="text-xl sm:text-2xl font-bold">Neo4j Takes 2.94 GB RSS (3.8&times; PG) &amp; mem0-local Triggers 487k Page Faults</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Host DRAM bandwidth ruler (62.6 GB/s STREAM) paired with per-process RSS &amp; page faults across all 5 Agent Memory Systems.</p>
         </div>
 
         <div class="space-y-4 my-3">
@@ -721,8 +735,8 @@
             <div class="rounded-xl border border-[var(--card-border)] border-l-4 border-l-[var(--success)] bg-[var(--background)] p-4 space-y-2">
               <div class="text-xs font-bold uppercase text-[var(--success)]">Agent Mem &rarr; Host DRAM Binding</div>
               <ul class="text-xs space-y-1.5 text-[var(--muted-foreground)] list-disc pl-4">
-                <li>Active RAM stays <strong class="text-[var(--foreground)]">14.0&ndash;17.3 GB / 53.0 GB</strong> (0 MB swap; 25&ndash;39 GB page cache); <code class="font-mono">llm_server</code> dominates RSS (9.1&ndash;11.1 GB).</li>
-                <li>Memory backend drives DRAM divergence: <strong class="text-[var(--foreground)]">postgres RSS jumps 3.4&times;</strong> in mem0-pg (785 vs 232 MB), and <strong class="text-[var(--foreground)]">mem0-local triggers 486.8k minor page faults</strong> (25&times; rag-pg).</li>
+                <li>Active RAM stays <strong class="text-[var(--foreground)]">14.0&ndash;17.3 GB / 53.0 GB</strong> (0 MB swap; 24&ndash;39 GB page cache); <code class="font-mono">llm_server</code> dominates RSS (9.1&ndash;11.1 GB).</li>
+                <li>DB backend drives huge DRAM divergence: <strong class="text-[var(--foreground)]">graphiti's Neo4j JVM holds 2,736&ndash;2,944 MB RSS</strong> (3.8&times; mem0-pg's 785 MB, 12.7&times; rag-pg's 232 MB), while <strong class="text-[var(--foreground)]">mem0-local triggers 487k minor page faults</strong> (25&times; rag-pg).</li>
               </ul>
             </div>
           </div>
@@ -733,22 +747,22 @@
                 <tr class="border-b border-[var(--border)] bg-[var(--background)]">
                   <th class="p-2 text-left font-semibold">Agent Mem Run (hw.jsonl &amp; spans.jsonl)</th>
                   <th class="p-2 text-right font-semibold">Sys RAM</th>
-                  <th class="p-2 text-right font-semibold">Page Cache</th>
+                  <th class="p-2 text-right font-semibold">Cache</th>
                   <th class="p-2 text-right font-semibold">llm RSS</th>
                   <th class="p-2 text-right font-semibold">embed RSS</th>
-                  <th class="p-2 text-right font-semibold">pg RSS</th>
-                  <th class="p-2 text-right font-semibold">qdrant RSS</th>
+                  <th class="p-2 text-right font-semibold">DB Daemon RSS</th>
                   <th class="p-2 text-right font-semibold">harness RSS</th>
-                  <th class="p-2 text-right font-semibold">Harness Min/Maj Flt</th>
+                  <th class="p-2 text-right font-semibold">Min / Maj Flt</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-[var(--card-border)]">
-                <tr><td class="p-2 font-semibold">l1 &middot; mem0-local (100t)</td><td class="p-2 text-right">14.5 GB</td><td class="p-2 text-right">27.0 GB</td><td class="p-2 text-right">9,503 MB</td><td class="p-2 text-right">1,351 MB</td><td class="p-2 text-right">184 MB</td><td class="p-2 text-right">83 MB</td><td class="p-2 text-right">357 MB</td><td class="p-2 text-right">68k / 0</td></tr>
-                <tr><td class="p-2 font-semibold">l1 &middot; mem0-pg (100t)</td><td class="p-2 text-right">14.4 GB</td><td class="p-2 text-right">26.9 GB</td><td class="p-2 text-right">9,558 MB</td><td class="p-2 text-right">1,352 MB</td><td class="p-2 text-right">428 MB</td><td class="p-2 text-right">83 MB</td><td class="p-2 text-right">345 MB</td><td class="p-2 text-right">68,449 / 0</td></tr>
-                <tr><td class="p-2 font-semibold">lme &middot; rag-pg (i366)</td><td class="p-2 text-right">16.6 GB</td><td class="p-2 text-right">25.0 GB</td><td class="p-2 text-right">11,094 MB</td><td class="p-2 text-right">1,416 MB</td><td class="p-2 text-right">232 MB</td><td class="p-2 text-right">83 MB</td><td class="p-2 text-right">2,304 MB</td><td class="p-2 text-right">19,726 / 1</td></tr>
-                <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">lme &middot; mem0-pg (i366)</td><td class="p-2 text-right">16.7 GB</td><td class="p-2 text-right">25.4 GB</td><td class="p-2 text-right">10,033 MB</td><td class="p-2 text-right">1,417 MB</td><td class="p-2 text-right font-bold">785 MB</td><td class="p-2 text-right">84 MB</td><td class="p-2 text-right">2,322 MB</td><td class="p-2 text-right">120,522 / 0</td></tr>
-                <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">lme &middot; mem0-local (i366)</td><td class="p-2 text-right">17.3 GB</td><td class="p-2 text-right">25.1 GB</td><td class="p-2 text-right">10,492 MB</td><td class="p-2 text-right">1,417 MB</td><td class="p-2 text-right">183 MB</td><td class="p-2 text-right">83 MB</td><td class="p-2 text-right">2,252 MB</td><td class="p-2 text-right font-bold">486,806 / 0</td></tr>
-                <tr><td class="p-2 font-semibold">q14b &middot; mem0-pg (50t)</td><td class="p-2 text-right">14.3 GB</td><td class="p-2 text-right">38.7 GB</td><td class="p-2 text-right">9,167 MB</td><td class="p-2 text-right">1,349 MB</td><td class="p-2 text-right">410 MB</td><td class="p-2 text-right">83 MB</td><td class="p-2 text-right">343 MB</td><td class="p-2 text-right">69,790 / 74</td></tr>
+                <tr><td class="p-2 font-semibold">l1 &middot; mem0-local (100t)</td><td class="p-2 text-right">14.5 GB</td><td class="p-2 text-right">27.0 GB</td><td class="p-2 text-right">9,503 MB</td><td class="p-2 text-right">1,351 MB</td><td class="p-2 text-right">in-proc</td><td class="p-2 text-right">357 MB</td><td class="p-2 text-right">68k / 0</td></tr>
+                <tr><td class="p-2 font-semibold">lme &middot; rag-pg (i366, 240t)</td><td class="p-2 text-right">16.6 GB</td><td class="p-2 text-right">25.0 GB</td><td class="p-2 text-right">11,094 MB</td><td class="p-2 text-right">1,416 MB</td><td class="p-2 text-right">pg 232 MB</td><td class="p-2 text-right">2,304 MB</td><td class="p-2 text-right">19,726 / 1</td></tr>
+                <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">lme &middot; mem0-pg (i366, 240t)</td><td class="p-2 text-right">16.7 GB</td><td class="p-2 text-right">25.4 GB</td><td class="p-2 text-right">10,033 MB</td><td class="p-2 text-right">1,417 MB</td><td class="p-2 text-right font-bold">pg 785 MB</td><td class="p-2 text-right">2,322 MB</td><td class="p-2 text-right">120,522 / 0</td></tr>
+                <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">lme &middot; mem0-local (i366, 240t)</td><td class="p-2 text-right">17.3 GB</td><td class="p-2 text-right">25.1 GB</td><td class="p-2 text-right">10,492 MB</td><td class="p-2 text-right">1,417 MB</td><td class="p-2 text-right">in-proc</td><td class="p-2 text-right">2,252 MB</td><td class="p-2 text-right font-bold">486,806 / 0</td></tr>
+                <tr><td class="p-2 font-semibold">l1 &middot; graphiti (sync, 100t)</td><td class="p-2 text-right">15.5 GB</td><td class="p-2 text-right">23.9 GB</td><td class="p-2 text-right">10,724 MB</td><td class="p-2 text-right">741 MB</td><td class="p-2 text-right font-bold">neo4j 2,736 MB</td><td class="p-2 text-right">228 MB</td><td class="p-2 text-right">43,829 / 0</td></tr>
+                <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">lme &middot; graphiti (i0, 60t)</td><td class="p-2 text-right">16.3 GB</td><td class="p-2 text-right">31.3 GB</td><td class="p-2 text-right">11,034 MB</td><td class="p-2 text-right">764 MB</td><td class="p-2 text-right font-bold">neo4j 2,944 MB</td><td class="p-2 text-right">2,283 MB</td><td class="p-2 text-right">56,084 / 0</td></tr>
+                <tr><td class="p-2 font-semibold">q14b &middot; mem0-pg (50t)</td><td class="p-2 text-right">14.3 GB</td><td class="p-2 text-right">38.7 GB</td><td class="p-2 text-right">9,167 MB</td><td class="p-2 text-right">1,349 MB</td><td class="p-2 text-right">pg 410 MB</td><td class="p-2 text-right">343 MB</td><td class="p-2 text-right">69,790 / 74</td></tr>
               </tbody>
             </table>
           </div>
@@ -764,7 +778,7 @@
         <div class="space-y-1">
           <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">11 &middot; Communication &mdash; PCIe KV Transfer &amp; Agent Mem Loopback IPC</div>
           <h2 class="text-xl sm:text-2xl font-bold">PCIe DMA (9&ndash;11 GB/s) vs. cudaHostRegister Stall + rag-pg vs. mem0-pg IPC</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">Left: GPU&harr;DRAM PCIe trace for Agent KV state offload/restore. Right: live loopback IPC traffic comparing rag-pg vs. mem0-pg.</p>
+          <p class="text-xs text-[var(--muted-foreground)]">Left: GPU&harr;DRAM PCIe trace for Agent KV state offload/restore. Right: live loopback IPC comparing rag-pg vs. mem0-pg (graphiti PCIe: 11.1/6.1 GB/s).</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 my-3">
@@ -831,12 +845,12 @@
         </footer>
       </section>
 
-      <!-- SLIDE 13: STORAGE SUBSYSTEM -->
+      <!-- SLIDE 13: STORAGE SUBSYSTEM (WITH GRAPHITI) -->
       <section class="slide flex-col justify-between bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-7 min-h-[540px]" data-title="13. Storage">
         <div class="space-y-1">
-          <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">12 &middot; Storage Subsystem Across 4 Agent Memory Systems (1k&ndash;100k)</div>
-          <h2 class="text-xl sm:text-2xl font-bold">Disk Writes (LME) &amp; 100k Cold-Read Footprint: rag-pg vs. mem0 Backends</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">Direct storage comparison of all 4 Agent Memory Systems from 1k to 100k entries + live LME process writes + fio ceiling.</p>
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">12 &middot; Storage Subsystem Across 5 Agent Memory Systems (1k&ndash;100k)</div>
+          <h2 class="text-xl sm:text-2xl font-bold">Disk Writes (LME) &amp; 100k Cold-Read Footprint Across All 5 Backends</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">1k&rarr;100k scaling (rag-pg, mem0-{pg,qdrant,local}) + per-process live disk writes including graphiti Neo4j (60t/100t) + fio ceiling.</p>
         </div>
 
         <div class="space-y-4 my-3">
@@ -867,12 +881,13 @@
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div class="rounded-xl border border-[var(--card-border)] border-l-4 border-l-[var(--primary)] bg-[var(--background)] p-4 space-y-1.5">
-              <div class="text-xs font-bold uppercase text-[var(--primary)]">Per-System Disk Writes (LME i366, 240 turns, hw.jsonl)</div>
+              <div class="text-xs font-bold uppercase text-[var(--primary)]">Per-System Disk Writes (hw.jsonl)</div>
               <ul class="text-xs space-y-1 text-[var(--muted-foreground)] list-disc pl-4">
-                <li><strong class="text-[var(--foreground)]">mem0-pg</strong>: postgres writes <strong class="text-[var(--foreground)]">229.3 MB</strong> (WAL + heap); harness 31.7 MB.</li>
-                <li><strong class="text-[var(--foreground)]">mem0-local</strong>: harness writes <strong class="text-[var(--foreground)]">197.0 MB</strong> (embedded Qdrant + SQLite).</li>
-                <li><strong class="text-[var(--foreground)]">mem0-qdrant</strong>: qdrant writes <strong class="text-[var(--foreground)]">118.8 MB</strong> (2&times; less than Postgres WAL).</li>
-                <li>fio baseline: seq read 4.8 GB/s; 4k rand read 59k IOPS; 4k write+fsync 412 IOPS (2.4 ms).</li>
+                <li><strong class="text-[var(--foreground)]">mem0-pg (240t LME)</strong>: postgres writes <strong class="text-[var(--foreground)]">229.3 MB</strong> (WAL + heap); harness 31.7 MB.</li>
+                <li><strong class="text-[var(--foreground)]">mem0-local (240t LME)</strong>: harness writes <strong class="text-[var(--foreground)]">197.0 MB</strong> (embedded Qdrant + SQLite).</li>
+                <li><strong class="text-[var(--foreground)]">mem0-qdrant (240t LME)</strong>: qdrant writes <strong class="text-[var(--foreground)]">118.8 MB</strong> (2&times; less than PG WAL).</li>
+                <li><strong class="text-[var(--foreground)]">graphiti (Neo4j)</strong>: 20.3 MB (100t LoCoMo) / 22.5 MB (60t LME); 100k scale not run.</li>
+                <li>fio baseline: seq read 4.8 GB/s; 4k rand 59k IOPS; fsync 412 IOPS (2.4 ms).</li>
               </ul>
             </div>
             <div class="rounded-xl border border-[var(--card-border)] border-l-4 border-l-[var(--warning)] bg-[var(--background)] p-4 space-y-1.5">
@@ -894,8 +909,8 @@
       <section class="slide flex-col justify-between bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-7 min-h-[540px]" data-title="14. Summary">
         <div class="space-y-1">
           <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">13 &middot; Full-Machine Summary</div>
-          <h2 class="text-xl sm:text-2xl font-bold">Empirical Hardware Observations Bound to Agent Memory Systems</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">Strictly observed hardware measurements on NVIDIA L4 VM across all 4 Agent Memory Systems, with explicit Colab container boundaries.</p>
+          <h2 class="text-xl sm:text-2xl font-bold">Empirical Hardware Observations Across All 5 Agent Memory Systems</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Strictly observed hardware measurements on NVIDIA L4 VM across rag-pg, mem0-{pg,qdrant,local}, and graphiti (Neo4j).</p>
         </div>
 
         <div class="overflow-x-auto my-3">
@@ -911,33 +926,33 @@
             <tbody class="divide-y divide-[var(--card-border)]">
               <tr class="bg-[var(--secondary)]/30">
                 <td class="p-2.5 font-bold">1. GPU</td>
-                <td class="p-2.5">rag-pg uses 24% GPU (45 W); mem0-* saturates GDDR6 BW (85%, Tensor 0%), hits 72 W TDP (&ndash;33% SM clock), and caps prefill occ at 16.7% (240 regs + 49 KB SMEM).</td>
-                <td class="p-2.5 font-mono">rag 24% vs mem0 85.6%; 69 W / 1,455 MHz; 16.6% occ; Graph OFF +4.5%</td>
-                <td class="p-2.5">ncu ran on llama-bench (tg@8k &amp; pp@1k)</td>
+                <td class="p-2.5">rag-pg uses 24% GPU (45 W); mem0-* (85.6%) and graphiti (88.1%, 70.2 W) saturate GDDR6 BW, hit 72 W TDP (&ndash;31&ndash;33% SM clock), and cap prefill occ at 16.7% (240 regs + 49 KB SMEM).</td>
+                <td class="p-2.5 font-mono">rag 24% vs mem0 85.6% vs graphiti 88.1%; 70.2 W / 1,412 MHz</td>
+                <td class="p-2.5">ncu ran on llama-bench; graphiti not traced in nsys</td>
               </tr>
               <tr>
                 <td class="p-2.5 font-bold">2. CPU</td>
-                <td class="p-2.5">External DB systems (rag-pg, mem0-pg, mem0-qdrant) use &lt;12% of 12-core Xeon; embedded mem0-local spikes harness to 1,200% (all 12 cores). &gt;99% user-space.</td>
-                <td class="p-2.5 font-mono">rag 7.9% / pg 12.1% vs local 71% (12c peak); 19.4s usr / 0.18s sys</td>
+                <td class="p-2.5">rag-pg, mem0-pg, mem0-qdrant stay &lt;12% of 12-core Xeon; mem0-local spikes harness to 1,200% (12 cores); graphiti Neo4j JVM bursts to 840&ndash;851% (8.5 cores).</td>
+                <td class="p-2.5 font-mono">rag 7.9% / pg 12.1% vs local 1,200% vs neo4j 851%; &gt;99% usr</td>
                 <td class="p-2.5">perf PMU unavailable in Colab (no IPC / LLC miss)</td>
               </tr>
-              <tr>
+              <tr class="bg-[var(--secondary)]/30">
                 <td class="p-2.5 font-bold">3. Host DRAM</td>
-                <td class="p-2.5">62.6 GB/s 12t (12.8 GB/s 1t); 0 MB swap; mem0-pg inflates PG RSS 3.4&times; (785 MB); mem0-local generates 487k minor page faults (25&times; rag-pg).</td>
-                <td class="p-2.5 font-mono">12.8&ndash;62.6 GB/s; 14&ndash;17 GB RAM; PG 785 MB; local 487k minflt</td>
+                <td class="p-2.5">62.6 GB/s 12t (12.8 GB/s 1t); 0 MB swap; graphiti Neo4j holds 2,944 MB RSS (3.8&times; PG); mem0-local generates 487k minor page faults (25&times; rag-pg).</td>
+                <td class="p-2.5 font-mono">Neo4j 2.94 GB vs PG 785 MB vs rag 232 MB; local 487k minflt</td>
                 <td class="p-2.5">Single-socket VM; no NUMA/CXL topology</td>
               </tr>
               <tr class="bg-[var(--secondary)]/30">
                 <td class="p-2.5 font-bold">4. Communication</td>
                 <td class="p-2.5">mem0-pg sends 13.2&times; more loopback IPC than rag-pg (still light vs 6.01 GB/s). For KV tiering, PCIe DMA is 9&ndash;11 GB/s, but cudaHostRegister (339 ms) + 16 KB chunks cut E2E to 1.58 GB/s.</td>
                 <td class="p-2.5 font-mono">DMA 9.0&ndash;10.9 vs E2E 1.58 GB/s; lo 0.46 vs 0.035 MB/turn</td>
-                <td class="p-2.5">Single-node loopback only (no RDMA/NIC)</td>
+                <td class="p-2.5">Single-node loopback only; graphiti lo not captured</td>
               </tr>
               <tr>
                 <td class="p-2.5 font-bold">5. Storage</td>
-                <td class="p-2.5">At 100k, mem0-pg cold restart reads 508 MB (1,374 ms) vs rag-pg 58.5 MB (27 ms) vs qdrant 22.4 MB; LME PG writes 229 MB vs Qdrant 119 MB; mem0-local stalls at 50k (2.48 s).</td>
+                <td class="p-2.5">At 100k, mem0-pg cold restart reads 508 MB (1,374 ms) vs rag-pg 58.5 MB (27 ms) vs qdrant 22.4 MB; LME PG writes 229 MB vs Qdrant 119 MB vs Neo4j 22.5 MB (60t); mem0-local stalls at 50k (2.48 s).</td>
                 <td class="p-2.5 font-mono">fio 4.8 GB/s / 412 fsync; 508 MB vs 58.5 MB; local@50k 2.48 s</td>
-                <td class="p-2.5">Colab overlayfs blocks drop_caches (needs real NVMe)</td>
+                <td class="p-2.5">Colab overlayfs blocks drop_caches; graphiti 100k not run</td>
               </tr>
             </tbody>
           </table>
@@ -968,13 +983,13 @@
             <tbody class="divide-y divide-[var(--card-border)]">
               <tr><td class="p-2 font-semibold">Platform &amp; Disk (S2, S13)</td><td class="p-2 font-mono">results/colab/L4/preflight/{inventory,fio_*,cache_check}.json</td><td class="p-2 font-mono">gpu, pcie_gen, power_limit_w, IOPS, data_fs</td></tr>
               <tr><td class="p-2 font-semibold">LLM Engine Ruler (S3)</td><td class="p-2 font-mono">results/colab/L4/rates_{gptoss20b,q14b}/llama_bench.json, */llm.load.json</td><td class="p-2 font-mono">n_depth, avg_ts, buffers_mib (CUDA0)</td></tr>
-              <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">4-Sys GPU nsys (S5&ndash;S6)</td><td class="p-2 font-mono">results/colab/L4/kprof_gptoss20b_{rag-pg,mem0-*}/kernel_profile.{md,json}</td><td class="p-2 font-mono">kernel_total_s, n_kernels, top_kernels, memcpy</td></tr>
+              <tr><td class="p-2 font-semibold">GPU nsys 4-Sys (S5&ndash;S6)</td><td class="p-2 font-mono">results/colab/L4/kprof_gptoss20b_{rag-pg,mem0-*}/kernel_profile.{md,json}</td><td class="p-2 font-mono">kernel_total_s, n_kernels, top_kernels, memcpy</td></tr>
               <tr><td class="p-2 font-semibold">GPU Deep ncu (S7)</td><td class="p-2 font-mono">results/colab/L4/kprof_ncu/{tg,pp}.csv &amp; hw_full_prof/ncu_deep_{tg8k,pp}.csv</td><td class="p-2 font-mono">DRAM/SM/Tensor%, L1/L2 hit%, regs, smem_b, occ%</td></tr>
               <tr><td class="p-2 font-semibold">mem0-pg Graph 2&times;2 (S8)</td><td class="p-2 font-mono">results/colab/L4/ablate_stall_gptoss20b_mem0-pg_*/</td><td class="p-2 font-mono">python3 analysis/ablation_report.py results/colab/L4</td></tr>
-              <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">4-Sys Power/CPU/RAM (S5, S9&ndash;11)</td><td class="p-2 font-mono">results/colab/L4/{l1_*,lme_*,q14b_*}/{hw.jsonl,spans.jsonl}</td><td class="p-2 font-mono">gpu[0].*, sys.*, procs.*, io.procs.*, minflt/majflt</td></tr>
+              <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">5-Sys Power/CPU/RAM (S5, S9&ndash;11)</td><td class="p-2 font-mono">results/colab/L4/{l1_*,lme_*,q14b_*}/{hw.jsonl,spans.jsonl}</td><td class="p-2 font-mono">gpu[0].*, sys.*, procs.{llm,pg,qd,neo4j,harn}.*, minflt</td></tr>
+              <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">graphiti Neo4j Runs (S5, S9&ndash;11, S13)</td><td class="p-2 font-mono">results/colab/L4/{l1_gptoss20b_graphiti_sync_t100,lme_gptoss20b_graphiti_i0_t60}/</td><td class="p-2 font-mono">hw.jsonl (neo4j cpu/rss/io, gpu 70.2W/1412MHz), spans.jsonl</td></tr>
               <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">DRAM BW &amp; IPC (S10&ndash;12)</td><td class="p-2 font-mono">results/colab/L4/hw_full_prof/hw_full_prof.json</td><td class="p-2 font-mono">dram_bw, loopback_net, perf_probe, live_cpu_comm</td></tr>
               <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">PCIe DMA Trace (S12)</td><td class="p-2 font-mono">results/colab/L4/hw_full_prof/nsys_kv_stats.txt</td><td class="p-2 font-mono">cudaHostRegister, cudaMemcpyAsync, H2D/D2H MB &amp; ms</td></tr>
-              <tr><td class="p-2 font-semibold">KV Transfer Bench (S12)</td><td class="p-2 font-mono">results/colab/L4/kv_{q14b,gptoss20b}_ram{8192,0}/kv_tier.json</td><td class="p-2 font-mono">rows[].median.{kv_bytes,ram_hit_ms,save_ms}</td></tr>
               <tr><td class="p-2 font-semibold">4-Sys 1k&ndash;100k Disk (S5, S13)</td><td class="p-2 font-mono">results/colab/L4/l5_scale_{rag-pg,mem0-*}/scale.json</td><td class="p-2 font-mono">python3 analysis/hierarchy_report.py results/colab/L4</td></tr>
             </tbody>
           </table>
@@ -1062,14 +1077,14 @@
       document.getElementById('chart-bw').innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto">${rows}</svg>`;
     }
 
-    function renderMiniBar(elId, vals, txts, yMax) {
-      const lbls = ['rag', 'm0-pg', 'm0-qd', 'm0-loc'];
-      const cols = ['var(--muted-foreground)', 'var(--chart-1)', 'var(--chart-2)', 'var(--error)'];
-      const W = 210, H = 115, padL = 8, padR = 8, padT = 20, padB = 22;
+    function renderMiniBar5(elId, vals, txts, yMax) {
+      const lbls = ['rag', 'pg', 'qd', 'loc', 'gph'];
+      const cols = ['var(--muted-foreground)', 'var(--chart-1)', 'var(--chart-2)', 'var(--error)', 'var(--chart-4)'];
+      const W = 225, H = 115, padL = 6, padR = 6, padT = 20, padB = 22;
       const pw = W - padL - padR, ph = H - padT - padB;
-      const step = pw / 4;
+      const step = pw / 5;
       const bars = vals.map((v, i) => {
-        const cx = padL + step * (i + 0.5), bw = 28;
+        const cx = padL + step * (i + 0.5), bw = 24;
         const bh = v > 0 ? Math.max(4, (v / yMax) * ph) : 0;
         const py = padT + ph - bh;
         return `
@@ -1134,7 +1149,7 @@
       }
       labels.forEach((lbl, i) => {
         const cx = padL + step * (i + 0.5);
-        const bw = Math.min(18, step * 0.34);
+        const bw = Math.min(16, step * 0.34);
         const h1 = (s1.vals[i] / yMax) * ph, h2 = (s2.vals[i] / yMax) * ph;
         out += `
           <rect x="${(cx - bw - 1).toFixed(1)}" y="${(padT + ph - h1).toFixed(1)}" width="${bw.toFixed(1)}" height="${h1.toFixed(1)}" rx="2" fill="${s1.col}" />
@@ -1177,10 +1192,10 @@
 
     renderNav();
     renderBwChart();
-    renderMiniBar('chart-cmp-gpu', [3.0, 11.6, 16.3, 13.9], ['3.0s', '11.6s', '16.3s', '13.9s'], 18);
-    renderMiniBar('chart-cmp-cpu', [515, 557, 546, 1200], ['515%', '557%', '546%', '1200%'], 1300);
-    renderMiniBar('chart-cmp-flt', [19.7, 120.5, 0, 486.8], ['20k', '121k', 'N/A', '487k'], 540);
-    renderMiniBar('chart-cmp-sto', [58.5, 507.9, 22.4, 0], ['59M', '508M', '22M', 'RAM'], 560);
+    renderMiniBar5('chart-cmp-gpu', [24, 86, 82, 71, 88], ['24%', '86%', '82%', '71%', '88%'], 100);
+    renderMiniBar5('chart-cmp-cpu', [515, 557, 546, 1200, 851], ['515', '557', '546', '1.2k', '851'], 1350);
+    renderMiniBar5('chart-cmp-rss', [232, 785, 314, 2252, 2944], ['232', '785', '314', '2.3G', '2.9G'], 3400);
+    renderMiniBar5('chart-cmp-sto', [59, 508, 22, 0, 0], ['59M', '508', '22M', 'RAM', 'N/A'], 580);
     renderLineChart('chart-pp', [
       { name: 'gpt-oss-20b', vals: [3647, 3530, 3427, 3233, 3051, 2874], col: 'var(--chart-1)' },
       { name: 'Qwen3-14B', vals: [1637, 1524, 1419, 1242, 1086, 937], col: 'var(--chart-2)' },
@@ -1197,15 +1212,15 @@
     );
     renderOccChart();
     renderGroupedBar('chart-power',
-      ['rag-pg', 'm0-loc', 'LME-pg', 'q14b'],
-      { name: 'Mean W', vals: [45.0, 64.2, 69.3, 68.9], col: 'var(--chart-1)' },
-      { name: 'Peak W', vals: [77.0, 77.4, 76.9, 75.3], col: 'var(--error)' },
+      ['rag', 'loc', 'm0-pg', 'gph', 'q14b'],
+      { name: 'Mean W', vals: [45.0, 64.2, 69.3, 70.2, 68.9], col: 'var(--chart-1)' },
+      { name: 'Peak W', vals: [77.0, 77.4, 76.9, 77.6, 75.3], col: 'var(--error)' },
       90, { val: 72, lbl: '72W TDP' }
     );
     renderGroupedBar('chart-clock',
-      ['m0-loc', 'LME-pg', 'q14b'],
-      { name: 'Mean MHz', vals: [1513, 1455, 1376], col: 'var(--chart-2)' },
-      { name: 'Min MHz', vals: [945, 900, 1140], col: 'var(--warning)' },
+      ['loc', 'm0-pg', 'gph', 'q14b'],
+      { name: 'Mean MHz', vals: [1513, 1455, 1412, 1376], col: 'var(--chart-2)' },
+      { name: 'Min MHz', vals: [945, 900, 915, 1140], col: 'var(--warning)' },
       2200, { val: 2040, lbl: '2040 Boost' }
     );
   </script>

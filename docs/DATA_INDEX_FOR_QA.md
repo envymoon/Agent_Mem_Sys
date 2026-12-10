@@ -123,3 +123,17 @@ Use this sheet during advisor Q&A to open the exact raw file or run a 1-line com
   cat results/colab/L4/hw_full_prof/nsys_kv_stats.txt
   ```
 
+
+---
+
+## 11. Graphiti (External Neo4j JVM Graph DB) Hardware Telemetry (S4, S5, S9–S11, S13)
+
+- **Raw Files**:
+  - `results/colab/L4/l1_gptoss20b_graphiti_sync_t100/{hw.jsonl,spans.jsonl,breakdown_multi.json}` (LoCoMo 100t)
+  - `results/colab/L4/lme_gptoss20b_graphiti_i0_t60/{hw.jsonl,spans.jsonl,breakdown_multi.json}` (LongMemEval 60t)
+  - `results/colab/L4/l1_gptoss20b_graphiti_sync_t20/{hw.jsonl,spans.jsonl}` (LoCoMo 20t)
+- **Key Verified Numbers**:
+  - **GPU (NVML 4 Hz)**: LME 60t Util `88.1%`, MemBW `82.7%` (peak `100%`), Power `70.2 / 77.6 W`, SM Clock `1,412 / 915 MHz`, PCIe `11.09 / 6.10 GB/s`; LoCoMo 100t Util `85.5%`, MemBW `83.4%`, Power `70.1 / 78.3 W`, SM Clock `1,443 / 945 MHz`.
+  - **CPU**: Sys `12.6–12.7%` (max `72.0%`), `llm_server` `111–113%`, `neo4j` mean `4.1–4.9%`, **peak `840–851%` (8.5 cores)**.
+  - **Host DRAM**: **`neo4j` peak RSS `2,736–2,944 MB`** (`3.8×` Postgres `785 MB`, `12.7×` `rag-pg` `232 MB`), `minflt` `43,829–56,084` (`0` majflt).
+  - **Storage**: `neo4j` disk write `20.3 MB` (100t LoCoMo) / `22.5 MB` (60t LME). (`nsys` kernel trace and `l5_scale` 100k were not run for `graphiti`.)

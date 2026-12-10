@@ -1,12 +1,12 @@
 """Generate full-machine 5-subsystem (CPU, GPU, Host Memory, Storage, Communication)
 15-slide 16:9 PowerPoint (.pptx) deck + 300-DPI hardware charts from results/colab/L4/.
 
-Structure:
-- S1: Title (4 Agent Memory Systems x 5 Hardware Subsystems)
-- S2-S3: Platform & LLM Engine Hardware Ceiling Baselines (Reference Rulers)
-- S4-S5: Core Agent Memory System Hardware Architecture & 4-System x 5-Subsystem Comparison Matrix
-- S6-S13: Per-Subsystem Deep Dive (GPU nsys, GPU deep ncu, GPU CUDA Graph & -np 2, GPU Power/Clock, CPU, Host DRAM, Communication PCIe/TCP, Storage 1k-100k)
-- S14-S15: 5-Subsystem Summary & Repository Data Provenance Lookup
+Covers all 5 Agent Memory Systems in the repository:
+  1. rag-pg      (External PostgreSQL + pgvector, simple RAG)
+  2. mem0-pg     (Mem0 + External PostgreSQL + pgvector)
+  3. mem0-qdrant (Mem0 + External Rust Qdrant daemon)
+  4. mem0-local  (Mem0 + In-Process Embedded Qdrant/SQLite)
+  5. graphiti    (Graphiti + External Neo4j JVM Graph DB)
 
 Usage:
   python3 analysis/build_hw_slides_pptx.py
@@ -111,52 +111,48 @@ def build_hw_charts() -> dict[str, str]:
     fig.savefig(p1, dpi=300, facecolor="white"); plt.close(fig)
     paths["rates"] = p1
 
-    # --- FIG 4 (NEW): 4 Agent Memory Systems Horizontal Hardware Footprint Comparison ---
-    fig, axes = plt.subplots(1, 4, figsize=(11.8, 2.55), dpi=300)
-    sys_lbl = ["rag-pg", "mem0-pg", "mem0-qd", "mem0-loc"]
-    bar_cols = ["#64748B", "#1D4ED8", "#0D9488", "#DC2626"]
-    x = np.arange(4)
+    # --- FIG 4: 5 Agent Memory Systems Horizontal Hardware Comparison ---
+    fig, axes = plt.subplots(1, 4, figsize=(11.9, 2.50), dpi=300)
+    sys_lbl = ["rag-pg", "m0-pg", "m0-qd", "m0-loc", "graphiti"]
+    bar_cols = ["#64748B", "#1D4ED8", "#0D9488", "#DC2626", "#7C3AED"]
+    x = np.arange(5)
 
-    # Panel A: GPU Kernel Time in nsys Window (s)
-    v_gpu = [3.0, 11.6, 16.3, 13.9]
-    axes[0].bar(x, v_gpu, color=bar_cols, width=0.58)
+    # Panel A: GPU Busy / Util %
+    v_gpu = [24.0, 85.6, 82.0, 70.8, 88.1]
+    axes[0].bar(x, v_gpu, color=bar_cols, width=0.6)
     for i, v in enumerate(v_gpu):
-        axes[0].text(i, v + 0.5, f"{v:.1f}s", ha="center", va="bottom", fontsize=7.5, fontweight="bold")
-    axes[0].set_title("GPU Kernel Time\n(nsys T10-12, s)", fontsize=8.5, fontweight="bold")
-    axes[0].set_ylim(0, 20)
+        axes[0].text(i, v + 2.5, f"{v:.0f}%", ha="center", va="bottom", fontsize=7.0, fontweight="bold")
+    axes[0].set_title("GPU Util / Busy (%)\n(NVML / nsys)", fontsize=8.3, fontweight="bold")
+    axes[0].set_ylim(0, 108)
 
-    # Panel B: Harness Peak CPU% (LME, 1200% = 12 cores)
-    v_cpu = [515, 557, 546, 1200]
-    axes[1].bar(x, v_cpu, color=bar_cols, width=0.58)
+    # Panel B: Peak Memory-Engine / Harness CPU%
+    v_cpu = [515, 557, 546, 1200, 851]
+    axes[1].bar(x, v_cpu, color=bar_cols, width=0.6)
     for i, v in enumerate(v_cpu):
-        axes[1].text(i, v + 35, f"{v}%", ha="center", va="bottom", fontsize=7.5, fontweight="bold")
-    axes[1].set_title("Harness Peak CPU\n(LME, 100%=1 core)", fontsize=8.5, fontweight="bold")
+        axes[1].text(i, v + 35, f"{v}%", ha="center", va="bottom", fontsize=7.0, fontweight="bold")
+    axes[1].set_title("Mem Engine Peak CPU\n(100% = 1 core)", fontsize=8.3, fontweight="bold")
     axes[1].set_ylim(0, 1450)
 
-    # Panel C: Harness Minor Page Faults (k, LME)
-    v_flt = [19.7, 120.5, 95.0, 486.8]  # note: qdrant not in spans minflt -> show 3 or use N/A
-    # Better: use exact verified LME values; for mem0-qdrant use Disk Write MB or plot 3 + annotate
-    axes[2].clear()
-    # Panel C: LME Harness Minor Page Faults (exact verified: rag-pg 19.7k, mem0-pg 120.5k, mem0-local 486.8k)
-    v_flt_exact = [19.7, 120.5, 0.0, 486.8]
-    axes[2].bar(x, v_flt_exact, color=bar_cols, width=0.58)
-    for i, v in enumerate(v_flt_exact):
-        txt = f"{v:.1f}k" if v > 0 else "N/A"
-        axes[2].text(i, v + 14, txt, ha="center", va="bottom", fontsize=7.5, fontweight="bold")
-    axes[2].set_title("Host DRAM Faults\n(LME minflt, k)", fontsize=8.5, fontweight="bold")
-    axes[2].set_ylim(0, 580)
+    # Panel C: Memory DB / Store Process Peak RSS (MB)
+    v_rss = [232, 785, 314, 2252, 2944]
+    axes[2].bar(x, v_rss, color=bar_cols, width=0.6)
+    for i, v in enumerate(v_rss):
+        lbl = f"{v/1000:.1f}G" if v >= 1000 else f"{v}M"
+        axes[2].text(i, v + 85, lbl, ha="center", va="bottom", fontsize=7.0, fontweight="bold")
+    axes[2].set_title("DB / Store Peak RSS\n(Host DRAM, MB)", fontsize=8.3, fontweight="bold")
+    axes[2].set_ylim(0, 3550)
 
     # Panel D: 100k Storage Cold Read (MB)
-    v_sto = [58.5, 507.9, 22.4, 0.0]
-    axes[3].bar(x, v_sto, color=bar_cols, width=0.58)
-    for i, v in enumerate(v_sto):
-        txt = f"{v:.0f}M" if v > 0 else "in-RAM"
-        axes[3].text(i, v + 15, txt, ha="center", va="bottom", fontsize=7.5, fontweight="bold")
-    axes[3].set_title("Storage Cold Read\n(100k Scale, MB)", fontsize=8.5, fontweight="bold")
-    axes[3].set_ylim(0, 600)
+    v_sto = [58.5, 507.9, 22.4, 0.0, 0.0]
+    axes[3].bar(x, v_sto, color=bar_cols, width=0.6)
+    txts_sto = ["59M", "508M", "22M", "RAM", "N/A"]
+    for i, (v, t) in enumerate(zip(v_sto, txts_sto)):
+        axes[3].text(i, v + 18, t, ha="center", va="bottom", fontsize=7.0, fontweight="bold")
+    axes[3].set_title("100k Cold Read\n(Storage, MB)", fontsize=8.3, fontweight="bold")
+    axes[3].set_ylim(0, 610)
 
     for ax in axes:
-        ax.set_xticks(x); ax.set_xticklabels(sys_lbl, fontsize=7.5)
+        ax.set_xticks(x); ax.set_xticklabels(sys_lbl, fontsize=6.9, rotation=12)
         ax.grid(axis="y")
         ax.spines["top"].set_visible(False); ax.spines["right"].set_visible(False)
 
@@ -194,30 +190,32 @@ def build_hw_charts() -> dict[str, str]:
     fig.savefig(p2, dpi=300, facecolor="white"); plt.close(fig)
     paths["ncu"] = p2
 
-    # --- FIG 3: Power & SM Frequency Throttling ---
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.8, 3.35), dpi=300)
-    runs = ["rag-pg\n(LoCoMo)", "mem0-local\n(LoCoMo)", "mem0-pg\n(LME i366)", "q14b\nmem0-pg"]
-    pwr_mean = [45.0, 64.2, 69.3, 68.9]; pwr_max = [77.0, 77.4, 76.9, 75.3]
+    # --- FIG 3: Power & SM Frequency Throttling (Now Including Graphiti!) ---
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.8, 3.30), dpi=300)
+    runs = ["rag-pg\n(LoCoMo)", "mem0-loc\n(LoCoMo)", "mem0-pg\n(LME)", "graphiti\n(LME 60t)", "q14b\nmem0-pg"]
+    pwr_mean = [45.0, 64.2, 69.3, 70.2, 68.9]
+    pwr_max = [77.0, 77.4, 76.9, 77.6, 75.3]
     x = np.arange(len(runs))
     ax1.bar(x - 0.18, pwr_mean, 0.34, label="Mean Power (W)", color="#1D4ED8")
     ax1.bar(x + 0.18, pwr_max, 0.34, label="Peak Power (W)", color="#DC2626")
     ax1.axhline(72.0, color="#0F172A", linestyle="--", lw=1.3, label="L4 TDP Limit (72 W)")
-    ax1.set_xticks(x); ax1.set_xticklabels(runs, fontsize=8); ax1.set_ylim(0, 88)
+    ax1.set_xticks(x); ax1.set_xticklabels(runs, fontsize=7.6); ax1.set_ylim(0, 88)
     ax1.set_ylabel("GPU Board Power (W)", fontsize=8.5, fontweight="bold")
     ax1.set_title("NVML Power Draw Across Agent Memory Systems", fontsize=9.5, fontweight="bold")
-    ax1.legend(fontsize=7.5, loc="lower right"); ax1.grid(axis="y")
+    ax1.legend(fontsize=7.3, loc="lower right"); ax1.grid(axis="y")
     ax1.spines["top"].set_visible(False); ax1.spines["right"].set_visible(False)
 
-    sm_runs = ["mem0-local\n(LoCoMo)", "mem0-pg\n(LME i366)", "q14b\nmem0-pg"]
-    sm_mean = [1513, 1455, 1376]; sm_min = [945, 900, 1140]
+    sm_runs = ["mem0-loc\n(LoCoMo)", "mem0-pg\n(LME)", "graphiti\n(LME 60t)", "q14b\nmem0-pg"]
+    sm_mean = [1513, 1455, 1412, 1376]
+    sm_min = [945, 900, 915, 1140]
     x2 = np.arange(len(sm_runs))
     ax2.bar(x2 - 0.18, sm_mean, 0.34, label="Mean SM Clock (MHz)", color="#0D9488")
     ax2.bar(x2 + 0.18, sm_min, 0.34, label="Min SM Clock (MHz)", color="#D97706")
     ax2.axhline(2040, color="#DC2626", linestyle="--", lw=1.3, label="Peak Boost (2,040 MHz)")
-    ax2.set_xticks(x2); ax2.set_xticklabels(sm_runs, fontsize=8.2); ax2.set_ylim(0, 2300)
+    ax2.set_xticks(x2); ax2.set_xticklabels(sm_runs, fontsize=7.8); ax2.set_ylim(0, 2300)
     ax2.set_ylabel("SM Frequency (MHz)", fontsize=8.5, fontweight="bold")
-    ax2.set_title("SM Frequency Throttling Under mem0-* Sustained Load", fontsize=9.5, fontweight="bold")
-    ax2.legend(fontsize=7.5, loc="lower right"); ax2.grid(axis="y")
+    ax2.set_title("SM Frequency Throttling Under Sustained Load", fontsize=9.5, fontweight="bold")
+    ax2.legend(fontsize=7.3, loc="lower right"); ax2.grid(axis="y")
     ax2.spines["top"].set_visible(False); ax2.spines["right"].set_visible(False)
     fig.tight_layout()
     p3 = os.path.join(FIG_DIR, "hw_fig3_power_clock.png")
@@ -239,12 +237,12 @@ def add_header(slide, kicker: str, title: str, subtitle: str, source: str, page_
     p = tb.text_frame.paragraphs[0]; p.text = kicker.upper(); p.font.size = Pt(9.5); p.font.bold = True; p.font.color.rgb = C_BLUE
 
     tb2 = slide.shapes.add_textbox(Inches(0.6), Inches(0.44), Inches(12.1), Inches(0.46))
-    p2 = tb2.text_frame.paragraphs[0]; p2.text = title; p2.font.size = Pt(22.0); p2.font.bold = True; p2.font.color.rgb = C_NAVY
+    p2 = tb2.text_frame.paragraphs[0]; p2.text = title; p2.font.size = Pt(21.5); p2.font.bold = True; p2.font.color.rgb = C_NAVY
 
     if subtitle:
         tb3 = slide.shapes.add_textbox(Inches(0.6), Inches(0.92), Inches(12.1), Inches(0.34))
         tf = tb3.text_frame; tf.word_wrap = True
-        p3 = tf.paragraphs[0]; p3.text = subtitle; p3.font.size = Pt(11.0); p3.font.color.rgb = C_MUTED
+        p3 = tf.paragraphs[0]; p3.text = subtitle; p3.font.size = Pt(10.8); p3.font.color.rgb = C_MUTED
 
     fl = slide.shapes.add_textbox(Inches(0.6), Inches(7.10), Inches(11.2), Inches(0.28))
     pfl = fl.text_frame.paragraphs[0]; pfl.text = f"Data Source: {source}"; pfl.font.size = Pt(8.8); pfl.font.color.rgb = C_MUTED
@@ -254,7 +252,7 @@ def add_header(slide, kicker: str, title: str, subtitle: str, source: str, page_
     pfr.font.size = Pt(9.5); pfr.font.color.rgb = C_MUTED
 
 
-def add_card(slide, left, top, width, height, title: str, lines: list[str], accent=C_BLUE, title_size=11.2, body_size=9.6):
+def add_card(slide, left, top, width, height, title: str, lines: list[str], accent=C_BLUE, title_size=11.0, body_size=9.4):
     sh = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(left), Inches(top), Inches(width), Inches(height))
     sh.fill.solid(); sh.fill.fore_color.rgb = C_WHITE; sh.line.color.rgb = C_BORDER; sh.line.width = Pt(1); sh.adjustments[0] = 0.04
 
@@ -264,12 +262,12 @@ def add_card(slide, left, top, width, height, title: str, lines: list[str], acce
     tb = slide.shapes.add_textbox(Inches(left + 0.17), Inches(top + 0.08), Inches(width - 0.26), Inches(height - 0.14))
     tf = tb.text_frame; tf.word_wrap = True
     p = tf.paragraphs[0]; p.text = title; p.font.size = Pt(title_size); p.font.bold = True
-    p.font.color.rgb = accent if accent in (C_RED, C_TEAL) else C_NAVY; p.space_after = Pt(3)
+    p.font.color.rgb = accent if accent in (C_RED, C_TEAL) else C_NAVY; p.space_after = Pt(2.5)
     for ln in lines:
-        pl = tf.add_paragraph(); pl.text = ln; pl.font.size = Pt(body_size); pl.font.color.rgb = C_SLATE; pl.space_after = Pt(2.3)
+        pl = tf.add_paragraph(); pl.text = ln; pl.font.size = Pt(body_size); pl.font.color.rgb = C_SLATE; pl.space_after = Pt(2.0)
 
 
-def add_table(slide, left, top, width, height, headers: list[str], rows: list[list[str]], col_widths=None, font_size=9.5, hi_rows=None, left_cols=None):
+def add_table(slide, left, top, width, height, headers: list[str], rows: list[list[str]], col_widths=None, font_size=9.2, hi_rows=None, left_cols=None):
     hi_rows = set(hi_rows or [])
     left_cols = set(left_cols if left_cols is not None else [0])
     tbl = slide.shapes.add_table(len(rows) + 1, len(headers), Inches(left), Inches(top), Inches(width), Inches(height)).table
@@ -303,22 +301,22 @@ def build_deck(figs: dict[str, str], out_paths: list[str]) -> None:
     bar.fill.solid(); bar.fill.fore_color.rgb = C_BLUE; bar.line.fill.background()
 
     tb = s.shapes.add_textbox(Inches(0.8), Inches(0.85), Inches(11.5), Inches(0.4))
-    p = tb.text_frame.paragraphs[0]; p.text = "FULL-MACHINE HARDWARE PROFILING REPORT  ·  4 AGENT MEMORY SYSTEMS × 5 HARDWARE SUBSYSTEMS"
+    p = tb.text_frame.paragraphs[0]; p.text = "FULL-MACHINE HARDWARE PROFILING REPORT  ·  5 AGENT MEMORY SYSTEMS × 5 HARDWARE SUBSYSTEMS"
     p.font.size = Pt(11.5); p.font.bold = True; p.font.color.rgb = RGBColor(0x60, 0xA5, 0xFA)
 
     tb2 = s.shapes.add_textbox(Inches(0.8), Inches(1.42), Inches(11.8), Inches(1.8))
     tf = tb2.text_frame; tf.word_wrap = True
-    p2 = tf.paragraphs[0]; p2.text = "Hardware Profiling of Agent Memory Systems\n(rag-pg, mem0-pg, mem0-qdrant, mem0-local)"
+    p2 = tf.paragraphs[0]; p2.text = "Hardware Profiling of Agent Memory Systems\n(rag-pg, mem0-{pg,qdrant,local}, graphiti)"
     p2.font.size = Pt(34); p2.font.bold = True; p2.font.color.rgb = C_WHITE
 
     tb3 = s.shapes.add_textbox(Inches(0.8), Inches(3.45), Inches(11.5), Inches(0.95))
     tf3 = tb3.text_frame; tf3.word_wrap = True
     p3 = tf3.paragraphs[0]
-    p3.text = "Empirical Telemetry Across CPU, GPU, Host DRAM, Storage, and Communication on NVIDIA L4 — Separating Hardware Baselines (S2–S3) from Cross-System Agent Memory Hardware Profiles (S4–S13)"
+    p3.text = "Empirical Telemetry Across CPU, GPU, Host DRAM, Storage, and Communication on NVIDIA L4 — Separating Hardware Baselines (S2–S3) from 5-System Agent Memory Hardware Profiles (S4–S13)"
     p3.font.size = Pt(14.5); p3.font.color.rgb = RGBColor(0xCB, 0xD5, 0xE1)
 
     cards = [
-        ("4 Agent Mem Systems", "rag-pg · mem0-pg\nmem0-qdrant · mem0-local"),
+        ("5 Agent Mem Systems", "rag-pg · mem0-{pg,qd,loc}\ngraphiti (Neo4j Graph DB)"),
         ("GPU & Microarch", "NVIDIA L4 (24 GB, 72 W)\nnsys · deep ncu · NVML 4 Hz"),
         ("CPU & Host DRAM", "12c Xeon · 53 GB (62.6 GB/s)\nRSS · Page Faults · Ctx Sw"),
         ("Storage & Comm", "PCIe Gen3 x16 (9–11 GB/s)\nLoopback 6 GB/s · 1k–100k"),
@@ -336,7 +334,7 @@ def build_deck(figs: dict[str, str], out_paths: list[str]) -> None:
     # ==================== SLIDE 2: PLATFORM & BANDWIDTH HIERARCHY (BASELINE RULER) ====================
     s = prs.slides.add_slide(blank); set_bg(s)
     add_header(s, "01 · Hardware Baseline Reference (Platform Ruler)", "Measured 5-Subsystem Hardware Ceilings on Colab NVIDIA L4 VM",
-               "Platform ceilings (STREAM, fio, PCIe DMA, TCP) establish the physical ruler used to evaluate all 4 Agent Memory Systems in S4–S13.",
+               "Platform ceilings (STREAM, fio, PCIe DMA, TCP) establish the physical ruler used to evaluate all 5 Agent Memory Systems in S4–S13.",
                "results/colab/L4/preflight/*, hw_full_prof/hw_full_prof.json, hw_full_prof/nsys_kv_stats.txt", 2)
 
     s.shapes.add_picture(figs["bw"], Inches(0.65), Inches(1.38), width=Inches(12.0))
@@ -366,53 +364,54 @@ def build_deck(figs: dict[str, str], out_paths: list[str]) -> None:
                   ["Qwen3-14B Q4_K_M (Dense, f16 KV)", "41 / 41", "8,162 MiB", "5,120 MiB", "174 MiB", "18,150 MiB", "27.7 → 21.4 tok/s", "1,637 → 937 tok/s"],
               ], col_widths=[3.1, 1.1, 1.3, 1.25, 1.3, 1.45, 1.3, 1.3], font_size=9.5, hi_rows=[1])
 
-    # ==================== SLIDE 4 (NEW): 4 AGENT MEMORY SYSTEMS TOPOLOGY ====================
+    # ==================== SLIDE 4: 5 AGENT MEMORY SYSTEMS TOPOLOGY ====================
     s = prs.slides.add_slide(blank); set_bg(s)
-    add_header(s, "03 · Agent Memory Systems Under Test (Hardware Architecture)", "Physical Process Topology & Hardware Paths of 4 Agent Memory Systems",
-               "All 4 systems run on the same NVIDIA L4 host with identical LLM/embedding engines; their storage & execution architectures hit different hardware.",
+    add_header(s, "03 · Agent Memory Systems Under Test (Hardware Architecture)", "Physical Process Topology & Hardware Paths of 5 Agent Memory Systems",
+               "All 5 systems run on the same NVIDIA L4 host with identical LLM/embedding engines; their storage engines span RDBMS, Rust vector DB, in-proc, and JVM Graph DB.",
                "bench/run_matrix.py, results/colab/L4/{l1_*,lme_*,l5_scale_*,kprof_*}/", 4)
 
-    add_table(s, 0.6, 1.45, 12.1, 3.05,
+    add_table(s, 0.6, 1.42, 12.1, 3.45,
               ["Agent Mem System", "Memory Store & Process Topology", "Active Hardware Path per Turn", "Workloads Profiled in Repo"],
               [
-                  ["rag-pg", "External PostgreSQL + pgvector (client-server over localhost TCP)", "harness -> proxy -> llm/embed (GPU) + Postgres (IPC + Disk)", "LoCoMo (l1_*, 100t), LME (lme_*, 240t), nsys, 1k–100k scale"],
-                  ["mem0-pg", "Mem0 + External PostgreSQL + pgvector (async write + retrieval, -np 2)", "2-slot concurrent GPU (llm) + heavy Postgres WAL writes & cold reads", "LoCoMo, LME, Qwen3-14B, nsys, CUDA Graph 2×2, 1k–100k scale"],
-                  ["mem0-qdrant", "Mem0 + External Rust Qdrant daemon (gRPC/HTTP over loopback)", "2-slot concurrent GPU (llm) + Qdrant daemon (lower disk write/read)", "LoCoMo, LME (240t), nsys (T10–12), 1k–100k scale"],
-                  ["mem0-local", "Mem0 + In-Process Embedded Qdrant/SQLite inside Python harness", "2-slot concurrent GPU (llm) + all vector/index ops on host CPU/DRAM", "LoCoMo, LME (240t), nsys (T10–12), 1k–50k scale"],
-              ], col_widths=[1.55, 3.55, 3.6, 3.4], font_size=9.4, hi_rows=[1, 3], left_cols=[0, 1, 2, 3])
+                  ["rag-pg", "External PostgreSQL + pgvector (localhost TCP)", "harness -> proxy -> llm/embed (GPU) + Postgres (IPC + Disk)", "LoCoMo (100t), LME (240t), nsys, 1k–100k scale"],
+                  ["mem0-pg", "Mem0 + External PostgreSQL + pgvector (-np 2)", "2-slot concurrent GPU (llm) + heavy Postgres WAL writes & cold reads", "LoCoMo, LME, Qwen3-14B, nsys, Graph 2×2, 1k–100k"],
+                  ["mem0-qdrant", "Mem0 + External Rust Qdrant daemon (-np 2)", "2-slot concurrent GPU (llm) + Qdrant daemon (lower disk write/read)", "LoCoMo, LME (240t), nsys (T10–12), 1k–100k"],
+                  ["mem0-local", "Mem0 + In-Process Embedded Qdrant/SQLite (-np 2)", "2-slot concurrent GPU (llm) + all vector/index ops on host CPU/DRAM", "LoCoMo, LME (240t), nsys (T10–12), 1k–50k"],
+                  ["graphiti", "Graphiti + External Neo4j JVM Graph DB (sync)", "Highest sustained GPU util (88%) + Neo4j JVM bursts (8.5 cores, 2.9 GB RSS)", "LoCoMo (20t, 100t), LME (60t) — 4 Hz hw.jsonl"],
+              ], col_widths=[1.45, 3.55, 3.8, 3.3], font_size=9.1, hi_rows=[1, 3, 4], left_cols=[0, 1, 2, 3])
 
-    add_card(s, 0.6, 4.75, 5.9, 2.1, "Shared vs. System-Specific Hardware Footprint", [
-        "• Shared across all 4 systems: llama-server (GPU GDDR6 + 1 CPU core + ~10 GB host RSS) and embed-server (~1.4 GB host RSS).",
-        "• Divergent across systems: (1) GPU concurrency & context depth (-np 2 sustained load), (2) host CPU & page-fault pressure (embedded vs. daemon), (3) disk WAL/index I/O & 100k cold read, (4) loopback IPC traffic.",
-    ], accent=C_BLUE, title_size=11, body_size=9.5)
+    add_card(s, 0.6, 5.08, 5.9, 1.85, "Shared vs. System-Specific Hardware Footprint", [
+        "• Shared across all 5 systems: llama-server (GPU GDDR6 + 1 CPU core + ~10 GB host RSS) and embed-server.",
+        "• Divergent across systems: (1) GPU utilization & 72 W throttling, (2) host CPU spikes (mem0-local 12c vs graphiti Neo4j 8.5c), (3) DB RSS (Neo4j 2.9 GB vs PG 785 MB), (4) 100k cold reads.",
+    ], accent=C_BLUE, title_size=10.8, body_size=9.2)
 
-    add_card(s, 6.8, 4.75, 5.9, 2.1, "How to Read Slides 5–13", [
-        "• Slide 5 gives the cross-system 4 × 5 hardware comparison matrix directly comparing rag-pg, mem0-pg, mem0-qdrant, and mem0-local.",
-        "• Slides 6–13 drill into each of the 5 hardware subsystems, explicitly tagging which Agent Memory System produced each measurement and using S2–S3 / ncu / PCIe traces to explain the hardware root causes.",
-    ], accent=C_TEAL, title_size=11, body_size=9.5)
+    add_card(s, 6.8, 5.08, 5.9, 1.85, "How to Read Slides 5–13", [
+        "• Slide 5 gives the cross-system 5 × 5 hardware comparison matrix directly comparing all 5 Agent Memory Systems.",
+        "• Slides 6–13 drill into each of the 5 hardware subsystems, tagging exact run labels and explicitly noting where graphiti was not run (nsys, 100k scale).",
+    ], accent=C_TEAL, title_size=10.8, body_size=9.2)
 
-    # ==================== SLIDE 5 (NEW): 4-SYSTEM x 5-SUBSYSTEM COMPARISON MATRIX ====================
+    # ==================== SLIDE 5: 5-SYSTEM x 5-SUBSYSTEM COMPARISON MATRIX ====================
     s = prs.slides.add_slide(blank); set_bg(s)
-    add_header(s, "04 · Core Cross-System Finding (4 Agent Memory Systems × 5 Subsystems)", "Different Agent Memory Architectures Shift Bottlenecks Across Hardware",
-               "Direct horizontal comparison of rag-pg, mem0-pg, mem0-qdrant, and mem0-local across all 5 measured physical subsystems.",
+    add_header(s, "04 · Core Cross-System Finding (5 Agent Memory Systems × 5 Subsystems)", "Different Agent Memory Architectures Shift Bottlenecks Across Hardware",
+               "Direct horizontal comparison of rag-pg, mem0-pg, mem0-qdrant, mem0-local, and graphiti (Neo4j) across all 5 physical subsystems.",
                "results/colab/L4/{l1_*,lme_*,kprof_*,l5_scale_*,hw_full_prof}/", 5)
 
     s.shapes.add_picture(figs["sys_cmp"], Inches(0.65), Inches(1.36), width=Inches(12.0))
 
-    add_table(s, 0.6, 3.98, 12.1, 2.95,
-              ["Subsystem", "rag-pg (Simple RAG)", "mem0-pg (External PG)", "mem0-qdrant (Rust DB)", "mem0-local (Embedded)"],
+    add_table(s, 0.6, 3.92, 12.1, 3.05,
+              ["Subsystem", "rag-pg (Simple RAG)", "mem0-pg (Ext PG)", "mem0-qdrant (Rust)", "mem0-local (Embed)", "graphiti (Neo4j JVM)"],
               [
-                  ["1. GPU (NVML / nsys)", "24% util, 45 W; 3.0s kernel (120k)", "85.6% util, 69.3 W -> 1,455 MHz; 11.6s", "16.3s kernel (771k); 8.5% FlashAttn", "70.8% util, 64.2 W -> 1,513 MHz; 13.9s"],
-                  ["2. CPU (12c Xeon)", "Sys 7.9%, harness 0.5%", "Sys 12.1%, pg 3.0%, llm 102%", "Sys 11.9%, qd 1.0%, llm 103%", "Sys 17.2%, harness 71% (1,200% = 12c!)"],
-                  ["3. Host DRAM", "pg 232 MB; 19.7k minflt", "pg 785 MB (3.4×); 120.5k minflt", "qdrant 84–314 MB RSS", "486.8k minflt (25× rag-pg!)"],
-                  ["4. Storage (LME/100k)", "100k cold rd 58.5 MB (27 ms)", "229 MB write; 100k rd 508 MB (1.37 s)", "119 MB write; 100k rd 22.4 MB (432 ms)", "197 MB write; 50k hot p50 = 2.48 s"],
-                  ["5. Comm (lo / turn)", "0.035 MB / 17.7 pkts", "0.463 MB / 310.3 pkts (13.2×)", "Lightweight loopback RPC", "In-process (no DB socket)"],
-              ], col_widths=[1.8, 2.3, 2.75, 2.55, 2.7], font_size=8.9, hi_rows=[0, 1, 3], left_cols=[0, 1, 2, 3, 4])
+                  ["1. GPU", "24% util, 45 W; 3.0s nsys", "85.6%, 69.3 W -> 1,455 MHz", "16.3s nsys (82% busy)", "70.8%, 64.2 W -> 1,513 MHz", "88.1%, 70.2 W -> 1,412 MHz"],
+                  ["2. CPU (12c)", "Sys 7.9%, harn 0.5%", "Sys 12.1%, pg 3%, llm 102%", "Sys 11.9%, qd 1%, llm 103%", "harn 71% (1,200% = 12c!)", "neo4j 4.9% (851% = 8.5c!)"],
+                  ["3. Host DRAM", "pg 232M; 19.7k minflt", "pg 785M (3.4×); 121k flt", "qdrant 84–314 MB RSS", "487k minflt (25× rag-pg!)", "neo4j 2,944 MB (3.8× PG!)"],
+                  ["4. Storage", "100k rd 58.5M (27 ms)", "229M wr; 100k rd 508M", "119M wr; 100k rd 22.4M", "197M wr; 50k hot 2.48 s", "neo4j 22.5M wr (60t); no 100k"],
+                  ["5. Comm", "lo 0.035 MB / 17.7 pkt", "lo 0.463 MB (13.2×)", "Light loopback RPC", "In-proc (no DB socket)", "PCIe 11.1/6.1 GB/s; no lo"],
+              ], col_widths=[1.35, 2.0, 2.2, 2.1, 2.2, 2.25], font_size=8.4, hi_rows=[0, 1, 2, 3], left_cols=[0, 1, 2, 3, 4, 5])
 
-    # ==================== SLIDE 6: GPU KERNELS (NSYS ACROSS 4 SYSTEMS) ====================
+    # ==================== SLIDE 6: GPU KERNELS (NSYS) ====================
     s = prs.slides.add_slide(blank); set_bg(s)
-    add_header(s, "05 · GPU — CUDA Kernel Profile Across 4 Agent Memory Systems (nsys)", "Kernel Time & Launch Breakdown: rag-pg vs. mem0-{local,pg,qdrant}",
-               "nsys CUDA trace on Turns 10–12 (~14–20 s window); mem0-* drives 4–6× more GPU kernel time & launches than rag-pg.",
+    add_header(s, "05 · GPU — CUDA Kernel Profile Across Agent Memory Systems (nsys)", "Kernel Time & Launch Breakdown: rag-pg vs. mem0-{local,pg,qdrant}",
+               "nsys CUDA trace on Turns 10–12 (~14–20 s window); mem0-* drives 4–6× more GPU kernel time & launches than rag-pg (graphiti not traced in nsys).",
                "results/colab/L4/kprof_gptoss20b_*/kernel_profile.{json,md}", 6)
 
     add_table(s, 0.6, 1.45, 12.1, 2.0,
@@ -439,12 +438,12 @@ def build_deck(figs: dict[str, str], out_paths: list[str]) -> None:
         "• rag-pg leaves GPU idle 78% of the window (120k launches, 2.9% FlashAttn).",
         "• All 3 mem0-* backends keep GPU busy 71–82% (531k–771k launches) and nearly triple FlashAttn share (7.8–8.5%) due to ~8k memory context + 2-slot concurrency.",
         "• Non-fused Q8_0 lm_head (200k vocab) alone takes 14.1% of GPU time (2.41 ms/call).",
-    ], accent=C_BLUE, title_size=11.2, body_size=9.6)
+    ], accent=C_BLUE, title_size=11.2, body_size=9.5)
 
     # ==================== SLIDE 7: GPU MICROARCHITECTURE (DEEP NCU) ====================
     s = prs.slides.add_slide(blank); set_bg(s)
-    add_header(s, "06 · GPU — Microarchitecture Root Cause (Deep ncu)", "Why mem0-* Saturates GDDR6 (85%) & Caps Prefill Occupancy at 16.7%",
-               "Deep ncu counters (SpeedOfLight + Occupancy + MemoryWorkloadAnalysis) at mem0's 8k decode depth & 1k prefill explain S5–S6 GPU behavior.",
+    add_header(s, "06 · GPU — Microarchitecture Root Cause (Deep ncu)", "Why mem0-* & graphiti Saturate GDDR6 (85%) & Cap Prefill Occ at 16.7%",
+               "Deep ncu counters (SpeedOfLight + Occupancy + MemoryWorkloadAnalysis) at 8k decode depth & 1k prefill explain S5–S6 GPU saturation.",
                "results/colab/L4/kprof_ncu/{tg,pp}.csv, hw_full_prof/ncu_deep_{tg8k,pp}.csv", 7)
 
     s.shapes.add_picture(figs["ncu"], Inches(0.65), Inches(1.38), width=Inches(12.0))
@@ -484,40 +483,43 @@ def build_deck(figs: dict[str, str], out_paths: list[str]) -> None:
                   ["Unified KV overflow (-c 9216 -np 2)", "mem0-pg / Qwen3-14B", "—", "Truncated", "56–70% calls", "Streams abort mid-gen (finish: null)"],
               ], col_widths=[3.05, 1.65, 1.25, 1.25, 1.3, 3.6], font_size=9.3, hi_rows=[1, 3, 4])
 
-    # ==================== SLIDE 9: GPU POWER & SM FREQUENCY ====================
+    # ==================== SLIDE 9: GPU POWER & SM FREQUENCY (WITH GRAPHITI) ====================
     s = prs.slides.add_slide(blank); set_bg(s)
-    add_header(s, "08 · GPU — Power & TDP Throttling Across Agent Memory Systems", "rag-pg Runs Unthrottled (45 W) vs. mem0-* Hits 72 W TDP Cap (–33% SM Clock)",
-               "4 Hz NVML telemetry (hw.jsonl): mem0-* workloads sustain 64–69.3 W, triggering 26–33% SM frequency throttling below 2,040 MHz boost.",
+    add_header(s, "08 · GPU — Power & TDP Throttling Across Agent Memory Systems", "graphiti (70.2 W) & mem0-* Hit 72 W TDP Cap (–31% SM Clock) vs. rag-pg (45 W)",
+               "4 Hz NVML telemetry (hw.jsonl): graphiti sustains the highest GPU load (88.1%, 70.2 W), throttling SM clock to 1,412 MHz.",
                "results/colab/L4/{l1_*, lme_*, q14b_*}/hw.jsonl", 9)
 
-    s.shapes.add_picture(figs["power"], Inches(0.65), Inches(1.38), width=Inches(12.0))
+    s.shapes.add_picture(figs["power"], Inches(0.65), Inches(1.36), width=Inches(12.0))
 
-    add_table(s, 0.6, 4.95, 12.1, 1.95,
+    add_table(s, 0.6, 4.84, 12.1, 2.15,
               ["Agent Mem Run (hw.jsonl, 4 Hz NVML)", "GPU Util %", "MemBW % (Peak)", "VRAM Peak", "Power Mean / Max", "SM Clock Mean / Min", "PCIe TX / RX Peak"],
               [
                   ["l1_gptoss20b_rag-pg_async", "24.0%", "—", "16,548 MB", "45.0 / 77.0 W", "—", "—"],
                   ["l1_gptoss20b_mem0-local_async", "70.8%", "69.8% (99%)", "16,548 MB", "64.2 / 77.4 W", "1,513 / 945 MHz", "11.8 / 9.2 GB/s"],
                   ["lme_gptoss20b_mem0-pg_i366", "85.6%", "84.9% (100%)", "16,564 MB", "69.3 / 76.9 W", "1,455 / 900 MHz", "12.8 / 9.2 GB/s"],
+                  ["l1_gptoss20b_graphiti_sync_t100", "85.5%", "83.4% (99%)", "14,764 MB", "70.1 / 78.3 W", "1,443 / 945 MHz", "4.68 / 3.16 GB/s"],
+                  ["lme_gptoss20b_graphiti_i0_t60", "88.1%", "82.7% (100%)", "14,766 MB", "70.2 / 77.6 W", "1,412 / 915 MHz", "11.1 / 6.10 GB/s"],
                   ["q14b_mem0-pg_base_t50", "90.3%", "80.0% (100%)", "18,150 MB", "68.9 / 75.3 W", "1,376 / 1,140 MHz", "14.8 / 13.5 GB/s"],
-              ], col_widths=[2.85, 1.05, 1.5, 1.25, 1.65, 1.85, 1.95], font_size=9.4, hi_rows=[2, 3])
+              ], col_widths=[2.95, 1.0, 1.45, 1.25, 1.65, 1.85, 1.95], font_size=8.9, hi_rows=[2, 4, 5])
 
-    # ==================== SLIDE 10: CPU SUBSYSTEM ====================
+    # ==================== SLIDE 10: CPU SUBSYSTEM (WITH GRAPHITI) ====================
     s = prs.slides.add_slide(blank); set_bg(s)
-    add_header(s, "09 · CPU Subsystem Across 4 Agent Memory Systems", "External DB Systems Use <12% Host CPU vs. mem0-local Spikes All 12 Cores",
-               "4 Hz psutil telemetry across all 4 Agent Memory Systems + 10-turn /proc/<pid>/{stat,status} user/sys & context-switch profile.",
+    add_header(s, "09 · CPU Subsystem Across 5 Agent Memory Systems", "mem0-local Spikes 12 Cores (1,200%) & graphiti Neo4j Spikes 8.5 Cores (851%)",
+               "4 Hz psutil telemetry across all 5 Agent Memory Systems + 10-turn /proc/<pid>/{stat,status} user/sys & context-switch profile.",
                "results/colab/L4/{l1_*,lme_*,q14b_*}/hw.jsonl, hw_full_prof/hw_full_prof.json", 10)
 
-    add_table(s, 0.6, 1.45, 12.1, 2.55,
-              ["Agent Mem Run (100% = 1 core)", "Sys Total % (Max)", "llm_server % (Max)", "embed_srv %", "postgres %", "qdrant %", "proxy %", "harness % (Max)"],
+    add_table(s, 0.6, 1.42, 12.1, 2.75,
+              ["Agent Mem Run (100% = 1 core)", "Sys Total (Max)", "llm_server (Max)", "embed", "DB Daemon (Max)", "proxy", "harness (Max)"],
               [
-                  ["l1 · mem0-pg (100t)", "10.6% (46.7%)", "88.8% (258%)", "1.1%", "0.6%", "0.1%", "0.9%", "2.7% (555%)"],
-                  ["lme · rag-pg (i366, 240t)", "7.9% (52.0%)", "62.7% (329%)", "1.3%", "0.1%", "0.1%", "0.3%", "0.5% (515%)"],
-                  ["lme · mem0-pg (i366, 240t)", "12.1% (47.6%)", "102.0% (336%)", "2.8%", "3.0%", "0.1%", "1.2%", "3.7% (557%)"],
-                  ["lme · mem0-qdrant (i366, 240t)", "11.9% (47.0%)", "103.0% (332%)", "2.8%", "0.0%", "1.0%", "1.2%", "3.0% (546%)"],
-                  ["lme · mem0-local (i366, 240t)", "17.2% (100.0%)", "100.3% (333%)", "2.6%", "0.0%", "0.1%", "1.0%", "71.1% (1200%)"],
-              ], col_widths=[2.75, 1.5, 1.6, 1.1, 1.05, 1.0, 1.0, 2.1], font_size=9.2, hi_rows=[4])
+                  ["lme · rag-pg (i366, 240t)", "7.9% (52.0%)", "62.7% (329%)", "1.3%", "pg 0.1%", "0.3%", "0.5% (515%)"],
+                  ["lme · mem0-pg (i366, 240t)", "12.1% (47.6%)", "102.0% (336%)", "2.8%", "pg 3.0%", "1.2%", "3.7% (557%)"],
+                  ["lme · mem0-qdrant (i366, 240t)", "11.9% (47.0%)", "103.0% (332%)", "2.8%", "qd 1.0%", "1.2%", "3.0% (546%)"],
+                  ["lme · mem0-local (i366, 240t)", "17.2% (100%)", "100.3% (333%)", "2.6%", "in-proc", "1.0%", "71.1% (1,200%)"],
+                  ["l1 · graphiti (sync, 100t)", "12.6% (71.8%)", "111.2% (382%)", "0.5%", "neo4j 4.9% (851%)", "1.0%", "2.4% (546%)"],
+                  ["lme · graphiti (i0, 60t)", "12.7% (72.0%)", "113.3% (380%)", "0.5%", "neo4j 4.1% (840%)", "0.7%", "2.1% (553%)"],
+              ], col_widths=[2.6, 1.55, 1.65, 0.9, 2.2, 0.9, 2.3], font_size=9.0, hi_rows=[3, 4, 5])
 
-    add_table(s, 0.6, 4.25, 7.3, 2.55,
+    add_table(s, 0.6, 4.35, 7.3, 2.48,
               ["10-Turn mem0-pg (/proc/pid)", "User (s)", "Sys (s)", "Vol CS", "Nonvol CS", "Threads"],
               [
                   ["llm_server", "19.43 s", "0.18 s", "1,073", "40", "29"],
@@ -525,48 +527,49 @@ def build_deck(figs: dict[str, str], out_paths: list[str]) -> None:
                   ["embed_server", "0.31 s", "0.03 s", "96", "0", "18"],
                   ["proxy (aiohttp)", "0.20 s", "0.03 s", "1,010", "0", "1"],
                   ["postgres", "0.05 s", "0.01 s", "511", "4", "10"],
-              ], col_widths=[2.35, 1.05, 0.95, 1.0, 1.05, 0.9], font_size=9.5, hi_rows=[0, 1])
+              ], col_widths=[2.35, 1.05, 0.95, 1.0, 1.05, 0.9], font_size=9.3, hi_rows=[0, 1])
 
-    add_card(s, 8.15, 4.25, 4.55, 2.55, "Agent Mem -> CPU Hardware Binding", [
-        "• External DB architectures (rag-pg, mem0-pg, mem0-qdrant) leave 88–92% of the 12-core Xeon idle.",
-        "• Embedded mem0-local shifts vector indexing into Python, saturating all 12 cores (1,200% peak).",
+    add_card(s, 8.15, 4.35, 4.55, 2.48, "Agent Mem -> CPU Hardware Binding", [
+        "• rag-pg, mem0-pg, mem0-qdrant keep host CPU <12%.",
+        "• mem0-local saturates all 12 cores (1,200% peak); graphiti's Neo4j JVM averages 4–5% but bursts to 840–851% (8.5 cores).",
         "• >99% user-space (19.43 s usr / 0.18 s sys); perf PMU unavailable in Colab (IPC/LLC-miss need bare-metal).",
-    ], accent=C_AMBER, title_size=11, body_size=9.4)
+    ], accent=C_AMBER, title_size=10.8, body_size=9.2)
 
-    # ==================== SLIDE 11: HOST MEMORY (DRAM) ====================
+    # ==================== SLIDE 11: HOST MEMORY (DRAM, WITH GRAPHITI) ====================
     s = prs.slides.add_slide(blank); set_bg(s)
-    add_header(s, "10 · Host Memory (DRAM) Across 4 Agent Memory Systems", "STREAM DRAM Ceiling (62.6 GB/s), Per-System RSS & 25× Page-Fault Gap",
-               "Host DRAM bandwidth ruler (537 MB arrays > LLC) paired with per-process RSS & page faults across rag-pg, mem0-pg, and mem0-local.",
+    add_header(s, "10 · Host Memory (DRAM) Across 5 Agent Memory Systems", "Neo4j Takes 2.94 GB RSS (3.8× PG) & mem0-local Triggers 487k Page Faults",
+               "Host DRAM bandwidth ruler (62.6 GB/s STREAM) paired with per-process RSS & page faults across all 5 Agent Memory Systems.",
                "results/colab/L4/hw_full_prof/hw_full_prof.json, {l1_*,lme_*,q14b_*}/{hw.jsonl,spans.jsonl}", 11)
 
-    add_table(s, 0.6, 1.48, 5.5, 1.95,
+    add_table(s, 0.6, 1.44, 5.5, 1.85,
               ["Host DRAM STREAM (537 MB)", "Copy (GB/s)", "Triad (GB/s)"],
               [
                   ["1 thread (single core)", "12.59", "12.83"],
                   ["4 threads", "44.45", "48.36"],
                   ["12 threads (full VM)", "57.28", "62.59"],
-              ], col_widths=[2.7, 1.4, 1.4], font_size=10, hi_rows=[2])
+              ], col_widths=[2.7, 1.4, 1.4], font_size=9.8, hi_rows=[2])
 
-    add_card(s, 6.35, 1.48, 6.35, 1.95, "Agent Mem -> Host DRAM Binding", [
-        "• Active RAM stays 14.0–17.3 GB / 53.0 GB (0 MB swap; 25–39 GB page cache); llm_server dominates RSS (9.1–11.1 GB).",
-        "• Memory backend choice drives large DRAM behavioral divergence: postgres RSS jumps 3.4× in mem0-pg (785 vs 232 MB), and mem0-local triggers 486.8k minor page faults (25× rag-pg).",
-    ], accent=C_TEAL, title_size=11.2, body_size=9.5)
+    add_card(s, 6.35, 1.44, 6.35, 1.85, "Agent Mem -> Host DRAM Binding", [
+        "• Active RAM stays 14.0–17.3 GB / 53.0 GB (0 MB swap; 24–39 GB page cache); llm_server dominates RSS (9.1–11.1 GB).",
+        "• DB backend drives huge DRAM divergence: graphiti's Neo4j JVM holds 2,736–2,944 MB RSS (3.8× mem0-pg's 785 MB, 12.7× rag-pg's 232 MB), while mem0-local generates 487k minor page faults (25× rag-pg).",
+    ], accent=C_TEAL, title_size=11.0, body_size=9.3)
 
-    add_table(s, 0.6, 3.70, 12.1, 3.1,
-              ["Agent Mem Run (hw.jsonl & spans.jsonl)", "Sys RAM Used", "Page Cache", "llm_srv RSS", "embed RSS", "postgres RSS", "qdrant RSS", "harness RSS", "Harness Min / Maj Flt"],
+    add_table(s, 0.6, 3.52, 12.1, 3.35,
+              ["Agent Mem Run (hw.jsonl & spans.jsonl)", "Sys RAM", "Cache", "llm RSS", "embed RSS", "DB Daemon RSS", "harness RSS", "Min / Maj Flt"],
               [
-                  ["l1 · mem0-local (100t)", "14.5 GB", "27.0 GB", "9,503 MB", "1,351 MB", "184 MB", "83 MB", "357 MB", "68k / 0"],
-                  ["l1 · mem0-pg (100t)", "14.4 GB", "26.9 GB", "9,558 MB", "1,352 MB", "428 MB", "83 MB", "345 MB", "68,449 / 0"],
-                  ["lme · rag-pg (i366)", "16.6 GB", "25.0 GB", "11,094 MB", "1,416 MB", "232 MB", "83 MB", "2,304 MB", "19,726 / 1"],
-                  ["lme · mem0-pg (i366)", "16.7 GB", "25.4 GB", "10,033 MB", "1,417 MB", "785 MB", "84 MB", "2,322 MB", "120,522 / 0"],
-                  ["lme · mem0-local (i366)", "17.3 GB", "25.1 GB", "10,492 MB", "1,417 MB", "183 MB", "83 MB", "2,252 MB", "486,806 / 0"],
-                  ["q14b · mem0-pg (50t)", "14.3 GB", "38.7 GB", "9,167 MB", "1,349 MB", "410 MB", "83 MB", "343 MB", "69,790 / 74"],
-              ], col_widths=[2.35, 1.1, 1.1, 1.15, 1.1, 1.15, 1.0, 1.25, 1.9], font_size=9.1, hi_rows=[3, 4])
+                  ["l1 · mem0-local (100t)", "14.5 GB", "27.0 GB", "9,503 MB", "1,351 MB", "in-proc", "357 MB", "68k / 0"],
+                  ["lme · rag-pg (i366, 240t)", "16.6 GB", "25.0 GB", "11,094 MB", "1,416 MB", "pg 232 MB", "2,304 MB", "19,726 / 1"],
+                  ["lme · mem0-pg (i366, 240t)", "16.7 GB", "25.4 GB", "10,033 MB", "1,417 MB", "pg 785 MB", "2,322 MB", "120,522 / 0"],
+                  ["lme · mem0-local (i366, 240t)", "17.3 GB", "25.1 GB", "10,492 MB", "1,417 MB", "in-proc", "2,252 MB", "486,806 / 0"],
+                  ["l1 · graphiti (sync, 100t)", "15.5 GB", "23.9 GB", "10,724 MB", "741 MB", "neo4j 2,736 MB", "228 MB", "43,829 / 0"],
+                  ["lme · graphiti (i0, 60t)", "16.3 GB", "31.3 GB", "11,034 MB", "764 MB", "neo4j 2,944 MB", "2,283 MB", "56,084 / 0"],
+                  ["q14b · mem0-pg (50t)", "14.3 GB", "38.7 GB", "9,167 MB", "1,349 MB", "pg 410 MB", "343 MB", "69,790 / 74"],
+              ], col_widths=[2.45, 1.05, 1.05, 1.25, 1.15, 1.85, 1.3, 2.0], font_size=8.9, hi_rows=[2, 3, 5])
 
     # ==================== SLIDE 12: COMMUNICATION (PCIE + LOOPBACK TCP) ====================
     s = prs.slides.add_slide(blank); set_bg(s)
     add_header(s, "11 · Communication — PCIe KV Transfer & Agent Mem Loopback IPC", "PCIe DMA (9–11 GB/s) vs. cudaHostRegister Stall + rag-pg vs. mem0-pg IPC",
-               "Left: GPU<->DRAM PCIe trace for Agent KV state offload/restore. Right: live loopback IPC traffic comparing rag-pg vs. mem0-pg.",
+               "Left: GPU<->DRAM PCIe trace for Agent KV state offload/restore. Right: live loopback IPC comparing rag-pg vs. mem0-pg (graphiti PCIe: 11.1/6.1 GB/s).",
                "results/colab/L4/hw_full_prof/{nsys_kv_stats.txt,hw_full_prof.json}, kv_q14b_ram8192/kv_tier.json", 12)
 
     add_table(s, 0.6, 1.45, 6.2, 2.75,
@@ -597,16 +600,16 @@ def build_deck(figs: dict[str, str], out_paths: list[str]) -> None:
 
     add_card(s, 7.05, 4.45, 5.65, 2.4, "Agent Mem Inter-Process Communication (Loopback)", [
         "• mem0-pg generates 13.2× more loopback traffic per turn than rag-pg (0.463 MB / 310 pkts vs. 0.035 MB / 18 pkts).",
-        "• Even so, against a 6.01 GB/s (22 µs RTT) loopback ceiling, single-node IPC bandwidth is NOT saturated.",
+        "• Against a 6.01 GB/s (22 µs RTT) loopback ceiling, single-node IPC bandwidth is NOT saturated.",
     ], accent=C_BLUE, title_size=11.2, body_size=9.6)
 
-    # ==================== SLIDE 13: STORAGE SUBSYSTEM ====================
+    # ==================== SLIDE 13: STORAGE SUBSYSTEM (WITH GRAPHITI) ====================
     s = prs.slides.add_slide(blank); set_bg(s)
-    add_header(s, "12 · Storage Subsystem Across 4 Agent Memory Systems (1k–100k)", "Disk Writes (LME) & 100k Cold-Read Footprint: rag-pg vs. mem0 Backends",
-               "Direct storage comparison of all 4 Agent Memory Systems from 1k to 100k entries + live LME process writes + fio ceiling.",
+    add_header(s, "12 · Storage Subsystem Across 5 Agent Memory Systems (1k–100k)", "Disk Writes (LME) & 100k Cold-Read Footprint Across All 5 Backends",
+               "1k→100k scaling (rag-pg, mem0-{pg,qdrant,local}) + per-process live disk writes including graphiti Neo4j (60t/100t) + fio ceiling.",
                "results/colab/L4/preflight/fio_*.json, lme_*/hw.jsonl, l5_scale_*/scale.json", 13)
 
-    add_table(s, 0.6, 1.45, 12.1, 3.1,
+    add_table(s, 0.6, 1.45, 12.1, 3.05,
               ["Agent Mem System · Scale", "Populate", "Hot p50 / p95 (ms)", "DB Driver p50", "Cold First / p50 (ms)", "Cold Read (MB)", "Reopen", "Table / Store Size"],
               [
                   ["rag-pg · 100,000", "617.7 s", "10.4 / 11.6", "1.7 ms", "27.0 / 14.0", "58.5 MB", "0.04 s", "1,396.6 MB"],
@@ -615,35 +618,36 @@ def build_deck(figs: dict[str, str], out_paths: list[str]) -> None:
                   ["mem0-pg · 100,000", "1,315.4 s", "80.6 / 451.3", "30.5 ms", "1,374.2 / 428.8", "507.9 MB", "0.06 s", "1,434.4 MB"],
                   ["mem0-qdrant · 100,000", "636.0 s", "128.1 / 161.6", "74.2 ms", "432.3 / 130.6", "22.4 MB", "0.18 s", "100,080 pts"],
                   ["mem0-local · 50,000", "600.9 s", "2,478.6 / 3,360.9", "2,427.2 ms", "3,530.8 / 2,509.7", "—", "7.61 s (25k)", "in-proc RAM"],
-              ], col_widths=[2.1, 1.1, 1.6, 1.2, 1.75, 1.25, 1.25, 1.85], font_size=9.2, hi_rows=[0, 3, 5])
+              ], col_widths=[2.1, 1.1, 1.6, 1.2, 1.75, 1.25, 1.25, 1.85], font_size=9.1, hi_rows=[0, 3, 5])
 
-    add_card(s, 0.6, 4.80, 5.9, 2.05, "Per-System Disk Writes (LME i366, 240 turns, hw.jsonl)", [
-        "• mem0-pg: postgres writes 229.3 MB (WAL + heap); harness 31.7 MB.",
-        "• mem0-local: harness writes 197.0 MB (embedded Qdrant + SQLite).",
-        "• mem0-qdrant: qdrant writes 118.8 MB (2× less than Postgres WAL).",
-        "• fio disk baseline: seq read 4.8 GB/s; 4k rand read 59k IOPS; 4k write+fsync 412 IOPS (2.4 ms).",
-    ], accent=C_BLUE, title_size=11, body_size=9.5)
+    add_card(s, 0.6, 4.74, 5.9, 2.15, "Per-System Disk Writes (hw.jsonl)", [
+        "• mem0-pg (240t LME): postgres writes 229.3 MB (WAL + heap); harness 31.7 MB.",
+        "• mem0-local (240t LME): harness writes 197.0 MB (embedded Qdrant + SQLite).",
+        "• mem0-qdrant (240t LME): qdrant writes 118.8 MB (2× less than Postgres WAL).",
+        "• graphiti (Neo4j): 20.3 MB (100t LoCoMo) / 22.5 MB (60t LME); 100k scale not run.",
+        "• fio disk baseline: seq read 4.8 GB/s; 4k rand 59k IOPS; fsync 412 IOPS (2.4 ms).",
+    ], accent=C_BLUE, title_size=10.8, body_size=9.1)
 
-    add_card(s, 6.8, 4.80, 5.9, 2.05, "100k Cold Read & OverlayFS Measurement Caveat", [
+    add_card(s, 6.8, 4.74, 5.9, 2.15, "100k Cold Read & OverlayFS Measurement Caveat", [
         "• At 100k (~1.4 GB PG table), mem0-pg cold restart reads 507.9 MB (8.7× rag-pg's 58.5 MB, 22.7× mem0-qdrant's 22.4 MB), pushing first cold query to 1,374 ms.",
         "• Colab runs on overlayfs where /proc/sys/vm/drop_caches is read-only (preflight/cache_check.json reports 0 MB block-dev cold reads). Bare-metal NVMe cold-cache I/O remains a lab-machine test.",
-    ], accent=C_AMBER, title_size=11, body_size=9.4)
+    ], accent=C_AMBER, title_size=10.8, body_size=9.3)
 
     # ==================== SLIDE 14: 5-SUBSYSTEM SUMMARY ====================
     s = prs.slides.add_slide(blank); set_bg(s)
-    add_header(s, "13 · Full-Machine Summary", "Empirical Hardware Observations Bound to Agent Memory Systems",
-               "Strictly observed hardware measurements on NVIDIA L4 VM across all 4 Agent Memory Systems, with explicit Colab container boundaries.",
+    add_header(s, "13 · Full-Machine Summary", "Empirical Hardware Observations Across All 5 Agent Memory Systems",
+               "Strictly observed hardware measurements on NVIDIA L4 VM across rag-pg, mem0-{pg,qdrant,local}, and graphiti (Neo4j).",
                "Consolidated from Slides 2–13 (results/colab/L4/)", 14)
 
     add_table(s, 0.6, 1.48, 12.1, 5.25,
               ["Subsystem", "Measured Agent Mem -> Hardware Phenomenon", "Verified Numbers", "Platform / Measurement Boundary"],
               [
-                  ["1. GPU", "rag-pg uses 24% GPU (45 W); mem0-* saturates GDDR6 BW (85%, Tensor 0%), hits 72 W TDP (-33% SM clock), and caps prefill occ at 16.7% (240 regs + 49 KB SMEM).", "rag 24% vs mem0 85.6%; 69 W / 1,455 MHz; 16.6% occ; Graph OFF +4.5%", "ncu ran on llama-bench (tg@8k & pp@1k)"],
-                  ["2. CPU", "External DB systems (rag-pg, mem0-pg, mem0-qdrant) use <12% of 12-core Xeon; embedded mem0-local spikes harness to 1,200% (all 12 cores). >99% user-space.", "rag 7.9% / pg 12.1% vs local 71% (12c peak); 19.4s usr / 0.18s sys", "perf PMU unavailable in Colab (no IPC / LLC miss)"],
-                  ["3. Host DRAM", "62.6 GB/s 12t (12.8 GB/s 1t); 0 MB swap; mem0-pg inflates PG RSS 3.4× (785 MB); mem0-local generates 487k minor page faults (25× rag-pg).", "12.8–62.6 GB/s; 14–17 GB RAM; PG 785 MB; local 487k minflt", "Single-socket VM; no NUMA/CXL topology"],
-                  ["4. Communication", "mem0-pg sends 13.2× more loopback IPC than rag-pg (still light vs 6.01 GB/s). For KV tiering, PCIe DMA is 9–11 GB/s, but cudaHostRegister (339 ms) + 16 KB chunks cut E2E to 1.58 GB/s.", "DMA 9.0–10.9 vs E2E 1.58 GB/s; lo 0.46 vs 0.035 MB/turn", "Single-node loopback only (no RDMA/NIC)"],
-                  ["5. Storage", "At 100k, mem0-pg cold restart reads 508 MB (1,374 ms) vs rag-pg 58.5 MB (27 ms) vs qdrant 22.4 MB; LME PG writes 229 MB vs Qdrant 119 MB; mem0-local stalls at 50k (2.48 s).", "fio 4.8 GB/s / 412 fsync; 508 MB vs 58.5 MB; local@50k 2.48 s", "Colab overlayfs blocks drop_caches (needs real NVMe)"],
-              ], col_widths=[1.45, 4.55, 3.15, 2.95], font_size=9.0, hi_rows=[0, 3], left_cols=[0, 1, 2, 3])
+                  ["1. GPU", "rag-pg uses 24% GPU (45 W); mem0-* (85.6%) and graphiti (88.1%, 70.2 W) saturate GDDR6 BW, hit 72 W TDP (-31–33% SM clock), and cap prefill occ at 16.7% (240 regs + 49 KB SMEM).", "rag 24% vs mem0 85.6% vs graphiti 88.1%; 70.2 W / 1,412 MHz; 16.6% occ", "ncu ran on llama-bench; graphiti not traced in nsys"],
+                  ["2. CPU", "rag-pg, mem0-pg, mem0-qdrant stay <12% of 12-core Xeon; mem0-local spikes harness to 1,200% (12 cores); graphiti Neo4j JVM bursts to 840–851% (8.5 cores).", "rag 7.9% / pg 12.1% vs local 1,200% vs neo4j 851%; >99% usr", "perf PMU unavailable in Colab (no IPC / LLC miss)"],
+                  ["3. Host DRAM", "62.6 GB/s 12t (12.8 GB/s 1t); 0 MB swap; graphiti Neo4j holds 2,944 MB RSS (3.8× PG); mem0-local generates 487k minor page faults (25× rag-pg).", "Neo4j 2.94 GB vs PG 785 MB vs rag 232 MB; local 487k minflt", "Single-socket VM; no NUMA/CXL topology"],
+                  ["4. Communication", "mem0-pg sends 13.2× more loopback IPC than rag-pg (still light vs 6.01 GB/s). For KV tiering, PCIe DMA is 9–11 GB/s, but cudaHostRegister (339 ms) + 16 KB chunks cut E2E to 1.58 GB/s.", "DMA 9.0–10.9 vs E2E 1.58 GB/s; lo 0.46 vs 0.035 MB/turn", "Single-node loopback only; graphiti lo not captured"],
+                  ["5. Storage", "At 100k, mem0-pg cold restart reads 508 MB (1,374 ms) vs rag-pg 58.5 MB (27 ms) vs qdrant 22.4 MB; LME PG writes 229 MB vs Qdrant 119 MB vs Neo4j 22.5 MB (60t); mem0-local stalls at 50k (2.48 s).", "fio 4.8 GB/s / 412 fsync; 508 MB vs 58.5 MB; local@50k 2.48 s", "Colab overlayfs blocks drop_caches; graphiti 100k not run"],
+              ], col_widths=[1.45, 4.55, 3.15, 2.95], font_size=8.9, hi_rows=[0, 2, 3], left_cols=[0, 1, 2, 3])
 
     # ==================== SLIDE 15: REPO DATA PROVENANCE ====================
     s = prs.slides.add_slide(blank); set_bg(s)
@@ -656,20 +660,20 @@ def build_deck(figs: dict[str, str], out_paths: list[str]) -> None:
               [
                   ["Platform & Disk (S2, S13)", "results/colab/L4/preflight/{inventory,fio_*,cache_check}.json", "gpu, pcie_gen, power_limit_w, IOPS, data_fs"],
                   ["LLM Engine Ruler (S3)", "results/colab/L4/rates_{gptoss20b,q14b}/llama_bench.json, */llm.load.json", "n_depth, avg_ts, buffers_mib (CUDA0)"],
-                  ["4-Sys GPU nsys (S5–S6)", "results/colab/L4/kprof_gptoss20b_{rag-pg,mem0-*}/kernel_profile.{md,json}", "kernel_total_s, n_kernels, top_kernels, memcpy"],
+                  ["GPU nsys 4-Sys (S5–S6)", "results/colab/L4/kprof_gptoss20b_{rag-pg,mem0-*}/kernel_profile.{md,json}", "kernel_total_s, n_kernels, top_kernels, memcpy"],
                   ["GPU Deep ncu (S7)", "results/colab/L4/kprof_ncu/{tg,pp}.csv & hw_full_prof/ncu_deep_{tg8k,pp}.csv", "DRAM/SM/Tensor%, L1/L2 hit%, regs, smem_b, occ%"],
                   ["mem0-pg Graph 2×2 (S8)", "results/colab/L4/ablate_stall_gptoss20b_mem0-pg_*/", "python3 analysis/ablation_report.py results/colab/L4"],
-                  ["4-Sys Power/CPU/RAM (S5, S9–11)", "results/colab/L4/{l1_*,lme_*,q14b_*}/{hw.jsonl,spans.jsonl}", "gpu[0].*, sys.*, procs.*, io.procs.*, minflt/majflt"],
+                  ["5-Sys Power/CPU/RAM (S5, S9–11)", "results/colab/L4/{l1_*,lme_*,q14b_*}/{hw.jsonl,spans.jsonl}", "gpu[0].*, sys.*, procs.{llm,pg,qd,neo4j,harn}.*, minflt"],
+                  ["graphiti Neo4j Runs (S5, S9–11, S13)", "results/colab/L4/{l1_gptoss20b_graphiti_sync_t100,lme_gptoss20b_graphiti_i0_t60}/", "hw.jsonl (neo4j cpu/rss/io, gpu 70.2W/1412MHz), spans.jsonl"],
                   ["DRAM BW & IPC (S10–12)", "results/colab/L4/hw_full_prof/hw_full_prof.json", "dram_bw, loopback_net, perf_probe, live_cpu_comm"],
                   ["PCIe DMA Trace (S12)", "results/colab/L4/hw_full_prof/nsys_kv_stats.txt", "cudaHostRegister, cudaMemcpyAsync, H2D/D2H MB & ms"],
-                  ["KV Transfer Bench (S12)", "results/colab/L4/kv_{q14b,gptoss20b}_ram{8192,0}/kv_tier.json", "rows[].median.{kv_bytes,ram_hit_ms,save_ms}"],
                   ["4-Sys 1k–100k Disk (S5, S13)", "results/colab/L4/l5_scale_{rag-pg,mem0-*}/scale.json", "python3 analysis/hierarchy_report.py results/colab/L4"],
-              ], col_widths=[2.45, 4.95, 4.7], font_size=9.1, hi_rows=[2, 5, 6, 7], left_cols=[0, 1, 2])
+              ], col_widths=[2.55, 4.95, 4.6], font_size=9.0, hi_rows=[5, 6, 7, 8], left_cols=[0, 1, 2])
 
     for p_out in out_paths:
         os.makedirs(os.path.dirname(os.path.abspath(p_out)), exist_ok=True)
         prs.save(p_out)
-        print("Saved 15-Slide 4-System x 5-Subsystem Hardware PPTX ->", p_out)
+        print("Saved 15-Slide 5-System x 5-Subsystem Hardware PPTX ->", p_out)
 
 
 if __name__ == "__main__":
