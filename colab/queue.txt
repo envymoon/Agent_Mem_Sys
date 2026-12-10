@@ -24,6 +24,9 @@ q14b_kv
 hierarchy_prof
 hindsight_prof
 hierarchy_prof # rag fix
+# 五大硬件子系统补测（Host DRAM 带宽、Loopback/IPC、CPU 上下文切换、nsys PCIe H2D、深层 ncu）：
+hw_full_prof
+
 
 
 

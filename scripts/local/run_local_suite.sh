@@ -338,6 +338,37 @@ PYX
         kill "$hspid" 2>/dev/null || true; pkill -f "hindsight-api" 2>/dev/null || true
         sync_out
       fi ;;
+  hw_full_prof)  # 5-subsystem full-machine hardware supplement (~25-30 min on L4)
+      n=hw_full_prof
+      mkdir -p "$OUT/$n"
+      if [ ! -f "$OUT/$n/hw_full_prof.json" ]; then
+        stack; fresh_stores; log "=== $n (DRAM BW, loopback, CPU user/sys & ctx-switches)"
+        $PY bench/hw_full_prof.py --out "$OUT/$n" --turns "${HW_TURNS:-10}" 2>&1 | tee -a "$OUT/suite.log"
+      fi
+      # PCIe H2D copy trace via nsys on kv_tier_bench (L=4096,8192, reps=1)
+      if command -v nsys >/dev/null && [ ! -s "$OUT/$n/nsys_kv_stats.txt" ]; then
+        log "=== $n nsys PCIe H2D trace on kv_tier_bench"
+        ( export NSYS=1 NP=1 CACHE_RAM=8192; stack
+          nsys start --session="${NSYS_SESSION:-memprof}" --output="$OUT/$n/kv_pcie" --force-overwrite=true >/dev/null 2>&1 || true
+          $PY bench/kv_tier_bench.py --out "$OUT/$n/_kv_tmp" --label kv_pcie --lens 4096,8192 --reps 1 2>&1 | tee -a "$OUT/suite.log"
+          nsys stop --session="${NSYS_SESSION:-memprof}" >/dev/null 2>&1 || true
+          nsys stats --report cuda_api_sum,cuda_gpu_mem_time_sum,cuda_gpu_mem_size_sum "$OUT/$n/kv_pcie.nsys-rep" >"$OUT/$n/nsys_kv_stats.txt" 2>&1 || true
+          rm -f "$OUT/$n/kv_pcie.nsys-rep" "$OUT/$n/kv_pcie.sqlite" )
+      fi
+      # Deep ncu counters (Occupancy, MemoryWorkloadAnalysis, SchedulerStats) at 8k decode & 1k prefill
+      if command -v ncu >/dev/null && [ ! -s "$OUT/$n/ncu_deep_pp.csv" ]; then
+        log "=== $n deep ncu (tg@8k & pp@1k)"
+        $L stop >/dev/null 2>&1
+        BINL=${LLAMA_BIN:-$HOME/llama.cpp/build/bin}
+        for m in "tg8k:-p 0 -n 16 -d 8192" "pp:-p 1024 -n 0"; do
+          timeout 900 ncu --section SpeedOfLight --section Occupancy --section MemoryWorkloadAnalysis --section SchedulerStats \
+            -k "regex:mul_mat|flash_attn|quantize" --launch-skip 200 --launch-count 40 --csv --page raw \
+            "$BINL/llama-bench" -m "$LLM_GGUF" -ngl 99 -fa 1 -r 1 ${m#*:} \
+            >"$OUT/$n/ncu_deep_${m%%:*}.csv" 2>"$OUT/$n/ncu_deep_${m%%:*}.err"
+          log "ncu_deep_${m%%:*}: rc=$?"
+        done
+      fi
+      sync_out ;;
   *) log "unknown suite $suite" ;;
 esac; done
 sync_out

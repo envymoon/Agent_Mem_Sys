@@ -139,7 +139,8 @@ DONE_MARKERS = ("meta.json",            # an experiment run (multi_e2e)
                 "access_pattern.json",  # access-pattern & locality profiler
                 "kv_hierarchy_gap.json",# KV dynamic reorder & mutation gap benchmark
                 "scale.json",           # 10^3-10^5 storage scaling benchmark
-                "hindsight_summary.json")  # Hindsight 4-tier memory profiler
+                "hindsight_summary.json",  # Hindsight 4-tier memory profiler
+                "hw_full_prof.json")    # 5-subsystem hardware supplement
 
 
 def finished_runs() -> list[str]:
