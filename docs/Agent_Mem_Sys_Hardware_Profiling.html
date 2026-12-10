@@ -3,451 +3,1038 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NVIDIA L4 Hardware Profiling of Agent Memory Workloads</title>
+  <title>5-Subsystem Hardware Profiling of Agent Memory Workloads on NVIDIA L4</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
-    * { box-sizing: border-box; }
     .slide { display: none; }
     .slide.active { display: flex; }
-    .tabular { font-variant-numeric: tabular-nums; }
+    .all-mode .slide { display: flex; margin-bottom: 1.5rem; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
     @media print {
       .no-print { display: none !important; }
-      body { background: white !important; color: black !important; }
-      .slide { display: flex !important; page-break-after: always; break-after: page; min-height: 92vh; border: 1px solid #d4d4d8 !important; margin-bottom: 16px; }
+      .slide { display: flex !important; page-break-after: always; border: none !important; }
     }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
-  <!-- Top Bar -->
-  <header class="no-print sticky top-0 z-30 bg-[var(--card)] border-b border-[var(--border)] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-    <div class="flex items-center gap-3 min-w-0">
-      <span class="px-2 py-0.5 rounded text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Hardware Only</span>
-      <span class="text-sm font-semibold truncate">NVIDIA L4 Hardware Profiling — Empirical Data &amp; Provenance</span>
-    </div>
-    <div class="flex items-center gap-2 text-xs">
-      <button id="btn-grid" class="px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] font-medium cursor-pointer">Overview (G)</button>
-      <button id="btn-print" class="px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] font-medium cursor-pointer">Print / PDF</button>
-      <div class="flex items-center gap-1 ml-1">
-        <button id="btn-prev" class="px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] font-medium cursor-pointer">&larr;</button>
-        <span id="slide-counter" class="px-2 font-mono tabular text-[var(--muted-foreground)]">1 / 11</span>
-        <button id="btn-next" class="px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] font-medium cursor-pointer">&rarr;</button>
+  <div id="app" class="max-w-6xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+    <!-- Top Navigation Chrome -->
+    <header class="no-print bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">HW-ONLY</span>
+        <span class="text-sm font-semibold truncate">5-Subsystem Hardware Profiling (NVIDIA L4)</span>
       </div>
-    </div>
-  </header>
-
-  <div class="no-print w-full h-1 bg-[var(--border)]">
-    <div id="progress-bar" class="h-full bg-[var(--primary)] transition-all duration-200" style="width: 9.09%;"></div>
-  </div>
-
-  <!-- Overview Modal -->
-  <div id="grid-modal" class="no-print hidden fixed inset-0 z-40 bg-[var(--background)]/95 overflow-y-auto p-6">
-    <div class="max-w-6xl mx-auto">
-      <div class="flex items-center justify-between mb-4 pb-3 border-b border-[var(--border)]">
-        <h2 class="text-lg font-bold">Slide Overview (11 Slides — Hardware Only)</h2>
-        <button id="btn-close-grid" class="px-3 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs font-medium cursor-pointer">Close (Esc)</button>
+      <div class="flex items-center gap-2">
+        <button id="btn-prev" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] cursor-pointer">Prev</button>
+        <span id="slide-counter" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] px-1">1 / 13</span>
+        <button id="btn-next" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] cursor-pointer">Next</button>
+        <button id="btn-mode" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] cursor-pointer">All Slides</button>
       </div>
-      <div id="grid-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-    </div>
-  </div>
+    </header>
 
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+    <!-- Slide Selector Strip -->
+    <nav id="slide-nav" class="no-print flex items-center gap-1.5 overflow-x-auto pb-1 text-xs"></nav>
 
-    <!-- SLIDE 1 -->
-    <section class="slide active flex-col justify-between min-h-[590px] bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 sm:p-12 shadow-sm" data-title="Title">
-      <div class="flex flex-wrap justify-between text-xs text-[var(--muted-foreground)] font-mono">
-        <span>HARDWARE PROFILING REPORT &middot; EMPIRICAL TELEMETRY &amp; OBSERVATIONS</span>
-        <span>envymoon/Agent_Mem_Sys &middot; results/colab/L4/</span>
-      </div>
-      <div class="my-8 space-y-4">
-        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-          NVIDIA L4 Hardware Profiling of<br/>Agent Memory System Workloads
-        </h1>
-        <p class="text-base text-[var(--muted-foreground)] max-w-3xl leading-relaxed">
-          Measured GPU Kernels (<span class="font-mono">nsys</span>), Microarchitectural Counters (<span class="font-mono">ncu</span>), Power/Clock/VRAM Telemetry (NVML), PCIe Gen3 x16 Transfer Bandwidth, and Host CPU / Storage I/O.
-        </p>
-      </div>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-[var(--border)] text-xs">
-        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-          <div class="text-[var(--muted-foreground)]">GPU Under Test</div>
-          <div class="font-semibold mt-1">NVIDIA L4 (Ada, 58 SM)<br/>23,034 MiB GDDR6 &middot; 300 GB/s</div>
+    <!-- Slides Container -->
+    <main id="slides-container" class="space-y-4">
+
+      <!-- SLIDE 1: TITLE -->
+      <section class="slide active flex-col justify-between bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 sm:p-10 min-h-[540px]" data-title="1. Title">
+        <div class="space-y-4">
+          <div class="text-xs font-bold tracking-wider uppercase text-[var(--primary)]">FULL-MACHINE HARDWARE PROFILING REPORT &middot; EMPIRICAL TELEMETRY ONLY</div>
+          <h1 class="text-2xl sm:text-4xl font-bold leading-tight">5-Subsystem Hardware Profiling of<br/>Agent Memory Workloads on NVIDIA L4</h1>
+          <p class="text-sm sm:text-base text-[var(--muted-foreground)] max-w-3xl">
+            Measured Telemetry Across CPU, GPU, Host DRAM, Storage, and Communication (PCIe Gen3 x16 + Loopback TCP) &mdash; With Full Repository Data Provenance
+          </p>
         </div>
-        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-          <div class="text-[var(--muted-foreground)]">Power &amp; Interconnect</div>
-          <div class="font-semibold mt-1">72.0 W TDP &middot; 2,040 MHz Boost<br/>PCIe Gen3 x16 (~15.75 GB/s)</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 my-6">
+          <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-4">
+            <div class="text-xs font-bold uppercase text-[var(--primary)]">GPU</div>
+            <div class="text-sm font-semibold mt-1">NVIDIA L4 (58 SM, 24 GB)</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-0.5">300 GB/s &middot; 72 W &middot; nsys / ncu</div>
+          </div>
+          <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-4">
+            <div class="text-xs font-bold uppercase text-[var(--primary)]">CPU</div>
+            <div class="text-sm font-semibold mt-1">12-core Xeon 2.2 GHz</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-0.5">User/Sys &middot; Ctx Switch &middot; RSS</div>
+          </div>
+          <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-4">
+            <div class="text-xs font-bold uppercase text-[var(--primary)]">Host Memory</div>
+            <div class="text-sm font-semibold mt-1">53 GB DRAM &middot; 62.6 GB/s</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-0.5">RSS &middot; Page Cache &middot; Faults</div>
+          </div>
+          <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-4">
+            <div class="text-xs font-bold uppercase text-[var(--primary)]">Storage &amp; Comm</div>
+            <div class="text-sm font-semibold mt-1">PCIe Gen3 x16 (9&ndash;11 GB/s)</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Loopback 6 GB/s &middot; fio 4.8 GB/s</div>
+          </div>
         </div>
-        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-          <div class="text-[var(--muted-foreground)]">Host &amp; Storage</div>
-          <div class="font-semibold mt-1">12-core Xeon 2.2 GHz &middot; 53 GB<br/>OverlayFS Cloud Disk (fio)</div>
-        </div>
-        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-          <div class="text-[var(--muted-foreground)]">Raw Data Provenance</div>
-          <div class="font-semibold mt-1">Branch: gifted-maxwell-td8cnz<br/>docs/DATA_INDEX_FOR_QA.md</div>
-        </div>
-      </div>
-    </section>
+        <footer class="pt-3 border-t border-[var(--card-border)] flex justify-between text-xs text-[var(--muted-foreground)]">
+          <span>Repo: envymoon/Agent_Mem_Sys (branch: claude/gifted-maxwell-td8cnz)</span>
+          <span class="font-mono">1 / 13</span>
+        </footer>
+      </section>
 
-    <!-- SLIDE 2 -->
-    <section class="slide flex-col justify-between min-h-[590px] bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 sm:p-10 shadow-sm" data-title="Hardware Platform &amp; Telemetry Tools">
-      <div>
-        <div class="text-xs font-mono uppercase text-[var(--primary)] font-semibold">01 &middot; Hardware Platform</div>
-        <h2 class="text-2xl sm:text-3xl font-bold mt-1">Measured Hardware Specifications &amp; Telemetry Tools</h2>
-      </div>
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 my-4">
-        <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-4 overflow-x-auto">
-          <table class="w-full text-xs">
-            <tbody class="divide-y divide-[var(--border)]">
-              <tr><td class="py-2 font-semibold text-[var(--muted-foreground)] w-40">GPU Architecture</td><td class="py-2">NVIDIA L4 (Ada Lovelace, <span class="font-mono">sm_89</span>, 58 SMs)</td></tr>
-              <tr><td class="py-2 font-semibold text-[var(--muted-foreground)]">GPU Memory</td><td class="py-2">23,034 MiB GDDR6 (192-bit, ~300 GB/s, 48 MB L2)</td></tr>
-              <tr><td class="py-2 font-semibold text-[var(--muted-foreground)]">Power / Clock</td><td class="py-2">72.00 W TDP cap; 2,040 MHz peak SM boost</td></tr>
-              <tr><td class="py-2 font-semibold text-[var(--muted-foreground)]">Host-GPU Link</td><td class="py-2"><strong>PCIe Gen3 x16</strong> (~15.75 GB/s unidirectional peak)</td></tr>
-              <tr><td class="py-2 font-semibold text-[var(--muted-foreground)]">Driver / Runtime</td><td class="py-2">Driver 580.82.07; <span class="font-mono">llama.cpp b12559</span> (CUDA <span class="font-mono">sm_89</span>)</td></tr>
-              <tr><td class="py-2 font-semibold text-[var(--muted-foreground)]">Host CPU / DRAM</td><td class="py-2">12 vCPU Intel Xeon @ 2.20 GHz; 53.0 GB RAM</td></tr>
-              <tr><td class="py-2 font-semibold text-[var(--muted-foreground)]">Disk Baseline (fio)</td><td class="py-2">Seq read 4.8 GB/s; 4k rand read 59k IOPS; 4k fsync 412 IOPS (2.4 ms)</td></tr>
-              <tr><td class="py-2 font-semibold text-[var(--muted-foreground)]">FS Caveat</td><td class="py-2">Colab <span class="font-mono">overlayfs</span>; <span class="font-mono">drop_caches</span> read-only (<span class="font-mono">fadvise</span> unverified at block dev)</td></tr>
+      <!-- SLIDE 2: PLATFORM & BANDWIDTH HIERARCHY -->
+      <section class="slide flex-col justify-between bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-7 min-h-[540px]" data-title="2. Platform & BW">
+        <div class="space-y-1">
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">01 &middot; Hardware Platform &amp; Bandwidth Hierarchy</div>
+          <h2 class="text-xl sm:text-2xl font-bold">Measured 5-Subsystem Specifications &amp; Sustained Bandwidths</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">All hardware limits verified directly via preflight/inventory.json, STREAM, fio, nsys, ncu, and loopback TCP benchmarks.</p>
+        </div>
+
+        <!-- Log-scale Bandwidth Hierarchy SVG -->
+        <div class="my-3 bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 overflow-x-auto">
+          <div class="text-xs font-semibold mb-2">Measured 5-Subsystem Bandwidth Hierarchy on Colab NVIDIA L4 VM (GB/s, Log Scale)</div>
+          <div id="chart-bw" class="w-full min-w-[560px]"></div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-left bg-[var(--background)]">
+                <th class="p-2 font-semibold">Subsystem</th>
+                <th class="p-2 font-semibold">Hardware Spec (inventory.json)</th>
+                <th class="p-2 font-semibold">Measured Ceiling / Baseline</th>
+                <th class="p-2 font-semibold">Profiling Tools Used</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--card-border)]">
+              <tr class="bg-[var(--secondary)]/30">
+                <td class="p-2 font-semibold">GPU</td>
+                <td class="p-2">NVIDIA L4 (sm_89, 58 SM, 23,034 MiB GDDR6, 72 W)</td>
+                <td class="p-2 font-mono">300 GB/s peak (85.1% = 255 GB/s); 2,040 MHz boost</td>
+                <td class="p-2">nsys, ncu (deep), NVML 4 Hz, llama-bench</td>
+              </tr>
+              <tr>
+                <td class="p-2 font-semibold">CPU</td>
+                <td class="p-2">12 vCPU Intel Xeon @ 2.20 GHz</td>
+                <td class="p-2 font-mono">User/Sys split, vol/nonvol CS; perf PMU unavailable</td>
+                <td class="p-2">psutil 4 Hz, /proc/&lt;pid&gt;/{stat,status}</td>
+              </tr>
+              <tr>
+                <td class="p-2 font-semibold">Host DRAM</td>
+                <td class="p-2">53.0 GB RAM (0 MB swap)</td>
+                <td class="p-2 font-mono">STREAM 1t: 12.8; 4t: 48.4; 12t: 62.6 GB/s</td>
+                <td class="p-2">STREAM C/OpenMP, RSS, minflt/majflt</td>
+              </tr>
+              <tr>
+                <td class="p-2 font-semibold">Storage</td>
+                <td class="p-2">Colab Cloud Disk (overlayfs)</td>
+                <td class="p-2 font-mono">fio seq rd 4.8 GB/s; 4k rand 59k; fsync 412 IOPS</td>
+                <td class="p-2">fio, /proc/&lt;pid&gt;/io, scale.json (1k&ndash;100k)</td>
+              </tr>
+              <tr class="bg-[var(--secondary)]/30">
+                <td class="p-2 font-semibold">Communication</td>
+                <td class="p-2">PCIe Gen3 x16 + Linux loopback (lo)</td>
+                <td class="p-2 font-mono">PCIe DMA 9.0&ndash;10.9 GB/s; TCP 6.01 GB/s (22 &mu;s)</td>
+                <td class="p-2">nsys CUDA API/MemOps, NVML PCIe, /proc/net/dev</td>
+              </tr>
             </tbody>
           </table>
         </div>
-        <div class="space-y-2.5 text-xs">
-          <div class="p-3.5 rounded-lg border border-[var(--border)] bg-[var(--background)]">
-            <div class="font-semibold text-[var(--primary)]">Nsight Systems (<span class="font-mono">nsys</span>)</div>
-            <p class="text-[var(--muted-foreground)] mt-1">CUDA kernel &amp; memcpy timeline over turns 10&ndash;12 (~19 s). <span class="font-mono">nsys 2025.3</span> lacked <span class="font-mono">--cuda-graph-trace</span>, so <span class="font-mono">GGML_CUDA_DISABLE_GRAPHS=1</span> was set during capture (quantified on Slide 6).</p>
-          </div>
-          <div class="p-3.5 rounded-lg border border-[var(--border)] bg-[var(--background)]">
-            <div class="font-semibold text-[var(--primary)]">Nsight Compute (<span class="font-mono">ncu</span>)</div>
-            <p class="text-[var(--muted-foreground)] mt-1">SpeedOfLight counters (DRAM%, SM%, Tensor%, L2%, Theoretical Warp Occupancy%) on <span class="font-mono">llama-bench</span> decode (<span class="font-mono">tg32</span>) and prefill (<span class="font-mono">pp1024</span>), skip 300, count 80.</p>
-          </div>
-          <div class="p-3.5 rounded-lg border border-[var(--border)] bg-[var(--background)]">
-            <div class="font-semibold text-[var(--primary)]">NVML &amp; OS Counters (<span class="font-mono">hwmon</span>, 4 Hz)</div>
-            <p class="text-[var(--muted-foreground)] mt-1">GPU util%, mem BW util%, VRAM MiB, power W, SM clock MHz, PCIe TX/RX KB/s, per-process CPU% &amp; RSS, <span class="font-mono">/proc/&lt;pid&gt;/io</span>.</p>
-          </div>
-          <div class="p-3.5 rounded-lg border border-[var(--border)] bg-[var(--background)]">
-            <div class="font-semibold text-[var(--primary)]"><span class="font-mono">llama-bench</span> &amp; <span class="font-mono">llm.load.json</span></div>
-            <p class="text-[var(--muted-foreground)] mt-1">Native GPU prefill/decode throughput across KV depths 0&ndash;16k, plus exact CUDA0/Host buffer allocation in MiB.</p>
-          </div>
-        </div>
-      </div>
-      <div class="text-xs font-mono text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)]">Data Source: results/colab/L4/preflight/inventory.json, fio_*.json, cache_check.json</div>
-    </section>
+        <footer class="pt-3 mt-3 border-t border-[var(--card-border)] flex justify-between text-xs text-[var(--muted-foreground)]">
+          <span class="truncate">Data Source: results/colab/L4/preflight/*, hw_full_prof/hw_full_prof.json, hw_full_prof/nsys_kv_stats.txt</span>
+          <span class="font-mono">2 / 13</span>
+        </footer>
+      </section>
 
-    <!-- SLIDE 3 -->
-    <section class="slide flex-col justify-between min-h-[590px] bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 sm:p-10 shadow-sm" data-title="GPU Throughput &amp; VRAM Footprint">
-      <div>
-        <div class="text-xs font-mono uppercase text-[var(--primary)] font-semibold">02 &middot; GPU Baseline &amp; Memory Footprint</div>
-        <h2 class="text-2xl sm:text-3xl font-bold mt-1">Measured GPU Throughput (<span class="font-mono">llama-bench</span>) &amp; VRAM Allocation</h2>
-      </div>
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 my-4">
-        <div class="p-4 rounded-lg bg-[var(--background)] border border-[var(--border)] overflow-x-auto">
-          <div class="text-xs font-semibold mb-2">Prefill (<span class="font-mono">pp512</span>) &amp; Decode (<span class="font-mono">tg64</span>) vs. KV Depth (tok/s)</div>
-          <table class="w-full text-xs tabular border-collapse">
-            <thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]"><th class="text-left py-1">KV Depth</th><th class="text-right py-1 px-2">gptoss pp512</th><th class="text-right py-1 px-2">gptoss tg64</th><th class="text-right py-1 px-2">q14b pp512</th><th class="text-right py-1 px-2">q14b tg64</th></tr></thead>
-            <tbody class="divide-y divide-[var(--border)]">
-              <tr><td class="py-1 font-mono">0</td><td class="text-right px-2">3,646.9</td><td class="text-right px-2 font-semibold">83.4</td><td class="text-right px-2">1,636.5</td><td class="text-right px-2 font-semibold">27.7</td></tr>
-              <tr><td class="py-1 font-mono">2,048</td><td class="text-right px-2">3,612.7</td><td class="text-right px-2">81.2</td><td class="text-right px-2">1,532.6</td><td class="text-right px-2">26.4</td></tr>
-              <tr><td class="py-1 font-mono">4,096</td><td class="text-right px-2">3,488.7</td><td class="text-right px-2">79.4</td><td class="text-right px-2">1,402.3</td><td class="text-right px-2">25.5</td></tr>
-              <tr><td class="py-1 font-mono">8,192</td><td class="text-right px-2">3,236.9</td><td class="text-right px-2">77.2</td><td class="text-right px-2">1,217.2</td><td class="text-right px-2">24.1</td></tr>
-              <tr><td class="py-1 font-mono">12,288</td><td class="text-right px-2">3,144.2</td><td class="text-right px-2">75.0</td><td class="text-right px-2">1,063.9</td><td class="text-right px-2">22.7</td></tr>
-              <tr class="bg-[var(--card)] font-semibold"><td class="py-1 font-mono">16,384</td><td class="text-right px-2">2,873.9 (-21%)</td><td class="text-right px-2">72.7 (-13%)</td><td class="text-right px-2">936.5 (-43%)</td><td class="text-right px-2">21.4 (-23%)</td></tr>
-            </tbody>
-          </table>
+      <!-- SLIDE 3: GPU THROUGHPUT & VRAM -->
+      <section class="slide flex-col justify-between bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-7 min-h-[540px]" data-title="3. GPU Rates & VRAM">
+        <div class="space-y-1">
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">02 &middot; GPU &mdash; Baseline &amp; VRAM Allocation</div>
+          <h2 class="text-xl sm:text-2xl font-bold">Measured GPU Throughput (llama-bench) &amp; Exact CUDA0 Buffers</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Prefill/decode rates across KV depth 0&ndash;16k and per-buffer VRAM allocation from llm.load.json.</p>
         </div>
-        <div class="p-4 rounded-lg bg-[var(--background)] border border-[var(--border)] overflow-x-auto">
-          <div class="text-xs font-semibold mb-2">Exact CUDA0 Buffer Allocation (<span class="font-mono">llm.load.json</span>, <span class="font-mono">-c 32768 -fa on</span>)</div>
-          <table class="w-full text-xs tabular border-collapse">
-            <thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]"><th class="text-left py-1">Buffer / Metric</th><th class="text-right py-1 px-2">gpt-oss-20b MXFP4</th><th class="text-right py-1 px-2">Qwen3-14B Q4_K_M</th></tr></thead>
-            <tbody class="divide-y divide-[var(--border)]">
-              <tr><td class="py-1.5">Layers Offloaded</td><td class="text-right px-2 font-mono">25 / 25</td><td class="text-right px-2 font-mono">41 / 41</td></tr>
-              <tr><td class="py-1.5">Weights (<span class="font-mono">model:CUDA0</span>)</td><td class="text-right px-2">10,949.4 MiB</td><td class="text-right px-2">8,161.8 MiB</td></tr>
-              <tr class="bg-[var(--card)] font-semibold"><td class="py-1.5 text-[var(--primary)]">KV Cache (<span class="font-mono">KV:CUDA0</span>)</td><td class="text-right px-2">786.0 MiB</td><td class="text-right px-2 text-[var(--primary)]">5,120.0 MiB (6.5&times;)</td></tr>
-              <tr><td class="py-1.5">Compute (<span class="font-mono">compute:CUDA0</span>)</td><td class="text-right px-2">123.0 MiB</td><td class="text-right px-2">174.1 MiB</td></tr>
-              <tr><td class="py-1.5">Host Mapped (<span class="font-mono">CPU_Mapped</span>)</td><td class="text-right px-2">586.8 MiB</td><td class="text-right px-2">417.3 MiB</td></tr>
-              <tr class="font-semibold"><td class="py-1.5">Peak NVML VRAM (w/ Embedder)</td><td class="text-right px-2">16,548 MiB / 23,034</td><td class="text-right px-2">18,150 MiB / 23,034</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <div class="text-xs font-mono text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)]">Data Source: results/colab/L4/rates_gptoss20b/llama_bench.json, rates_q14b/llama_bench.json, */llm.load.json</div>
-    </section>
 
-    <!-- SLIDE 4 -->
-    <section class="slide flex-col justify-between min-h-[590px] bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 sm:p-10 shadow-sm" data-title="CUDA Kernel Breakdown (nsys)">
-      <div>
-        <div class="text-xs font-mono uppercase text-[var(--primary)] font-semibold">03 &middot; GPU Kernel Execution (nsys)</div>
-        <h2 class="text-2xl sm:text-3xl font-bold mt-1">CUDA Kernel Time Distribution &amp; Top Kernels on L4</h2>
-      </div>
-      <div class="space-y-4 my-3">
-        <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 overflow-x-auto">
-          <table class="w-full text-xs tabular border-collapse">
-            <thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]"><th class="text-left py-1">nsys Run (Turns 10&ndash;12)</th><th class="text-right px-2">Kernel / Window</th><th class="text-right px-2">Launches</th><th class="text-right px-2">MXFP4 MoE</th><th class="text-right px-2">Q8_0 Dense</th><th class="text-right px-2">FlashAttn</th><th class="text-right px-2">Other</th></tr></thead>
-            <tbody class="divide-y divide-[var(--border)]">
-              <tr><td class="py-1.5 font-mono">kprof_gptoss20b_rag-pg</td><td class="text-right px-2">3.0 s / 13.6 s</td><td class="text-right px-2">120,559</td><td class="text-right px-2">54.1%</td><td class="text-right px-2">33.1%</td><td class="text-right px-2">2.9%</td><td class="text-right px-2">9.9%</td></tr>
-              <tr class="bg-[var(--card)] font-semibold"><td class="py-1.5 font-mono">kprof_gptoss20b_mem0-local</td><td class="text-right px-2">13.9 s / 17.7 s</td><td class="text-right px-2">640,505</td><td class="text-right px-2">46.4%</td><td class="text-right px-2">36.2%</td><td class="text-right px-2">8.2%</td><td class="text-right px-2">9.2%</td></tr>
-              <tr><td class="py-1.5 font-mono">kprof_gptoss20b_mem0-pg</td><td class="text-right px-2">11.6 s / 16.3 s</td><td class="text-right px-2">531,205</td><td class="text-right px-2">46.5%</td><td class="text-right px-2">36.5%</td><td class="text-right px-2">7.8%</td><td class="text-right px-2">9.2%</td></tr>
-              <tr><td class="py-1.5 font-mono">kprof_gptoss20b_mem0-qdrant</td><td class="text-right px-2">16.3 s / 19.9 s</td><td class="text-right px-2">770,625</td><td class="text-right px-2">45.5%</td><td class="text-right px-2">36.9%</td><td class="text-right px-2">8.5%</td><td class="text-right px-2">9.1%</td></tr>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 my-3">
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3">
+            <div class="text-xs font-semibold mb-1">Prefill Throughput vs. KV Depth (pp512, tok/s)</div>
+            <div id="chart-pp" class="w-full"></div>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3">
+            <div class="text-xs font-semibold mb-1">Decode Throughput vs. KV Depth (tg64, tok/s)</div>
+            <div id="chart-tg" class="w-full"></div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse tabular-nums">
+            <thead>
+              <tr class="border-b border-[var(--border)] bg-[var(--background)]">
+                <th class="p-2 text-left font-semibold">Model (-c 32768 -fa on)</th>
+                <th class="p-2 text-right font-semibold">Offloaded</th>
+                <th class="p-2 text-right font-semibold">Weights (CUDA0)</th>
+                <th class="p-2 text-right font-semibold">KV (CUDA0)</th>
+                <th class="p-2 text-right font-semibold">Compute</th>
+                <th class="p-2 text-right font-semibold">Peak NVML VRAM</th>
+                <th class="p-2 text-right font-semibold">tg64 (0&rarr;16k)</th>
+                <th class="p-2 text-right font-semibold">pp512 (0&rarr;16k)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--card-border)]">
+              <tr>
+                <td class="p-2 font-semibold">gpt-oss-20b MXFP4 (MoE, SWA half)</td>
+                <td class="p-2 text-right">25 / 25</td>
+                <td class="p-2 text-right">10,949 MiB</td>
+                <td class="p-2 text-right">786 MiB</td>
+                <td class="p-2 text-right">123 MiB</td>
+                <td class="p-2 text-right">16,548 MiB</td>
+                <td class="p-2 text-right">83.4 &rarr; 72.7 tok/s</td>
+                <td class="p-2 text-right">3,647 &rarr; 2,874 tok/s</td>
+              </tr>
+              <tr class="bg-[var(--secondary)]/30">
+                <td class="p-2 font-semibold">Qwen3-14B Q4_K_M (Dense, f16 KV)</td>
+                <td class="p-2 text-right">41 / 41</td>
+                <td class="p-2 text-right">8,162 MiB</td>
+                <td class="p-2 text-right font-bold">5,120 MiB</td>
+                <td class="p-2 text-right">174 MiB</td>
+                <td class="p-2 text-right">18,150 MiB</td>
+                <td class="p-2 text-right">27.7 &rarr; 21.4 tok/s</td>
+                <td class="p-2 text-right">1,637 &rarr; 937 tok/s</td>
+              </tr>
             </tbody>
           </table>
         </div>
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div class="lg:col-span-2 rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 overflow-x-auto">
-            <table class="w-full text-xs tabular border-collapse">
-              <thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]"><th class="text-left py-1">Top CUDA Kernels (mem0-local)</th><th class="text-left px-2">Function</th><th class="text-right px-2">Total</th><th class="text-right px-2">Launches</th><th class="text-right px-2">Mean</th></tr></thead>
-              <tbody class="divide-y divide-[var(--border)]">
-                <tr><td class="py-1 font-mono">mul_mat_vec_q&lt;MXFP4&gt;</td><td class="px-2">MoE expert matvec</td><td class="text-right px-2 font-semibold">4,305 ms</td><td class="text-right px-2">38,706</td><td class="text-right px-2">111 &mu;s</td></tr>
-                <tr><td class="py-1 font-mono">mul_mat_vec_q&lt;Q8_0&gt; (f)</td><td class="px-2">Attention proj</td><td class="text-right px-2">2,368 ms</td><td class="text-right px-2">77,376</td><td class="text-right px-2">31 &mu;s</td></tr>
-                <tr class="bg-[var(--card)] font-semibold text-[var(--primary)]"><td class="py-1 font-mono">mul_mat_vec_q&lt;Q8_0&gt;</td><td class="px-2">200k-vocab lm_head</td><td class="text-right px-2">1,964 ms</td><td class="text-right px-2">815</td><td class="text-right px-2">2,410 &mu;s</td></tr>
-                <tr><td class="py-1 font-mono">mul_mat_vec_q_moe&lt;MXFP4&gt;</td><td class="px-2">Batch-2 MoE decode</td><td class="text-right px-2">961 ms</td><td class="text-right px-2">4,504</td><td class="text-right px-2">213 &mu;s</td></tr>
-                <tr><td class="py-1 font-mono">flash_attn_ext_f16</td><td class="px-2">FlashAttn (8k ctx)</td><td class="text-right px-2">858 ms</td><td class="text-right px-2">21,456</td><td class="text-right px-2">40 &mu;s</td></tr>
-                <tr><td class="py-1 font-mono">mul_mat_q&lt;MXFP4&gt;</td><td class="px-2">MoE prefill GEMM</td><td class="text-right px-2">533 ms</td><td class="text-right px-2">414</td><td class="text-right px-2">1,288 &mu;s</td></tr>
+        <footer class="pt-3 mt-3 border-t border-[var(--card-border)] flex justify-between text-xs text-[var(--muted-foreground)]">
+          <span class="truncate">Data Source: results/colab/L4/rates_{gptoss20b,q14b}/llama_bench.json, */llm.load.json</span>
+          <span class="font-mono">3 / 13</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 4: GPU KERNELS (NSYS) -->
+      <section class="slide flex-col justify-between bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-7 min-h-[540px]" data-title="4. GPU nsys">
+        <div class="space-y-1">
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">03 &middot; GPU &mdash; CUDA Kernel Breakdown (nsys)</div>
+          <h2 class="text-xl sm:text-2xl font-bold">Kernel Time Distribution &amp; Top Kernels (Turns 10&ndash;12)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">nsys CUDA trace (~14&ndash;20 s window); 98.5&ndash;99.9% of kernel time aligned to active calls.</p>
+        </div>
+
+        <div class="space-y-4 my-3">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse tabular-nums">
+              <thead>
+                <tr class="border-b border-[var(--border)] bg-[var(--background)]">
+                  <th class="p-2 text-left font-semibold">nsys Run (Turns 10&ndash;12)</th>
+                  <th class="p-2 text-right font-semibold">Kernel Time / Window</th>
+                  <th class="p-2 text-right font-semibold">Launches</th>
+                  <th class="p-2 text-right font-semibold">MXFP4 MoE %</th>
+                  <th class="p-2 text-right font-semibold">Q8_0 Dense %</th>
+                  <th class="p-2 text-right font-semibold">FlashAttn %</th>
+                  <th class="p-2 text-right font-semibold">Other %</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--card-border)]">
+                <tr><td class="p-2 font-semibold">kprof_gptoss20b_rag-pg</td><td class="p-2 text-right">3.0 s / 13.6 s</td><td class="p-2 text-right">120,559</td><td class="p-2 text-right">54.1%</td><td class="p-2 text-right">33.1%</td><td class="p-2 text-right">2.9%</td><td class="p-2 text-right">9.9%</td></tr>
+                <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">kprof_gptoss20b_mem0-local</td><td class="p-2 text-right">13.9 s / 17.7 s</td><td class="p-2 text-right">640,505</td><td class="p-2 text-right">46.4%</td><td class="p-2 text-right">36.2%</td><td class="p-2 text-right">8.2%</td><td class="p-2 text-right">9.2%</td></tr>
+                <tr><td class="p-2 font-semibold">kprof_gptoss20b_mem0-pg</td><td class="p-2 text-right">11.6 s / 16.3 s</td><td class="p-2 text-right">531,205</td><td class="p-2 text-right">46.5%</td><td class="p-2 text-right">36.5%</td><td class="p-2 text-right">7.8%</td><td class="p-2 text-right">9.2%</td></tr>
+                <tr><td class="p-2 font-semibold">kprof_gptoss20b_mem0-qdrant</td><td class="p-2 text-right">16.3 s / 19.9 s</td><td class="p-2 text-right">770,625</td><td class="p-2 text-right">45.5%</td><td class="p-2 text-right">36.9%</td><td class="p-2 text-right">8.5%</td><td class="p-2 text-right">9.1%</td></tr>
               </tbody>
             </table>
           </div>
-          <div class="p-3.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs space-y-2">
-            <div class="font-semibold text-[var(--primary)]">Empirical nsys Observations</div>
-            <p class="text-[var(--muted-foreground)]">&bull; Matvec kernels (<span class="font-mono">MXFP4</span> + <span class="font-mono">Q8_0</span>) are <strong>82&ndash;87%</strong> of GPU kernel time.</p>
-            <p class="text-[var(--muted-foreground)]">&bull; Non-fused <span class="font-mono">Q8_0</span> output head (~200k vocab) takes <strong>2.41 ms/launch</strong> (<strong>14.1%</strong> of total GPU kernel time).</p>
-            <p class="text-[var(--muted-foreground)]">&bull; PCIe D2H logits copy: ~0.6 MB/tok, <strong>88 ms</strong> total across 17.7 s window (0.6%).</p>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+            <div class="lg:col-span-2 overflow-x-auto">
+              <table class="w-full text-xs border-collapse tabular-nums">
+                <thead>
+                  <tr class="border-b border-[var(--border)] bg-[var(--background)]">
+                    <th class="p-2 text-left font-semibold">Top CUDA Kernels (mem0-local)</th>
+                    <th class="p-2 text-left font-semibold">Function</th>
+                    <th class="p-2 text-right font-semibold">Total Time</th>
+                    <th class="p-2 text-right font-semibold">Launches</th>
+                    <th class="p-2 text-right font-semibold">Mean</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--card-border)]">
+                  <tr><td class="p-2 font-mono">mul_mat_vec_q&lt;MXFP4&gt;</td><td class="p-2">MoE expert matvec (decode)</td><td class="p-2 text-right">4,305 ms</td><td class="p-2 text-right">38,706</td><td class="p-2 text-right">111 &mu;s</td></tr>
+                  <tr><td class="p-2 font-mono">mul_mat_vec_q&lt;Q8_0&gt; (fused)</td><td class="p-2">Attention proj (decode)</td><td class="p-2 text-right">2,368 ms</td><td class="p-2 text-right">77,376</td><td class="p-2 text-right">31 &mu;s</td></tr>
+                  <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-mono font-semibold">mul_mat_vec_q&lt;Q8_0&gt; (non-fused)</td><td class="p-2">200k-vocab lm_head</td><td class="p-2 text-right font-bold">1,964 ms</td><td class="p-2 text-right">815</td><td class="p-2 text-right font-bold">2,410 &mu;s</td></tr>
+                  <tr><td class="p-2 font-mono">mul_mat_vec_q_moe&lt;MXFP4&gt;</td><td class="p-2">Batch-2 concurrent MoE</td><td class="p-2 text-right">961 ms</td><td class="p-2 text-right">4,504</td><td class="p-2 text-right">213 &mu;s</td></tr>
+                  <tr><td class="p-2 font-mono">flash_attn_ext_f16</td><td class="p-2">FlashAttn (8k ctx)</td><td class="p-2 text-right">858 ms</td><td class="p-2 text-right">21,456</td><td class="p-2 text-right">40 &mu;s</td></tr>
+                  <tr><td class="p-2 font-mono">mul_mat_q&lt;MXFP4&gt;</td><td class="p-2">MoE prefill GEMM</td><td class="p-2 text-right">533 ms</td><td class="p-2 text-right">414</td><td class="p-2 text-right">1,288 &mu;s</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="rounded-xl border border-[var(--card-border)] border-l-4 border-l-[var(--primary)] bg-[var(--background)] p-4 space-y-2">
+              <div class="text-xs font-bold uppercase text-[var(--primary)]">Measured nsys Observations</div>
+              <ul class="text-xs space-y-1.5 text-[var(--muted-foreground)] list-disc pl-4">
+                <li>Matvec kernels (MXFP4 + Q8_0) account for <strong class="text-[var(--foreground)]">82&ndash;87%</strong> of total GPU kernel time.</li>
+                <li>Non-fused Q8_0 output head (~200k vocab) takes <strong class="text-[var(--foreground)]">2.41 ms/launch</strong> (14.1% of all GPU kernel time).</li>
+                <li>FlashAttention is 8.2% at 8k context (2.9% at 1k).</li>
+                <li>D2H logits copy: ~0.6 MB/tok, 88 ms total over 17.7 s (0.6%).</li>
+              </ul>
+            </div>
           </div>
         </div>
-      </div>
-      <div class="text-xs font-mono text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)]">Data Source: results/colab/L4/kprof_gptoss20b_*/kernel_profile.json &amp; kernel_profile.md</div>
-    </section>
+        <footer class="pt-3 border-t border-[var(--card-border)] flex justify-between text-xs text-[var(--muted-foreground)]">
+          <span class="truncate">Data Source: results/colab/L4/kprof_gptoss20b_*/kernel_profile.{json,md}</span>
+          <span class="font-mono">4 / 13</span>
+        </footer>
+      </section>
 
-    <!-- SLIDE 5 -->
-    <section class="slide flex-col justify-between min-h-[590px] bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 sm:p-10 shadow-sm" data-title="ncu SpeedOfLight Counters">
-      <div>
-        <div class="text-xs font-mono uppercase text-[var(--primary)] font-semibold">04 &middot; GPU Microarchitecture (ncu)</div>
-        <h2 class="text-2xl sm:text-3xl font-bold mt-1">Nsight Compute SpeedOfLight: DRAM BW vs. Warp Occupancy</h2>
-      </div>
-      <div class="my-4 rounded-lg border border-[var(--border)] bg-[var(--background)] p-4 overflow-x-auto">
-        <table class="w-full text-xs tabular border-collapse">
-          <thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]"><th class="text-left py-1.5">Phase &middot; Kernel</th><th class="text-right px-2">Time Share</th><th class="text-right px-2">DRAM % Peak</th><th class="text-right px-2">SM % Peak</th><th class="text-right px-2">Tensor % Peak</th><th class="text-right px-2">L2 % Peak</th><th class="text-right px-2">Max Warp %</th><th class="text-left pl-4">Observation</th></tr></thead>
-          <tbody class="divide-y divide-[var(--border)]">
-            <tr class="bg-[var(--card)] font-semibold"><td class="py-2 font-mono">Dec &middot; mul_mat_vec_q&lt;MXFP4&gt;</td><td class="text-right px-2">52.3%</td><td class="text-right px-2 text-[var(--error)]">85.1%</td><td class="text-right px-2">63.9%</td><td class="text-right px-2">0.0%</td><td class="text-right px-2">33.0%</td><td class="text-right px-2">83.0%</td><td class="pl-4">DRAM-BW saturated; Tensor idle</td></tr>
-            <tr><td class="py-2 font-mono">Dec &middot; mul_mat_vec_q&lt;Q8_0&gt;</td><td class="text-right px-2">29.2%</td><td class="text-right px-2 text-[var(--warning)] font-semibold">67.6%</td><td class="text-right px-2">28.8%</td><td class="text-right px-2">0.0%</td><td class="text-right px-2">27.4%</td><td class="text-right px-2">75.0%</td><td class="pl-4">DRAM-BW bound; Tensor idle</td></tr>
-            <tr><td class="py-2 font-mono">Dec &middot; quantize_q8_1</td><td class="text-right px-2">6.2%</td><td class="text-right px-2">1.7%</td><td class="text-right px-2">1.6%</td><td class="text-right px-2">0.0%</td><td class="text-right px-2">1.2%</td><td class="text-right px-2">100.0%</td><td class="pl-4">Tiny kernel; launch-bound</td></tr>
-            <tr class="bg-[var(--card)] font-semibold"><td class="py-2 font-mono">Pref &middot; mul_mat_q&lt;MXFP4&gt;</td><td class="text-right px-2">73.9%</td><td class="text-right px-2">25.5%</td><td class="text-right px-2">55.3%</td><td class="text-right px-2">28.3%</td><td class="text-right px-2">20.3%</td><td class="text-right px-2 text-[var(--error)]">16.7%</td><td class="pl-4">Capped by low warp occupancy</td></tr>
-            <tr><td class="py-2 font-mono">Pref &middot; mul_mat_q&lt;Q8_0&gt;</td><td class="text-right px-2">13.5%</td><td class="text-right px-2">17.0%</td><td class="text-right px-2">41&ndash;52%</td><td class="text-right px-2">28&ndash;36%</td><td class="text-right px-2">24&ndash;27%</td><td class="text-right px-2 text-[var(--error)] font-semibold">16.7%</td><td class="pl-4">Capped by low warp occupancy</td></tr>
-            <tr><td class="py-2 font-mono">Pref &middot; flash_attn_ext_f16</td><td class="text-right px-2">3.1%</td><td class="text-right px-2">16.3%</td><td class="text-right px-2">38.2%</td><td class="text-right px-2">38.2%</td><td class="text-right px-2">32.6%</td><td class="text-right px-2 text-[var(--error)] font-semibold">16.7%</td><td class="pl-4">Capped by low warp occupancy</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="p-3.5 rounded-lg bg-[var(--background)] border-l-4 border-[var(--primary)] text-xs text-[var(--muted-foreground)]">
-        <strong class="text-[var(--foreground)]">Bandwidth Floor Check:</strong> Reading ~2&ndash;3 GB active weights/tok on L4's 300 GB/s GDDR6 yields a <strong>7&ndash;10 ms/tok</strong> physical floor vs. <strong>12&ndash;14 ms/tok</strong> measured. Caveat: <span class="font-mono">ncu</span> sampled synthetic <span class="font-mono">llama-bench</span> (<span class="font-mono">-p 0 -n 32</span> and <span class="font-mono">-p 1024 -n 0</span>, ctx=0).
-      </div>
-      <div class="text-xs font-mono text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)]">Data Source: results/colab/L4/kprof_ncu/tg.csv, results/colab/L4/kprof_ncu/pp.csv</div>
-    </section>
-
-    <!-- SLIDE 6 -->
-    <section class="slide flex-col justify-between min-h-[590px] bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 sm:p-10 shadow-sm" data-title="CUDA Graph 2x2 Ablation">
-      <div>
-        <div class="text-xs font-mono uppercase text-[var(--primary)] font-semibold">05 &middot; Kernel Launch &amp; CUDA Graph Verification</div>
-        <h2 class="text-2xl sm:text-3xl font-bold mt-1">Quantifying CUDA Graph Overhead vs. Host CPU Sampling</h2>
-      </div>
-      <div class="my-4 rounded-lg border border-[var(--border)] bg-[var(--background)] p-4 overflow-x-auto">
-        <table class="w-full text-xs tabular border-collapse">
-          <thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]"><th class="text-left py-1.5">Run Directory (20 turns solo sync, gpt-oss-20b)</th><th class="text-right px-2">CUDA Graph</th><th class="text-right px-2">JSON Flag</th><th class="text-right px-2">0.6k Ctx (ms/tok)</th><th class="text-right px-2">8.5k Ctx (ms/tok)</th><th class="text-right px-2">Server ms/tok</th><th class="text-right px-2">llama CPU%</th><th class="text-right px-2">NVML GPU%</th></tr></thead>
-          <tbody class="divide-y divide-[var(--border)]">
-            <tr class="bg-[var(--card)] font-semibold"><td class="py-2 font-mono">graph1_json1_t20 (default)</td><td class="text-right px-2 text-[var(--success)]">ON</td><td class="text-right px-2">ON</td><td class="text-right px-2">11.96</td><td class="text-right px-2">13.72</td><td class="text-right px-2">13.92</td><td class="text-right px-2">98.5%</td><td class="text-right px-2">80.4%</td></tr>
-            <tr><td class="py-2 font-mono">graph1_json0_t20</td><td class="text-right px-2 text-[var(--success)]">ON</td><td class="text-right px-2">OFF</td><td class="text-right px-2">11.94</td><td class="text-right px-2">13.69</td><td class="text-right px-2">13.95</td><td class="text-right px-2">99.4%</td><td class="text-right px-2">79.9%</td></tr>
-            <tr class="bg-[var(--card)] font-semibold"><td class="py-2 font-mono">graph0_json1_t20 (nsys setting)</td><td class="text-right px-2 text-[var(--warning)]">OFF</td><td class="text-right px-2">ON</td><td class="text-right px-2">12.61</td><td class="text-right px-2">14.25</td><td class="text-right px-2">14.53</td><td class="text-right px-2">99.4%</td><td class="text-right px-2">79.6%</td></tr>
-            <tr><td class="py-2 font-mono">graph0_json0_t20</td><td class="text-right px-2 text-[var(--warning)]">OFF</td><td class="text-right px-2">OFF</td><td class="text-right px-2">12.62</td><td class="text-right px-2">14.32</td><td class="text-right px-2">14.53</td><td class="text-right px-2">99.3%</td><td class="text-right px-2">80.6%</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-        <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-          <div class="font-bold text-[var(--primary)]">1. CUDA Graph OFF: +4.2&ndash;5.5%</div>
-          <p class="text-[var(--muted-foreground)] mt-1">Adds ~0.6 ms/tok (11.95 &rarr; 12.61 ms at 0.6k ctx; 13.71 &rarr; 14.29 ms at 8.5k ctx).</p>
+      <!-- SLIDE 5: GPU MICROARCHITECTURE (DEEP NCU) -->
+      <section class="slide flex-col justify-between bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-7 min-h-[540px]" data-title="5. GPU Deep ncu">
+        <div class="space-y-1">
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">04 &middot; GPU &mdash; Deep Microarchitecture Counters (ncu)</div>
+          <h2 class="text-xl sm:text-2xl font-bold">Cache Hit Rates &amp; Register/SMEM Root Cause of 16.7% Prefill Cap</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Deep ncu (SpeedOfLight + Occupancy + MemoryWorkloadAnalysis) on decode@8k (tg8k) and prefill@1k (pp).</p>
         </div>
-        <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-          <div class="font-bold text-[var(--success)]">2. Host CPU / JSON Flag: ~0 ms/tok</div>
-          <p class="text-[var(--muted-foreground)] mt-1">Difference is 0.03 ms/tok (13.72 vs. 13.69). <span class="font-mono">llama-server</span> uses ~99% of 1 CPU core across all 4 cells.</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 my-3">
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3">
+            <div class="text-xs font-semibold mb-1">Deep ncu: L1 vs. L2 (48 MB) Sector Hit Rates (%)</div>
+            <div id="chart-ncu-cache" class="w-full"></div>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3">
+            <div class="text-xs font-semibold mb-1">Achieved Warp Occupancy (%) &amp; Registers/Thread</div>
+            <div id="chart-ncu-occ" class="w-full"></div>
+          </div>
         </div>
-        <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-          <div class="font-bold text-[var(--warning)]">3. Context Depth Gap: +1.7 ms/tok</div>
-          <p class="text-[var(--muted-foreground)] mt-1">0.6k vs. 8.5k ctx matches <span class="font-mono">llama-bench</span> (83.4 &rarr; 77.2 tok/s), governed by GDDR6 KV reads.</p>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse tabular-nums">
+            <thead>
+              <tr class="border-b border-[var(--border)] bg-[var(--background)]">
+                <th class="p-2 text-left font-semibold">Phase &middot; Kernel</th>
+                <th class="p-2 text-right font-semibold">DRAM / SM / Tensor %</th>
+                <th class="p-2 text-right font-semibold">L1 Hit</th>
+                <th class="p-2 text-right font-semibold">L2 Hit</th>
+                <th class="p-2 text-right font-semibold">Regs/Thr</th>
+                <th class="p-2 text-right font-semibold">SMEM/Blk</th>
+                <th class="p-2 text-right font-semibold">Ach / Theo Occ</th>
+                <th class="p-2 text-left font-semibold">Hardware Limiter</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--card-border)]">
+              <tr class="bg-[var(--secondary)]/30">
+                <td class="p-2 font-mono font-semibold">Dec@8k &middot; mul_mat_vec_q&lt;MXFP4&gt;</td>
+                <td class="p-2 text-right">85.1 / 63.3 / 0%</td>
+                <td class="p-2 text-right">93.7%</td>
+                <td class="p-2 text-right font-bold">8.6%</td>
+                <td class="p-2 text-right">44</td>
+                <td class="p-2 text-right">1.8 KB</td>
+                <td class="p-2 text-right">72.4% / 83.3%</td>
+                <td class="p-2">GDDR6 BW (streaming weights)</td>
+              </tr>
+              <tr>
+                <td class="p-2 font-mono">Dec@8k &middot; mul_mat_vec_q&lt;Q8_0&gt;</td>
+                <td class="p-2 text-right">67.6 / 28.9 / 0%</td>
+                <td class="p-2 text-right">87.1%</td>
+                <td class="p-2 text-right">9.8%</td>
+                <td class="p-2 text-right">56</td>
+                <td class="p-2 text-right">1.8 KB</td>
+                <td class="p-2 text-right">66.8% / 75.0%</td>
+                <td class="p-2">GDDR6 BW (streaming weights)</td>
+              </tr>
+              <tr>
+                <td class="p-2 font-mono">Dec@8k &middot; flash_attn_ext_vec</td>
+                <td class="p-2 text-right">&mdash; / 20.5 / &mdash;</td>
+                <td class="p-2 text-right">10.9%</td>
+                <td class="p-2 text-right font-semibold">86.7%</td>
+                <td class="p-2 text-right">122</td>
+                <td class="p-2 text-right">5.4 KB</td>
+                <td class="p-2 text-right">23.8% / 33.3%</td>
+                <td class="p-2">Registers (4 blk/SM); 8k KV fits L2</td>
+              </tr>
+              <tr class="bg-[var(--secondary)]/30">
+                <td class="p-2 font-mono font-semibold">Pref &middot; mul_mat_q&lt;MXFP4&gt;</td>
+                <td class="p-2 text-right">25.5 / 55.5 / 28.3%</td>
+                <td class="p-2 text-right">69.5%</td>
+                <td class="p-2 text-right">80.7%</td>
+                <td class="p-2 text-right font-bold">240</td>
+                <td class="p-2 text-right font-bold">49.4 KB</td>
+                <td class="p-2 text-right font-bold">16.6% / 16.7%</td>
+                <td class="p-2">Regs (240) + SMEM (49 KB) = 1 blk/SM</td>
+              </tr>
+              <tr>
+                <td class="p-2 font-mono">Pref &middot; flash_attn_ext_f16</td>
+                <td class="p-2 text-right">16.3 / 38.2 / 38.2%</td>
+                <td class="p-2 text-right">4.9%</td>
+                <td class="p-2 text-right">89.8%</td>
+                <td class="p-2 text-right">200</td>
+                <td class="p-2 text-right">18.6 KB</td>
+                <td class="p-2 text-right">16.1% / 16.7%</td>
+                <td class="p-2">Registers (200) &rarr; 2 blk/SM cap</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-      </div>
-      <div class="text-xs font-mono text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)]">Data Source: results/colab/L4/ablate_stall_gptoss20b_mem0-pg_*/llm_calls.jsonl, hw.jsonl</div>
-    </section>
+        <footer class="pt-3 mt-3 border-t border-[var(--card-border)] flex justify-between text-xs text-[var(--muted-foreground)]">
+          <span class="truncate">Data Source: results/colab/L4/kprof_ncu/{tg,pp}.csv, hw_full_prof/ncu_deep_{tg8k,pp}.csv</span>
+          <span class="font-mono">5 / 13</span>
+        </footer>
+      </section>
 
-    <!-- SLIDE 7 -->
-    <section class="slide flex-col justify-between min-h-[590px] bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 sm:p-10 shadow-sm" data-title="Power, SM Clocks, MemBW &amp; Host CPU">
-      <div>
-        <div class="text-xs font-mono uppercase text-[var(--primary)] font-semibold">06 &middot; GPU Power, Clocks, Memory BW &amp; Host Resources</div>
-        <h2 class="text-2xl sm:text-3xl font-bold mt-1">72 W Power-Cap SM Throttling &amp; End-to-End NVML Telemetry</h2>
-      </div>
-      <div class="my-4 rounded-lg border border-[var(--border)] bg-[var(--background)] p-4 overflow-x-auto">
-        <table class="w-full text-xs tabular border-collapse">
-          <thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]"><th class="text-left py-1.5">Run (<span class="font-mono">hw.jsonl</span>, 4 Hz)</th><th class="text-right px-2">NVML GPU%</th><th class="text-right px-2">MemBW% (Peak)</th><th class="text-right px-2">VRAM Peak</th><th class="text-right px-2">Power Mean/Max</th><th class="text-right px-2">SM Clock Mean/Min</th><th class="text-right px-2">llama CPU%</th><th class="text-right px-2">Harness CPU / RSS</th></tr></thead>
-          <tbody class="divide-y divide-[var(--border)]">
-            <tr><td class="py-2 font-mono">l1_gptoss20b_rag-pg_async</td><td class="text-right px-2">24.0%</td><td class="text-right px-2">&mdash;</td><td class="text-right px-2">16,548 MB</td><td class="text-right px-2">45.0 / 77.0 W</td><td class="text-right px-2">&mdash;</td><td class="text-right px-2">33.2%</td><td class="text-right px-2">0.9% / 203 MB</td></tr>
-            <tr><td class="py-2 font-mono">l1_gptoss20b_mem0-local_async</td><td class="text-right px-2">70.8%</td><td class="text-right px-2">69.8% (99%)</td><td class="text-right px-2">16,548 MB</td><td class="text-right px-2">64.2 / 77.4 W</td><td class="text-right px-2">1513 / 945 MHz</td><td class="text-right px-2">88.6%</td><td class="text-right px-2">2.9% / 357 MB</td></tr>
-            <tr class="bg-[var(--card)] font-semibold"><td class="py-2 font-mono">lme_gptoss20b_mem0-local_i366</td><td class="text-right px-2">84.6%</td><td class="text-right px-2">&mdash;</td><td class="text-right px-2">16,564 MB</td><td class="text-right px-2 text-[var(--error)]">68.9 / 77.5 W</td><td class="text-right px-2">&mdash;</td><td class="text-right px-2">100.3%</td><td class="text-right px-2 text-[var(--error)]">71.1% / 2,252 MB</td></tr>
-            <tr class="bg-[var(--card)] font-semibold"><td class="py-2 font-mono">lme_gptoss20b_mem0-pg_i366</td><td class="text-right px-2">85.6%</td><td class="text-right px-2 text-[var(--error)]">84.9% (100%)</td><td class="text-right px-2">16,564 MB</td><td class="text-right px-2 text-[var(--error)]">69.3 / 76.9 W</td><td class="text-right px-2 text-[var(--warning)]">1455 / 900 MHz</td><td class="text-right px-2">102.0%</td><td class="text-right px-2">3.7% / 2,322 MB</td></tr>
-            <tr class="bg-[var(--card)] font-semibold"><td class="py-2 font-mono">q14b_mem0-pg_base_t50</td><td class="text-right px-2">90.3%</td><td class="text-right px-2 text-[var(--error)]">80.0% (100%)</td><td class="text-right px-2">18,150 MB</td><td class="text-right px-2 text-[var(--error)]">68.9 / 75.3 W</td><td class="text-right px-2 text-[var(--warning)]">1376 / 1140 MHz</td><td class="text-right px-2">101.6%</td><td class="text-right px-2">3.4% / 343 MB</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-        <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-          <div class="font-bold text-[var(--error)]">72 W TDP Ceiling &amp; SM Frequency Throttling</div>
-          <p class="text-[var(--muted-foreground)] mt-1">Under sustained workloads, board power saturates the 72 W TDP limit (68.9&ndash;69.3 W mean, 75&ndash;77.5 W peak), throttling SM clock from <strong>2,040 MHz</strong> boost down to <strong>1,376&ndash;1,513 MHz mean (900 MHz min)</strong>.</p>
+      <!-- SLIDE 6: GPU CUDA GRAPH 2x2 & CONCURRENCY -->
+      <section class="slide flex-col justify-between bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-7 min-h-[540px]" data-title="6. CUDA Graph & -np 2">
+        <div class="space-y-1">
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">05 &middot; GPU &mdash; Launch Overhead (CUDA Graphs) &amp; Multi-Slot Concurrency</div>
+          <h2 class="text-xl sm:text-2xl font-bold">Measured CUDA Graph Overhead (+4.2&ndash;5.5%) &amp; 2-Slot GPU Contention</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Top: 2&times;2 solo ablation isolating GGML_CUDA_DISABLE_GRAPHS=1. Bottom: -np 2 --kv-unified concurrent slot measurements.</p>
         </div>
-        <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-          <div class="font-bold text-[var(--primary)]">End-to-End MemBW Saturation &amp; Host CPU</div>
-          <p class="text-[var(--muted-foreground)] mt-1">NVML <span class="font-mono">mem_bw_util</span> reaches <strong>80&ndash;85% mean (100% peak)</strong>, matching <span class="font-mono">ncu</span>. On LME 240t, <span class="font-mono">mem0-local</span> host harness climbs to <strong>71.1% CPU / 2.25 GB RSS</strong>.</p>
+
+        <div class="space-y-4 my-3">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse tabular-nums">
+              <thead>
+                <tr class="border-b border-[var(--border)] bg-[var(--background)]">
+                  <th class="p-2 text-left font-semibold">2&times;2 Solo Ablation (gpt-oss-20b, 20t)</th>
+                  <th class="p-2 text-right font-semibold">CUDA Graph</th>
+                  <th class="p-2 text-right font-semibold">JSON Flag</th>
+                  <th class="p-2 text-right font-semibold">0.6k Ctx (ms/tok)</th>
+                  <th class="p-2 text-right font-semibold">8.5k Ctx (ms/tok)</th>
+                  <th class="p-2 text-right font-semibold">Server ms/tok</th>
+                  <th class="p-2 text-right font-semibold">llama CPU%</th>
+                  <th class="p-2 text-right font-semibold">NVML GPU%</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--card-border)]">
+                <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">graph1_json1_t20 (default)</td><td class="p-2 text-right">ON</td><td class="p-2 text-right">ON</td><td class="p-2 text-right">11.96</td><td class="p-2 text-right">13.72</td><td class="p-2 text-right">13.92</td><td class="p-2 text-right">98.5%</td><td class="p-2 text-right">80.4%</td></tr>
+                <tr><td class="p-2">graph1_json0_t20</td><td class="p-2 text-right">ON</td><td class="p-2 text-right">OFF</td><td class="p-2 text-right">11.94</td><td class="p-2 text-right">13.69</td><td class="p-2 text-right">13.95</td><td class="p-2 text-right">99.4%</td><td class="p-2 text-right">79.9%</td></tr>
+                <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">graph0_json1_t20 (nsys setting)</td><td class="p-2 text-right">OFF</td><td class="p-2 text-right">ON</td><td class="p-2 text-right font-bold">12.61 (+5.5%)</td><td class="p-2 text-right font-bold">14.25 (+3.9%)</td><td class="p-2 text-right">14.53</td><td class="p-2 text-right">99.4%</td><td class="p-2 text-right">79.6%</td></tr>
+                <tr><td class="p-2">graph0_json0_t20</td><td class="p-2 text-right">OFF</td><td class="p-2 text-right">OFF</td><td class="p-2 text-right">12.62 (+5.7%)</td><td class="p-2 text-right">14.32 (+4.6%)</td><td class="p-2 text-right">14.53</td><td class="p-2 text-right">99.3%</td><td class="p-2 text-right">80.6%</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse tabular-nums">
+              <thead>
+                <tr class="border-b border-[var(--border)] bg-[var(--background)]">
+                  <th class="p-2 text-left font-semibold">2-Slot Hardware Concurrency (-np 2)</th>
+                  <th class="p-2 text-left font-semibold">Model</th>
+                  <th class="p-2 text-right font-semibold">Solo (ms/tok)</th>
+                  <th class="p-2 text-right font-semibold">Co-Batched</th>
+                  <th class="p-2 text-right font-semibold">Delta</th>
+                  <th class="p-2 text-left font-semibold">Measured Hardware Effect</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--card-border)]">
+                <tr><td class="p-2">2&times; Decode overlap (LoCoMo 0.6k+8.5k)</td><td class="p-2">gpt-oss-20b</td><td class="p-2 text-right">12.1&ndash;12.2</td><td class="p-2 text-right">14.2&ndash;14.7</td><td class="p-2 text-right">+17&ndash;20%</td><td class="p-2">Overlap kernel busy: 85&ndash;90%</td></tr>
+                <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">2&times; Decode overlap (LME 1.1k+9.1k)</td><td class="p-2">gpt-oss-20b</td><td class="p-2 text-right">12.7&ndash;12.8</td><td class="p-2 text-right">18.2&ndash;19.0</td><td class="p-2 text-right font-bold">+42&ndash;50%</td><td class="p-2">NVML mem_bw_util 84.9% (100% peak)</td></tr>
+                <tr><td class="p-2">2&times; Decode overlap (LoCoMo dense)</td><td class="p-2">Qwen3-14B</td><td class="p-2 text-right">36.8</td><td class="p-2 text-right">39.9</td><td class="p-2 text-right">+8.4%</td><td class="p-2">NVML mem_bw_util 80.0% (100% peak)</td></tr>
+                <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">Decode + 8.7k Prefill overlap (dense)</td><td class="p-2">Qwen3-14B</td><td class="p-2 text-right">39.9</td><td class="p-2 text-right">98.8</td><td class="p-2 text-right font-bold">+148% (2.5&times;)</td><td class="p-2">Decode steps wait on batched prefill</td></tr>
+                <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">Unified KV overflow (-c 9216 -np 2)</td><td class="p-2">Qwen3-14B</td><td class="p-2 text-right">&mdash;</td><td class="p-2 text-right">Truncated</td><td class="p-2 text-right font-bold">56&ndash;70% calls</td><td class="p-2">Streams abort mid-gen (finish: null)</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
-      <div class="text-xs font-mono text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)]">Data Source: results/colab/L4/{l1_*, lme_*, q14b_*}/hw.jsonl</div>
-    </section>
+        <footer class="pt-3 border-t border-[var(--card-border)] flex justify-between text-xs text-[var(--muted-foreground)]">
+          <span class="truncate">Data Source: results/colab/L4/ablate_stall_*/, {l1_*,lme_*,q14b_*}/breakdown_multi.json</span>
+          <span class="font-mono">6 / 13</span>
+        </footer>
+      </section>
 
-    <!-- SLIDE 8 -->
-    <section class="slide flex-col justify-between min-h-[590px] bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 sm:p-10 shadow-sm" data-title="Concurrent GPU Slots (-np 2)">
-      <div>
-        <div class="text-xs font-mono uppercase text-[var(--primary)] font-semibold">07 &middot; Concurrent GPU Execution (-np 2)</div>
-        <h2 class="text-2xl sm:text-3xl font-bold mt-1">Measured Hardware Contention Under Two Concurrent GPU Slots</h2>
-      </div>
-      <div class="my-4 rounded-lg border border-[var(--border)] bg-[var(--background)] p-4 overflow-x-auto">
-        <table class="w-full text-xs tabular border-collapse">
-          <thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]"><th class="text-left py-1.5">Hardware Concurrency Condition</th><th class="text-left px-2">Model</th><th class="text-right px-2">Solo (ms/tok)</th><th class="text-right px-2">Co-Batched</th><th class="text-right px-2">Delta</th><th class="text-left pl-4">Observed GPU / KV Behavior</th></tr></thead>
-          <tbody class="divide-y divide-[var(--border)]">
-            <tr><td class="py-2">2&times; Decode overlap (LoCoMo, 0.6k+8.5k)</td><td class="px-2 font-mono">gpt-oss-20b</td><td class="text-right px-2">12.1&ndash;12.2</td><td class="text-right px-2">14.2&ndash;14.7</td><td class="text-right px-2">+17&ndash;20%</td><td class="pl-4">Overlap kernel busy ratio: 85&ndash;90%</td></tr>
-            <tr class="bg-[var(--card)] font-semibold"><td class="py-2">2&times; Decode overlap (LME, 1.1k+9.1k)</td><td class="px-2 font-mono">gpt-oss-20b</td><td class="text-right px-2">12.7&ndash;12.8</td><td class="text-right px-2">18.2&ndash;19.0</td><td class="text-right px-2 text-[var(--warning)]">+42&ndash;50%</td><td class="pl-4">NVML mem_bw_util 84.9% (100% peak)</td></tr>
-            <tr><td class="py-2">2&times; Decode overlap (LoCoMo, dense)</td><td class="px-2 font-mono">Qwen3-14B</td><td class="text-right px-2">36.8</td><td class="text-right px-2">39.9</td><td class="text-right px-2">+8.4%</td><td class="pl-4">NVML mem_bw_util 80.0% (100% peak)</td></tr>
-            <tr class="bg-[var(--card)] font-semibold"><td class="py-2">Decode + 8.7k Prefill overlap (dense)</td><td class="px-2 font-mono">Qwen3-14B</td><td class="text-right px-2">39.9</td><td class="text-right px-2 text-[var(--error)]">98.8</td><td class="text-right px-2 text-[var(--error)]">+148% (2.5&times;)</td><td class="pl-4">Decode steps wait on batched prefill chunks</td></tr>
-            <tr class="bg-[var(--card)] font-semibold"><td class="py-2">Unified KV overflow (<span class="font-mono">-c 9216 -np 2</span>)</td><td class="px-2 font-mono">Qwen3-14B</td><td class="text-right px-2">&mdash;</td><td class="text-right px-2 text-[var(--error)]">Truncated</td><td class="text-right px-2 text-[var(--error)]">56&ndash;70% calls</td><td class="pl-4">Streams abort mid-gen without finish_reason</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="text-xs font-mono text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)]">Data Source: results/colab/L4/{l1_*, lme_*, q14b_mem0-pg_*}/breakdown_multi.json &amp; llm_calls.jsonl</div>
-    </section>
+      <!-- SLIDE 7: GPU POWER & SM FREQUENCY -->
+      <section class="slide flex-col justify-between bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-7 min-h-[540px]" data-title="7. GPU Power & Clock">
+        <div class="space-y-1">
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">06 &middot; GPU &mdash; Power, Thermal/TDP Throttling &amp; MemBW</div>
+          <h2 class="text-xl sm:text-2xl font-bold">72 W Power-Cap Throttles SM Clock by 26&ndash;33% Under Sustained Load</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">4 Hz NVML telemetry (hw.jsonl): sustained workloads hit 72 W TDP ceiling and saturate GDDR6 memory bandwidth.</p>
+        </div>
 
-    <!-- SLIDE 9 -->
-    <section class="slide flex-col justify-between min-h-[590px] bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 sm:p-10 shadow-sm" data-title="PCIe Gen3 x16 &amp; Transfer Bandwidth">
-      <div>
-        <div class="text-xs font-mono uppercase text-[var(--primary)] font-semibold">08 &middot; Host-to-Device (PCIe Gen3 x16) &amp; File Transfer</div>
-        <h2 class="text-2xl sm:text-3xl font-bold mt-1">Measured KV Buffer Transfer Rates: VRAM vs. Host DRAM vs. File</h2>
-      </div>
-      <div class="my-4 rounded-lg border border-[var(--border)] bg-[var(--background)] p-4 overflow-x-auto">
-        <table class="w-full text-xs tabular border-collapse">
-          <thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]"><th class="text-left py-1.5">KV Buffer Size (Qwen3-14B)</th><th class="text-right px-2">VRAM Hit</th><th class="text-right px-2">Host RAM &rarr; GPU</th><th class="text-right px-2">Eff. RAM BW</th><th class="text-right px-2">File &rarr; GPU (warm / cold*)</th><th class="text-right px-2">Eff. File Read BW</th><th class="text-right px-2">GPU &rarr; File Save</th><th class="text-right px-2">Eff. Save BW</th></tr></thead>
-          <tbody class="divide-y divide-[var(--border)]">
-            <tr><td class="py-2 font-mono">168 MB (1,024 tok)</td><td class="text-right px-2">40.7 ms</td><td class="text-right px-2">145.2 ms</td><td class="text-right px-2">1.16 GB/s</td><td class="text-right px-2">125.2 / 138.8 ms</td><td class="text-right px-2">1.34 / 1.21 GB/s</td><td class="text-right px-2">257 ms</td><td class="text-right px-2">0.65 GB/s</td></tr>
-            <tr><td class="py-2 font-mono">336 MB (2,048 tok)</td><td class="text-right px-2">41.8 ms</td><td class="text-right px-2">248.2 ms</td><td class="text-right px-2">1.35 GB/s</td><td class="text-right px-2">199.4 / 231.7 ms</td><td class="text-right px-2">1.68 / 1.45 GB/s</td><td class="text-right px-2">480 ms</td><td class="text-right px-2">0.70 GB/s</td></tr>
-            <tr><td class="py-2 font-mono">671 MB (4,096 tok)</td><td class="text-right px-2">44.4 ms</td><td class="text-right px-2">455.6 ms</td><td class="text-right px-2">1.47 GB/s</td><td class="text-right px-2">361.6 / 441.5 ms</td><td class="text-right px-2">1.86 / 1.52 GB/s</td><td class="text-right px-2">719 ms</td><td class="text-right px-2">0.93 GB/s</td></tr>
-            <tr class="bg-[var(--card)] font-semibold"><td class="py-2 font-mono">1,342 MB (8,192 tok)</td><td class="text-right px-2">49.6 ms</td><td class="text-right px-2">866.0 ms</td><td class="text-right px-2 text-[var(--error)]">1.55 GB/s</td><td class="text-right px-2">706.0 / 829.6 ms</td><td class="text-right px-2">1.90 / 1.62 GB/s</td><td class="text-right px-2">1,380 ms</td><td class="text-right px-2">0.97 GB/s</td></tr>
-            <tr class="bg-[var(--card)] font-semibold"><td class="py-2 font-mono">2,013 MB (12,288 tok)</td><td class="text-right px-2">54.9 ms</td><td class="text-right px-2">1,272.0 ms</td><td class="text-right px-2 text-[var(--error)]">1.58 GB/s</td><td class="text-right px-2">948.7 / 1,156.8 ms</td><td class="text-right px-2">2.12 / 1.74 GB/s</td><td class="text-right px-2 text-[var(--warning)]">4,937 ms</td><td class="text-right px-2 text-[var(--warning)]">0.41 GB/s</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="p-3.5 rounded-lg bg-[var(--background)] border-l-4 border-[var(--primary)] text-xs text-[var(--muted-foreground)]">
-        <strong class="text-[var(--foreground)]">Link Utilization Gap:</strong> Link is <strong>PCIe Gen3 x16</strong> (~15.75 GB/s peak; NVML observed bursts of <strong>12.8&ndash;14.8 GB/s TX / 9.2&ndash;13.5 GB/s RX</strong>). Yet <span class="font-mono">llama.cpp</span> Host-RAM KV restore achieves only <strong>1.16&ndash;1.58 GB/s (~10% of link peak)</strong>. (*Colab overlayfs caveat applies to cold file read.)
-      </div>
-      <div class="text-xs font-mono text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)]">Data Source: results/colab/L4/kv_q14b_ram8192/kv_tier.json, kv_gptoss20b_ram8192/kv_tier.json, preflight/inventory.json</div>
-    </section>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 my-3">
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3">
+            <div class="text-xs font-semibold mb-1">NVML Board Power vs. 72 W TDP Limit (W)</div>
+            <div id="chart-power" class="w-full"></div>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3">
+            <div class="text-xs font-semibold mb-1">SM Frequency Throttling vs. 2,040 MHz Boost (MHz)</div>
+            <div id="chart-clock" class="w-full"></div>
+          </div>
+        </div>
 
-    <!-- SLIDE 10 -->
-    <section class="slide flex-col justify-between min-h-[590px] bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 sm:p-10 shadow-sm" data-title="Storage I/O &amp; Footprint Scaling">
-      <div>
-        <div class="text-xs font-mono uppercase text-[var(--primary)] font-semibold">09 &middot; Storage I/O &amp; Backend Footprint (1k &rarr; 100k)</div>
-        <h2 class="text-2xl sm:text-3xl font-bold mt-1">Measured Storage Footprint, Cold-Read Bytes &amp; Reopen Latency</h2>
-      </div>
-      <div class="my-4 rounded-lg border border-[var(--border)] bg-[var(--background)] p-4 overflow-x-auto">
-        <table class="w-full text-xs tabular border-collapse">
-          <thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]"><th class="text-left py-1.5">Backend &middot; Entries (N)</th><th class="text-right px-2">Populate</th><th class="text-right px-2">Hot p50 / p95 (ms)</th><th class="text-right px-2">DB Driver p50</th><th class="text-right px-2">Cold First / p50 (ms)</th><th class="text-right px-2">Cold Read</th><th class="text-right px-2">Reopen</th><th class="text-right px-2">Footprint</th></tr></thead>
-          <tbody class="divide-y divide-[var(--border)]">
-            <tr><td class="py-1.5 font-mono">rag-pg &middot; 1,000</td><td class="text-right px-2">7.0 s</td><td class="text-right px-2">13.5 / 15.8</td><td class="text-right px-2">4.6 ms</td><td class="text-right px-2">23.8 / 13.5</td><td class="text-right px-2">5.6 MB</td><td class="text-right px-2">0.04 s</td><td class="text-right px-2">14.1 MB</td></tr>
-            <tr class="bg-[var(--card)] font-semibold"><td class="py-1.5 font-mono">rag-pg &middot; 100,000</td><td class="text-right px-2">617.7 s</td><td class="text-right px-2">10.4 / 11.6</td><td class="text-right px-2">1.7 ms</td><td class="text-right px-2">27.0 / 14.0</td><td class="text-right px-2">58.5 MB</td><td class="text-right px-2">0.04 s</td><td class="text-right px-2">1,396.6 MB</td></tr>
-            <tr><td class="py-1.5 font-mono">mem0-pg &middot; 1,000</td><td class="text-right px-2">26.3 s</td><td class="text-right px-2">64.6 / 89.8</td><td class="text-right px-2">18.2 ms</td><td class="text-right px-2">122.7 / 64.5</td><td class="text-right px-2">16.4 MB</td><td class="text-right px-2">0.06 s</td><td class="text-right px-2">14.9 MB</td></tr>
-            <tr><td class="py-1.5 font-mono">mem0-pg &middot; 50,000</td><td class="text-right px-2">1,060.7 s</td><td class="text-right px-2">63.8 / 242.2</td><td class="text-right px-2">17.2 ms</td><td class="text-right px-2">751.4 / 237.2</td><td class="text-right px-2">263.8 MB</td><td class="text-right px-2">0.06 s</td><td class="text-right px-2">717.2 MB</td></tr>
-            <tr class="bg-[var(--card)] font-semibold"><td class="py-1.5 font-mono">mem0-pg &middot; 100,000</td><td class="text-right px-2">1,315.4 s</td><td class="text-right px-2">80.6 / 451.3</td><td class="text-right px-2">30.5 ms</td><td class="text-right px-2 text-[var(--error)]">1,374.2 / 428.8</td><td class="text-right px-2 text-[var(--error)]">507.9 MB</td><td class="text-right px-2">0.06 s</td><td class="text-right px-2">1,434.4 MB</td></tr>
-            <tr><td class="py-1.5 font-mono">mem0-qdrant &middot; 100,000</td><td class="text-right px-2">636.0 s</td><td class="text-right px-2">128.1 / 161.6</td><td class="text-right px-2">74.2 ms</td><td class="text-right px-2">432.3 / 130.6</td><td class="text-right px-2">22.4 MB</td><td class="text-right px-2">0.18 s</td><td class="text-right px-2">100,080 pts</td></tr>
-            <tr class="bg-[var(--card)] font-semibold"><td class="py-1.5 font-mono">mem0-local &middot; 50,000</td><td class="text-right px-2">600.9 s</td><td class="text-right px-2 text-[var(--error)]">2,478.6 / 3,360.9</td><td class="text-right px-2">2,427.2 ms</td><td class="text-right px-2 text-[var(--error)]">3,530.8 / 2,509.7</td><td class="text-right px-2">&mdash;</td><td class="text-right px-2">7.61 s (25k)</td><td class="text-right px-2">in-proc RAM</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">
-        <strong class="text-[var(--foreground)]">Caveat:</strong> Colab runs on <span class="font-mono">overlayfs</span> where <span class="font-mono">drop_caches</span> is read-only; <span class="font-mono">posix_fadvise</span> eviction could not be confirmed via block-device counters (<span class="font-mono">preflight/cache_check.json</span>).
-      </div>
-      <div class="text-xs font-mono text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)]">Data Source: results/colab/L4/l5_scale_{rag-pg, mem0-pg, mem0-qdrant, mem0-local}/scale.json</div>
-    </section>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse tabular-nums">
+            <thead>
+              <tr class="border-b border-[var(--border)] bg-[var(--background)]">
+                <th class="p-2 text-left font-semibold">Run (hw.jsonl, 4 Hz NVML)</th>
+                <th class="p-2 text-right font-semibold">GPU Util</th>
+                <th class="p-2 text-right font-semibold">MemBW (Peak)</th>
+                <th class="p-2 text-right font-semibold">VRAM Peak</th>
+                <th class="p-2 text-right font-semibold">Power Mean / Max</th>
+                <th class="p-2 text-right font-semibold">SM Clock Mean / Min</th>
+                <th class="p-2 text-right font-semibold">PCIe TX / RX Peak</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--card-border)]">
+              <tr><td class="p-2 font-mono">l1_gptoss20b_rag-pg_async</td><td class="p-2 text-right">24.0%</td><td class="p-2 text-right">&mdash;</td><td class="p-2 text-right">16,548 MB</td><td class="p-2 text-right">45.0 / 77.0 W</td><td class="p-2 text-right">&mdash;</td><td class="p-2 text-right">&mdash;</td></tr>
+              <tr><td class="p-2 font-mono">l1_gptoss20b_mem0-local_async</td><td class="p-2 text-right">70.8%</td><td class="p-2 text-right">69.8% (99%)</td><td class="p-2 text-right">16,548 MB</td><td class="p-2 text-right">64.2 / 77.4 W</td><td class="p-2 text-right">1,513 / 945 MHz</td><td class="p-2 text-right">11.8 / 9.2 GB/s</td></tr>
+              <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-mono font-semibold">lme_gptoss20b_mem0-pg_i366</td><td class="p-2 text-right">85.6%</td><td class="p-2 text-right font-bold">84.9% (100%)</td><td class="p-2 text-right">16,564 MB</td><td class="p-2 text-right font-bold">69.3 / 76.9 W</td><td class="p-2 text-right font-bold">1,455 / 900 MHz</td><td class="p-2 text-right">12.8 / 9.2 GB/s</td></tr>
+              <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-mono font-semibold">q14b_mem0-pg_base_t50</td><td class="p-2 text-right">90.3%</td><td class="p-2 text-right font-bold">80.0% (100%)</td><td class="p-2 text-right">18,150 MB</td><td class="p-2 text-right font-bold">68.9 / 75.3 W</td><td class="p-2 text-right font-bold">1,376 / 1,140 MHz</td><td class="p-2 text-right">14.8 / 13.5 GB/s</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <footer class="pt-3 mt-3 border-t border-[var(--card-border)] flex justify-between text-xs text-[var(--muted-foreground)]">
+          <span class="truncate">Data Source: results/colab/L4/{l1_*, lme_*, q14b_*}/hw.jsonl</span>
+          <span class="font-mono">7 / 13</span>
+        </footer>
+      </section>
 
-    <!-- SLIDE 11 -->
-    <section class="slide flex-col justify-between min-h-[590px] bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 sm:p-10 shadow-sm" data-title="Repository Data Provenance">
-      <div>
-        <div class="text-xs font-mono uppercase text-[var(--primary)] font-semibold">10 &middot; Data Provenance &amp; Q&amp;A Lookup</div>
-        <h2 class="text-2xl sm:text-3xl font-bold mt-1">Where Every Hardware Number Lives in the Repository</h2>
-      </div>
-      <div class="my-3 rounded-lg border border-[var(--border)] bg-[var(--background)] p-3.5 overflow-x-auto">
-        <table class="w-full text-xs border-collapse">
-          <thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]"><th class="text-left py-1.5">Slide / Metric</th><th class="text-left px-2">Exact File Path (branch: <span class="font-mono">claude/gifted-maxwell-td8cnz</span>)</th><th class="text-left px-2">Fields / Quick Command</th></tr></thead>
-          <tbody class="divide-y divide-[var(--border)]">
-            <tr><td class="py-1.5 font-semibold">HW Specs &amp; Disk (S2)</td><td class="px-2 font-mono">results/colab/L4/preflight/inventory.json, fio_*.json</td><td class="px-2 text-[var(--muted-foreground)]">gpu, vram_mb, pcie_gen, power_limit_w, IOPS</td></tr>
-            <tr><td class="py-1.5 font-semibold">GPU Throughput (S3)</td><td class="px-2 font-mono">results/colab/L4/rates_{gptoss20b,q14b}/llama_bench.json</td><td class="px-2 text-[var(--muted-foreground)]">n_depth, n_prompt/n_gen, avg_ts, stddev_ts</td></tr>
-            <tr><td class="py-1.5 font-semibold">VRAM Buffers (S3)</td><td class="px-2 font-mono">results/colab/L4/*/llm.load.json, llm.cmd</td><td class="px-2 text-[var(--muted-foreground)]">offloaded, buffers_mib (model/KV/compute:CUDA0)</td></tr>
-            <tr class="bg-[var(--card)]"><td class="py-1.5 font-semibold">CUDA Kernels (S4)</td><td class="px-2 font-mono">results/colab/L4/kprof_gptoss20b_*/kernel_profile.{md,json}</td><td class="px-2 text-[var(--muted-foreground)]">kernel_total_s, n_kernels, categories, top_kernels</td></tr>
-            <tr class="bg-[var(--card)]"><td class="py-1.5 font-semibold">ncu Counters (S5)</td><td class="px-2 font-mono">results/colab/L4/kprof_ncu/{tg,pp}.csv</td><td class="px-2 text-[var(--muted-foreground)]">DRAM/SM/Tensor/L2 % Peak, Theoretical Occupancy</td></tr>
-            <tr><td class="py-1.5 font-semibold">CUDA Graph 2&times;2 (S6)</td><td class="px-2 font-mono">results/colab/L4/ablate_stall_gptoss20b_mem0-pg_*/</td><td class="px-2 font-mono text-[var(--muted-foreground)]">python3 analysis/ablation_report.py results/colab/L4</td></tr>
-            <tr class="bg-[var(--card)]"><td class="py-1.5 font-semibold">Power/Clock/CPU (S7)</td><td class="px-2 font-mono">results/colab/L4/{l1_*,lme_*,q14b_*}/hw.jsonl</td><td class="px-2 text-[var(--muted-foreground)]">gpu[0].{util,mem_bw_util,power_w,sm_mhz,pcie_*}</td></tr>
-            <tr><td class="py-1.5 font-semibold">Batch-2 Slots (S8)</td><td class="px-2 font-mono">results/colab/L4/{l1_*,lme_*,q14b_*}/breakdown_multi.json</td><td class="px-2 text-[var(--muted-foreground)]">ops['agent.generate(chat)'], llm_calls.jsonl</td></tr>
-            <tr class="bg-[var(--card)]"><td class="py-1.5 font-semibold">PCIe / KV Transfer (S9)</td><td class="px-2 font-mono">results/colab/L4/kv_{q14b,gptoss20b}_ram{8192,0}/kv_tier.json</td><td class="px-2 text-[var(--muted-foreground)]">rows[].median.{kv_bytes,ram_hit_ms,save_ms}</td></tr>
-            <tr><td class="py-1.5 font-semibold">1k&ndash;100k Scale I/O (S10)</td><td class="px-2 font-mono">results/colab/L4/l5_scale_*/scale.json</td><td class="px-2 font-mono text-[var(--muted-foreground)]">python3 analysis/hierarchy_report.py results/colab/L4</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="text-xs font-mono text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)]">Full Verification Commands: docs/DATA_INDEX_FOR_QA.md</div>
-    </section>
+      <!-- SLIDE 8: CPU SUBSYSTEM -->
+      <section class="slide flex-col justify-between bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-7 min-h-[540px]" data-title="8. CPU">
+        <div class="space-y-1">
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">07 &middot; CPU Subsystem &mdash; Cores, User/Sys Split &amp; Context Switches</div>
+          <h2 class="text-xl sm:text-2xl font-bold">12-Core Xeon Utilization, Thread Counts &amp; Context-Switch Profile</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Combined 4 Hz psutil telemetry across full LME/LoCoMo runs + /proc/&lt;pid&gt;/{stat,status} 10-turn live profile.</p>
+        </div>
 
-  </main>
+        <div class="space-y-4 my-3">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse tabular-nums">
+              <thead>
+                <tr class="border-b border-[var(--border)] bg-[var(--background)]">
+                  <th class="p-2 text-left font-semibold">Full-Run CPU% (100% = 1 core)</th>
+                  <th class="p-2 text-right font-semibold">Sys Total (Max)</th>
+                  <th class="p-2 text-right font-semibold">llm_server (Max)</th>
+                  <th class="p-2 text-right font-semibold">embed</th>
+                  <th class="p-2 text-right font-semibold">postgres</th>
+                  <th class="p-2 text-right font-semibold">qdrant</th>
+                  <th class="p-2 text-right font-semibold">proxy</th>
+                  <th class="p-2 text-right font-semibold">harness (Max)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--card-border)]">
+                <tr><td class="p-2 font-semibold">l1 &middot; mem0-pg (100t)</td><td class="p-2 text-right">10.6% (46.7%)</td><td class="p-2 text-right">88.8% (258%)</td><td class="p-2 text-right">1.1%</td><td class="p-2 text-right">0.6%</td><td class="p-2 text-right">0.1%</td><td class="p-2 text-right">0.9%</td><td class="p-2 text-right">2.7% (555%)</td></tr>
+                <tr><td class="p-2 font-semibold">lme &middot; rag-pg (i366, 240t)</td><td class="p-2 text-right">7.9% (52.0%)</td><td class="p-2 text-right">62.7% (329%)</td><td class="p-2 text-right">1.3%</td><td class="p-2 text-right">0.1%</td><td class="p-2 text-right">0.1%</td><td class="p-2 text-right">0.3%</td><td class="p-2 text-right">0.5% (515%)</td></tr>
+                <tr><td class="p-2 font-semibold">lme &middot; mem0-pg (i366, 240t)</td><td class="p-2 text-right">12.1% (47.6%)</td><td class="p-2 text-right">102.0% (336%)</td><td class="p-2 text-right">2.8%</td><td class="p-2 text-right">3.0%</td><td class="p-2 text-right">0.1%</td><td class="p-2 text-right">1.2%</td><td class="p-2 text-right">3.7% (557%)</td></tr>
+                <tr><td class="p-2 font-semibold">lme &middot; mem0-qdrant (i366, 240t)</td><td class="p-2 text-right">11.9% (47.0%)</td><td class="p-2 text-right">103.0% (332%)</td><td class="p-2 text-right">2.8%</td><td class="p-2 text-right">0.0%</td><td class="p-2 text-right">1.0%</td><td class="p-2 text-right">1.2%</td><td class="p-2 text-right">3.0% (546%)</td></tr>
+                <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">lme &middot; mem0-local (i366, 240t)</td><td class="p-2 text-right font-bold">17.2% (100.0%)</td><td class="p-2 text-right">100.3% (333%)</td><td class="p-2 text-right">2.6%</td><td class="p-2 text-right">0.0%</td><td class="p-2 text-right">0.1%</td><td class="p-2 text-right">1.0%</td><td class="p-2 text-right font-bold">71.1% (1,200%)</td></tr>
+              </tbody>
+            </table>
+          </div>
 
-  <footer class="no-print max-w-6xl mx-auto px-4 sm:px-6 pb-6 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
-    <span>Keys: &larr; / &rarr; / Space navigate &middot; G overview &middot; Print/PDF supported</span>
-    <span id="slide-title-footer" class="font-medium text-[var(--foreground)]">1. Title</span>
-  </footer>
+          <div class="grid grid-cols-1 lg:grid-cols-5 gap-3">
+            <div class="lg:col-span-3 overflow-x-auto">
+              <table class="w-full text-xs border-collapse tabular-nums">
+                <thead>
+                  <tr class="border-b border-[var(--border)] bg-[var(--background)]">
+                    <th class="p-2 text-left font-semibold">10-Turn mem0-pg (/proc/pid)</th>
+                    <th class="p-2 text-right font-semibold">User (s)</th>
+                    <th class="p-2 text-right font-semibold">Sys (s)</th>
+                    <th class="p-2 text-right font-semibold">Vol CS</th>
+                    <th class="p-2 text-right font-semibold">Nonvol CS</th>
+                    <th class="p-2 text-right font-semibold">Threads</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--card-border)]">
+                  <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">llm_server</td><td class="p-2 text-right font-bold">19.43 s</td><td class="p-2 text-right">0.18 s</td><td class="p-2 text-right">1,073</td><td class="p-2 text-right">40</td><td class="p-2 text-right">29</td></tr>
+                  <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">harness (Python/spaCy)</td><td class="p-2 text-right">2.74 s</td><td class="p-2 text-right">0.15 s</td><td class="p-2 text-right">405</td><td class="p-2 text-right">29</td><td class="p-2 text-right">21</td></tr>
+                  <tr><td class="p-2">embed_server</td><td class="p-2 text-right">0.31 s</td><td class="p-2 text-right">0.03 s</td><td class="p-2 text-right">96</td><td class="p-2 text-right">0</td><td class="p-2 text-right">18</td></tr>
+                  <tr><td class="p-2">proxy (aiohttp)</td><td class="p-2 text-right">0.20 s</td><td class="p-2 text-right">0.03 s</td><td class="p-2 text-right">1,010</td><td class="p-2 text-right">0</td><td class="p-2 text-right">1</td></tr>
+                  <tr><td class="p-2">postgres</td><td class="p-2 text-right">0.05 s</td><td class="p-2 text-right">0.01 s</td><td class="p-2 text-right">511</td><td class="p-2 text-right">4</td><td class="p-2 text-right">10</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="lg:col-span-2 rounded-xl border border-[var(--card-border)] border-l-4 border-l-[var(--warning)] bg-[var(--background)] p-4 space-y-2">
+              <div class="text-xs font-bold uppercase text-[var(--warning)]">Measured CPU Observations &amp; Boundary</div>
+              <ul class="text-xs space-y-1.5 text-[var(--muted-foreground)] list-disc pl-4">
+                <li>12-core CPU stays low (8&ndash;12% mean), except <strong class="text-[var(--foreground)]">mem0-local LME</strong> where Python harness spikes to 1,200% (all 12 cores).</li>
+                <li>Execution is <strong class="text-[var(--foreground)]">&gt;99% user-space</strong> (llm_server: 19.43 s user vs. 0.18 s sys); low involuntary preemption (40 nonvol CS).</li>
+                <li>Container boundary: <code class="font-mono">perf</code> binary/PMU unavailable in Colab (<code class="font-mono">perf_probe.available = false</code>); IPC &amp; LLC-miss require bare-metal Linux.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <footer class="pt-3 border-t border-[var(--card-border)] flex justify-between text-xs text-[var(--muted-foreground)]">
+          <span class="truncate">Data Source: results/colab/L4/{l1_*,lme_*,q14b_*}/hw.jsonl, hw_full_prof/hw_full_prof.json</span>
+          <span class="font-mono">8 / 13</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 9: HOST MEMORY (DRAM) -->
+      <section class="slide flex-col justify-between bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-7 min-h-[540px]" data-title="9. Host DRAM">
+        <div class="space-y-1">
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">08 &middot; Host Memory (DRAM) &mdash; Bandwidth, RSS &amp; Page Faults</div>
+          <h2 class="text-xl sm:text-2xl font-bold">STREAM DRAM Ceiling (62.6 GB/s), Per-Process RSS &amp; Page Faults</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Host 53 GB DRAM bandwidth (537 MB arrays &gt; LLC) + per-process RSS &amp; page-fault measurements across workloads.</p>
+        </div>
+
+        <div class="space-y-4 my-3">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs border-collapse tabular-nums">
+                <thead>
+                  <tr class="border-b border-[var(--border)] bg-[var(--background)]">
+                    <th class="p-2 text-left font-semibold">Host DRAM STREAM (537 MB)</th>
+                    <th class="p-2 text-right font-semibold">Copy (GB/s)</th>
+                    <th class="p-2 text-right font-semibold">Triad (GB/s)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--card-border)]">
+                  <tr><td class="p-2">1 thread (single core)</td><td class="p-2 text-right">12.59</td><td class="p-2 text-right">12.83</td></tr>
+                  <tr><td class="p-2">4 threads</td><td class="p-2 text-right">44.45</td><td class="p-2 text-right">48.36</td></tr>
+                  <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">12 threads (full VM)</td><td class="p-2 text-right font-bold">57.28</td><td class="p-2 text-right font-bold">62.59</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="rounded-xl border border-[var(--card-border)] border-l-4 border-l-[var(--success)] bg-[var(--background)] p-4 space-y-2">
+              <div class="text-xs font-bold uppercase text-[var(--success)]">System RAM &amp; Page-Cache Observations</div>
+              <ul class="text-xs space-y-1.5 text-[var(--muted-foreground)] list-disc pl-4">
+                <li>Active RAM stays <strong class="text-[var(--foreground)]">14.0&ndash;17.3 GB</strong> out of 53.0 GB; OS page cache holds <strong class="text-[var(--foreground)]">25.0&ndash;39.1 GB</strong>; Swap = 0 MB across all runs.</li>
+                <li>Single-thread DRAM BW (<strong class="text-[var(--foreground)]">12.8 GB/s</strong>) is ~4.9&times; lower than 12-thread aggregate (62.6 GB/s) &mdash; relevant for single-threaded host copies.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse tabular-nums">
+              <thead>
+                <tr class="border-b border-[var(--border)] bg-[var(--background)]">
+                  <th class="p-2 text-left font-semibold">Run (hw.jsonl &amp; spans.jsonl)</th>
+                  <th class="p-2 text-right font-semibold">Sys RAM</th>
+                  <th class="p-2 text-right font-semibold">Page Cache</th>
+                  <th class="p-2 text-right font-semibold">llm RSS</th>
+                  <th class="p-2 text-right font-semibold">embed RSS</th>
+                  <th class="p-2 text-right font-semibold">pg RSS</th>
+                  <th class="p-2 text-right font-semibold">qdrant RSS</th>
+                  <th class="p-2 text-right font-semibold">harness RSS</th>
+                  <th class="p-2 text-right font-semibold">Harness Min/Maj Flt</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--card-border)]">
+                <tr><td class="p-2 font-semibold">l1 &middot; mem0-local (100t)</td><td class="p-2 text-right">14.5 GB</td><td class="p-2 text-right">27.0 GB</td><td class="p-2 text-right">9,503 MB</td><td class="p-2 text-right">1,351 MB</td><td class="p-2 text-right">184 MB</td><td class="p-2 text-right">83 MB</td><td class="p-2 text-right">357 MB</td><td class="p-2 text-right">68k / 0</td></tr>
+                <tr><td class="p-2 font-semibold">l1 &middot; mem0-pg (100t)</td><td class="p-2 text-right">14.4 GB</td><td class="p-2 text-right">26.9 GB</td><td class="p-2 text-right">9,558 MB</td><td class="p-2 text-right">1,352 MB</td><td class="p-2 text-right">428 MB</td><td class="p-2 text-right">83 MB</td><td class="p-2 text-right">345 MB</td><td class="p-2 text-right">68,449 / 0</td></tr>
+                <tr><td class="p-2 font-semibold">lme &middot; rag-pg (i366)</td><td class="p-2 text-right">16.6 GB</td><td class="p-2 text-right">25.0 GB</td><td class="p-2 text-right">11,094 MB</td><td class="p-2 text-right">1,416 MB</td><td class="p-2 text-right">232 MB</td><td class="p-2 text-right">83 MB</td><td class="p-2 text-right">2,304 MB</td><td class="p-2 text-right">19,726 / 1</td></tr>
+                <tr><td class="p-2 font-semibold">lme &middot; mem0-pg (i366)</td><td class="p-2 text-right">16.7 GB</td><td class="p-2 text-right">25.4 GB</td><td class="p-2 text-right">10,033 MB</td><td class="p-2 text-right">1,417 MB</td><td class="p-2 text-right">785 MB</td><td class="p-2 text-right">84 MB</td><td class="p-2 text-right">2,322 MB</td><td class="p-2 text-right">120,522 / 0</td></tr>
+                <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">lme &middot; mem0-local (i366)</td><td class="p-2 text-right">17.3 GB</td><td class="p-2 text-right">25.1 GB</td><td class="p-2 text-right">10,492 MB</td><td class="p-2 text-right">1,417 MB</td><td class="p-2 text-right">183 MB</td><td class="p-2 text-right">83 MB</td><td class="p-2 text-right">2,252 MB</td><td class="p-2 text-right font-bold">486,806 / 0</td></tr>
+                <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">q14b &middot; mem0-pg (50t)</td><td class="p-2 text-right">14.3 GB</td><td class="p-2 text-right">38.7 GB</td><td class="p-2 text-right">9,167 MB</td><td class="p-2 text-right">1,349 MB</td><td class="p-2 text-right">410 MB</td><td class="p-2 text-right">83 MB</td><td class="p-2 text-right">343 MB</td><td class="p-2 text-right">69,790 / 74</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <footer class="pt-3 border-t border-[var(--card-border)] flex justify-between text-xs text-[var(--muted-foreground)]">
+          <span class="truncate">Data Source: results/colab/L4/hw_full_prof/hw_full_prof.json, {l1_*,lme_*,q14b_*}/{hw.jsonl,spans.jsonl}</span>
+          <span class="font-mono">9 / 13</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 10: COMMUNICATION (PCIE + LOOPBACK TCP) -->
+      <section class="slide flex-col justify-between bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-7 min-h-[540px]" data-title="10. Comm (PCIe/TCP)">
+        <div class="space-y-1">
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">09 &middot; Communication &mdash; PCIe Gen3 x16 &amp; Loopback TCP/IPC</div>
+          <h2 class="text-xl sm:text-2xl font-bold">Root Cause of 1.58 GB/s KV H2D Transfer + Loopback Socket Profile</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">nsys CUDA API &amp; MemOps trace on kv_tier_bench + loopback TCP RTT/bulk + live /proc/net/dev deltas.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 my-3">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse tabular-nums">
+              <thead>
+                <tr class="border-b border-[var(--border)] bg-[var(--background)]">
+                  <th class="p-2 text-left font-semibold">nsys PCIe Trace (kv_tier_bench)</th>
+                  <th class="p-2 text-right font-semibold">Calls</th>
+                  <th class="p-2 text-right font-semibold">Time</th>
+                  <th class="p-2 text-right font-semibold">Size / Avg</th>
+                  <th class="p-2 text-right font-semibold">Rate</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--card-border)]">
+                <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-mono font-semibold">[CUDA memcpy H2D]</td><td class="p-2 text-right">1,323</td><td class="p-2 text-right">220.6 ms</td><td class="p-2 text-right">1,990 MB (med 16 KB)</td><td class="p-2 text-right font-bold">9.02 GB/s</td></tr>
+                <tr><td class="p-2 font-mono">[CUDA memcpy D2H]</td><td class="p-2 text-right">1,051</td><td class="p-2 text-right">122.2 ms</td><td class="p-2 text-right">1,336 MB (med 131 KB)</td><td class="p-2 text-right">10.93 GB/s</td></tr>
+                <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-mono font-semibold">cudaHostRegister</td><td class="p-2 text-right">11</td><td class="p-2 text-right font-bold">339.1 ms</td><td class="p-2 text-right">avg 30.8 ms / call</td><td class="p-2 text-right">pin stall</td></tr>
+                <tr><td class="p-2 font-mono">cudaHostUnregister</td><td class="p-2 text-right">11</td><td class="p-2 text-right">23.2 ms</td><td class="p-2 text-right">avg 2.1 ms / call</td><td class="p-2 text-right">unpin stall</td></tr>
+                <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">E2E KV RAM Restore (14B)</td><td class="p-2 text-right">&mdash;</td><td class="p-2 text-right font-bold">1,272 ms</td><td class="p-2 text-right">2,013 MB (12k tok)</td><td class="p-2 text-right font-bold">1.58 GB/s</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse tabular-nums">
+              <thead>
+                <tr class="border-b border-[var(--border)] bg-[var(--background)]">
+                  <th class="p-2 text-left font-semibold">Loopback TCP / Live IPC</th>
+                  <th class="p-2 text-right font-semibold">p50 / p95 RTT</th>
+                  <th class="p-2 text-right font-semibold">Throughput / Volume</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--card-border)]">
+                <tr><td class="p-2">TCP Ping-Pong (1 KB)</td><td class="p-2 text-right">22.1 / 29.6 &mu;s</td><td class="p-2 text-right">0.05 GB/s</td></tr>
+                <tr><td class="p-2">TCP Ping-Pong (64 KB)</td><td class="p-2 text-right">37.2 / 49.1 &mu;s</td><td class="p-2 text-right">1.76 GB/s</td></tr>
+                <tr><td class="p-2">TCP Ping-Pong (1 MB)</td><td class="p-2 text-right">217.7 / 561.6 &mu;s</td><td class="p-2 text-right">4.82 GB/s</td></tr>
+                <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">TCP Bulk Stream (256 MB)</td><td class="p-2 text-right">&mdash;</td><td class="p-2 text-right font-bold">6.01 GB/s</td></tr>
+                <tr><td class="p-2">Live rag-pg (lo / turn)</td><td class="p-2 text-right">17.7 pkts/turn</td><td class="p-2 text-right">0.035 MB/turn</td></tr>
+                <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">Live mem0-pg (lo / turn)</td><td class="p-2 text-right">310.3 pkts/turn</td><td class="p-2 text-right font-bold">0.463 MB/turn (13.2&times;)</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="rounded-xl border border-[var(--card-border)] border-l-4 border-l-[var(--error)] bg-[var(--background)] p-4 space-y-1.5">
+            <div class="text-xs font-bold uppercase text-[var(--error)]">PCIe Smoking Gun: Hardware DMA Is 9&ndash;11 GB/s, Not 1.58 GB/s</div>
+            <ul class="text-xs space-y-1 text-[var(--muted-foreground)] list-disc pl-4">
+              <li>On PCIe Gen3 x16 (15.75 GB/s peak), actual GPU DMA moves H2D at <strong class="text-[var(--foreground)]">9.02 GB/s</strong> and D2H at <strong class="text-[var(--foreground)]">10.93 GB/s</strong>.</li>
+              <li>End-to-end KV restore drops to <strong class="text-[var(--foreground)]">1.58 GB/s</strong> because <code class="font-mono">cudaHostRegister</code> alone burns <strong class="text-[var(--foreground)]">339.1 ms</strong> (30.8 ms/call) + 1,323 fragmented small transfers (median 16 KB) + CPU copy/serialization.</li>
+            </ul>
+          </div>
+
+          <div class="rounded-xl border border-[var(--card-border)] border-l-4 border-l-[var(--primary)] bg-[var(--background)] p-4 space-y-1.5">
+            <div class="text-xs font-bold uppercase text-[var(--primary)]">Inter-Process Communication (Loopback) Observations</div>
+            <ul class="text-xs space-y-1 text-[var(--muted-foreground)] list-disc pl-4">
+              <li>Localhost TCP bulk reaches <strong class="text-[var(--foreground)]">6.01 GB/s</strong> with 22 &mu;s 1 KB RTT.</li>
+              <li>Live traffic is light in volume (<strong class="text-[var(--foreground)]">0.46 MB/turn</strong>, 310 pkts/turn on mem0-pg across harness &harr; proxy &harr; llm/embed &harr; Postgres), confirming socket bandwidth is NOT saturated on single-node.</li>
+            </ul>
+          </div>
+        </div>
+        <footer class="pt-3 border-t border-[var(--card-border)] flex justify-between text-xs text-[var(--muted-foreground)]">
+          <span class="truncate">Data Source: results/colab/L4/hw_full_prof/{nsys_kv_stats.txt,hw_full_prof.json}, kv_q14b_ram8192/kv_tier.json</span>
+          <span class="font-mono">10 / 13</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 11: STORAGE SUBSYSTEM -->
+      <section class="slide flex-col justify-between bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-7 min-h-[540px]" data-title="11. Storage">
+        <div class="space-y-1">
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">10 &middot; Storage Subsystem &mdash; Disk I/O, Process Writes &amp; 1k&ndash;100k Scaling</div>
+          <h2 class="text-xl sm:text-2xl font-bold">fio Baseline, Per-Process Disk Writes &amp; 100k Cold-Read Footprint</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Cloud disk fio baseline + per-process /proc/&lt;pid&gt;/io writes on LME + 1k&rarr;100k scaling (bench/scale_disk.py).</p>
+        </div>
+
+        <div class="space-y-4 my-3">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse tabular-nums">
+              <thead>
+                <tr class="border-b border-[var(--border)] bg-[var(--background)]">
+                  <th class="p-2 text-left font-semibold">Storage Scale (1k &rarr; 100k)</th>
+                  <th class="p-2 text-right font-semibold">Populate</th>
+                  <th class="p-2 text-right font-semibold">Hot p50 / p95 (ms)</th>
+                  <th class="p-2 text-right font-semibold">DB Driver p50</th>
+                  <th class="p-2 text-right font-semibold">Cold First / p50 (ms)</th>
+                  <th class="p-2 text-right font-semibold">Cold Read</th>
+                  <th class="p-2 text-right font-semibold">Reopen</th>
+                  <th class="p-2 text-right font-semibold">Table / Store Size</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--card-border)]">
+                <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">rag-pg &middot; 100,000</td><td class="p-2 text-right">617.7 s</td><td class="p-2 text-right">10.4 / 11.6</td><td class="p-2 text-right">1.7 ms</td><td class="p-2 text-right">27.0 / 14.0</td><td class="p-2 text-right">58.5 MB</td><td class="p-2 text-right">0.04 s</td><td class="p-2 text-right">1,396.6 MB</td></tr>
+                <tr><td class="p-2">mem0-pg &middot; 1,000</td><td class="p-2 text-right">26.3 s</td><td class="p-2 text-right">64.6 / 89.8</td><td class="p-2 text-right">18.2 ms</td><td class="p-2 text-right">122.7 / 64.5</td><td class="p-2 text-right">16.4 MB</td><td class="p-2 text-right">0.06 s</td><td class="p-2 text-right">14.9 MB</td></tr>
+                <tr><td class="p-2">mem0-pg &middot; 50,000</td><td class="p-2 text-right">1,060.7 s</td><td class="p-2 text-right">63.8 / 242.2</td><td class="p-2 text-right">17.2 ms</td><td class="p-2 text-right">751.4 / 237.2</td><td class="p-2 text-right">263.8 MB</td><td class="p-2 text-right">0.06 s</td><td class="p-2 text-right">717.2 MB</td></tr>
+                <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">mem0-pg &middot; 100,000</td><td class="p-2 text-right">1,315.4 s</td><td class="p-2 text-right">80.6 / 451.3</td><td class="p-2 text-right">30.5 ms</td><td class="p-2 text-right font-bold">1,374.2 / 428.8</td><td class="p-2 text-right font-bold">507.9 MB</td><td class="p-2 text-right">0.06 s</td><td class="p-2 text-right">1,434.4 MB</td></tr>
+                <tr><td class="p-2">mem0-qdrant &middot; 100,000</td><td class="p-2 text-right">636.0 s</td><td class="p-2 text-right">128.1 / 161.6</td><td class="p-2 text-right">74.2 ms</td><td class="p-2 text-right">432.3 / 130.6</td><td class="p-2 text-right">22.4 MB</td><td class="p-2 text-right">0.18 s</td><td class="p-2 text-right">100,080 pts</td></tr>
+                <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">mem0-local &middot; 50,000</td><td class="p-2 text-right">600.9 s</td><td class="p-2 text-right font-bold">2,478.6 / 3,360.9</td><td class="p-2 text-right">2,427.2 ms</td><td class="p-2 text-right">3,530.8 / 2,509.7</td><td class="p-2 text-right">&mdash;</td><td class="p-2 text-right">7.61 s (25k)</td><td class="p-2 text-right">in-proc RAM</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="rounded-xl border border-[var(--card-border)] border-l-4 border-l-[var(--primary)] bg-[var(--background)] p-4 space-y-1.5">
+              <div class="text-xs font-bold uppercase text-[var(--primary)]">Per-Process Disk Writes (LME i366, 240 turns, hw.jsonl)</div>
+              <ul class="text-xs space-y-1 text-[var(--muted-foreground)] list-disc pl-4">
+                <li><strong class="text-[var(--foreground)]">mem0-pg</strong>: postgres writes <strong class="text-[var(--foreground)]">229.3 MB</strong> (WAL + heap); harness 31.7 MB.</li>
+                <li><strong class="text-[var(--foreground)]">mem0-local</strong>: harness writes <strong class="text-[var(--foreground)]">197.0 MB</strong> (embedded Qdrant + SQLite).</li>
+                <li><strong class="text-[var(--foreground)]">mem0-qdrant</strong>: qdrant writes <strong class="text-[var(--foreground)]">118.8 MB</strong> (2&times; less than Postgres WAL).</li>
+                <li>fio baseline: seq read 4.8 GB/s; 4k rand read 59k IOPS; 4k write+fsync 412 IOPS (2.4 ms).</li>
+              </ul>
+            </div>
+            <div class="rounded-xl border border-[var(--card-border)] border-l-4 border-l-[var(--warning)] bg-[var(--background)] p-4 space-y-1.5">
+              <div class="text-xs font-bold uppercase text-[var(--warning)]">100k Cold Read &amp; OverlayFS Measurement Caveat</div>
+              <ul class="text-xs space-y-1 text-[var(--muted-foreground)] list-disc pl-4">
+                <li>At 100k (~1.4 GB PG table), <strong class="text-[var(--foreground)]">mem0-pg</strong> cold restart reads <strong class="text-[var(--foreground)]">507.9 MB</strong> (8.7&times; rag-pg's 58.5 MB), pushing first cold query to 1,374 ms.</li>
+                <li>Colab runs on <code class="font-mono">overlayfs</code> where <code class="font-mono">/proc/sys/vm/drop_caches</code> is read-only (<code class="font-mono">preflight/cache_check.json</code> reports 0 MB block-dev cold reads). True bare-metal NVMe cold-cache I/O remains a lab-machine test.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <footer class="pt-3 border-t border-[var(--card-border)] flex justify-between text-xs text-[var(--muted-foreground)]">
+          <span class="truncate">Data Source: results/colab/L4/preflight/fio_*.json, lme_*/hw.jsonl, l5_scale_*/scale.json</span>
+          <span class="font-mono">11 / 13</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 12: 5-SUBSYSTEM SUMMARY -->
+      <section class="slide flex-col justify-between bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-7 min-h-[540px]" data-title="12. Summary">
+        <div class="space-y-1">
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">11 &middot; Full-Machine Summary</div>
+          <h2 class="text-xl sm:text-2xl font-bold">Empirical Observations Across All 5 Hardware Subsystems</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Strictly observed hardware measurements on NVIDIA L4 VM, with explicit Colab container boundaries.</p>
+        </div>
+
+        <div class="overflow-x-auto my-3">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] bg-[var(--background)] text-left">
+                <th class="p-2.5 font-semibold">Subsystem</th>
+                <th class="p-2.5 font-semibold">Measured Saturation / Key Hardware Phenomenon</th>
+                <th class="p-2.5 font-semibold">Verified Numbers</th>
+                <th class="p-2.5 font-semibold">Platform / Measurement Boundary</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--card-border)]">
+              <tr class="bg-[var(--secondary)]/30">
+                <td class="p-2.5 font-bold">1. GPU</td>
+                <td class="p-2.5">Decode saturates GDDR6 BW (Tensor 0%); 200k lm_head = 14.1% time; Prefill capped at 16.7% warp occ by 240 regs + 49 KB SMEM; 72 W TDP throttles SM 26&ndash;33%.</td>
+                <td class="p-2.5 font-mono">85.1% DRAM; 16.6% occ; 69 W / 1,455 MHz; Graph OFF +4.5%</td>
+                <td class="p-2.5">ncu ran on llama-bench (tg@8k &amp; pp@1k)</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-bold">2. CPU</td>
+                <td class="p-2.5">12-core host lightly loaded (8&ndash;12%) except embedded Python Qdrant (1,200% peak); &gt;99% user-space; low involuntary CS.</td>
+                <td class="p-2.5 font-mono">llm 100% (1 core); mem0-local 71% (12c peak); 19.4s usr / 0.18s sys</td>
+                <td class="p-2.5">perf PMU unavailable in Colab (no IPC / LLC miss)</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-bold">3. Host DRAM</td>
+                <td class="p-2.5">62.6 GB/s 12t (12.8 GB/s 1t); 0 MB swap; 9&ndash;11 GB llm RSS; mem0-local LME generates 487k minor page faults (25&times; rag-pg).</td>
+                <td class="p-2.5 font-mono">12.8&ndash;62.6 GB/s; 14&ndash;17 GB RAM; 25&ndash;39 GB cache; 487k minflt</td>
+                <td class="p-2.5">Single-socket VM; no NUMA/CXL topology</td>
+              </tr>
+              <tr class="bg-[var(--secondary)]/30">
+                <td class="p-2.5 font-bold">4. Communication</td>
+                <td class="p-2.5">PCIe Gen3 x16 hardware DMA runs 9.0&ndash;10.9 GB/s, but KV restore is 1.58 GB/s due to cudaHostRegister (339 ms) + 16 KB fragmentation; loopback TCP 6.01 GB/s.</td>
+                <td class="p-2.5 font-mono">DMA 9.0&ndash;10.9 vs E2E 1.58 GB/s; TCP 22 &mu;s / 0.46 MB/turn</td>
+                <td class="p-2.5">Single-node loopback only (no RDMA/NIC)</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-bold">5. Storage</td>
+                <td class="p-2.5">At 100k (~1.4 GB PG), mem0-pg cold restart reads 508 MB (1,374 ms first query) vs rag-pg 58.5 MB (27 ms); LME PG writes 229 MB vs Qdrant 119 MB.</td>
+                <td class="p-2.5 font-mono">fio 4.8 GB/s / 412 fsync IOPS; 508 MB cold rd; 2.48 s local@50k</td>
+                <td class="p-2.5">Colab overlayfs blocks drop_caches (needs real NVMe)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <footer class="pt-3 border-t border-[var(--card-border)] flex justify-between text-xs text-[var(--muted-foreground)]">
+          <span>Data Source: Consolidated from Slides 2&ndash;11 (results/colab/L4/)</span>
+          <span class="font-mono">12 / 13</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 13: REPO DATA PROVENANCE -->
+      <section class="slide flex-col justify-between bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-7 min-h-[540px]" data-title="13. Data Provenance">
+        <div class="space-y-1">
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">12 &middot; Repository Data Provenance (Advisor Q&amp;A Lookup)</div>
+          <h2 class="text-xl sm:text-2xl font-bold">Where Every Hardware Number Lives in envymoon/Agent_Mem_Sys</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Branch: claude/gifted-maxwell-td8cnz. Copy-paste verification commands in docs/DATA_INDEX_FOR_QA.md.</p>
+        </div>
+
+        <div class="overflow-x-auto my-3">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] bg-[var(--background)] text-left">
+                <th class="p-2 font-semibold">Slide / Subsystem</th>
+                <th class="p-2 font-semibold">Exact Repository File Path</th>
+                <th class="p-2 font-semibold">Key Fields / Verification Command</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--card-border)]">
+              <tr><td class="p-2 font-semibold">Platform &amp; Disk (S2, S11)</td><td class="p-2 font-mono">results/colab/L4/preflight/{inventory,fio_*,cache_check}.json</td><td class="p-2 font-mono">gpu, pcie_gen, power_limit_w, IOPS, data_fs</td></tr>
+              <tr><td class="p-2 font-semibold">GPU Rates &amp; VRAM (S3)</td><td class="p-2 font-mono">results/colab/L4/rates_{gptoss20b,q14b}/llama_bench.json, */llm.load.json</td><td class="p-2 font-mono">n_depth, avg_ts, buffers_mib (CUDA0)</td></tr>
+              <tr><td class="p-2 font-semibold">GPU Kernels nsys (S4)</td><td class="p-2 font-mono">results/colab/L4/kprof_gptoss20b_*/kernel_profile.{md,json}</td><td class="p-2 font-mono">kernel_total_s, n_kernels, top_kernels, memcpy</td></tr>
+              <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">GPU Deep ncu (S5)</td><td class="p-2 font-mono">results/colab/L4/kprof_ncu/{tg,pp}.csv &amp; hw_full_prof/ncu_deep_{tg8k,pp}.csv</td><td class="p-2 font-mono">DRAM/SM/Tensor%, L1/L2 hit%, regs, smem_b, occ%</td></tr>
+              <tr><td class="p-2 font-semibold">CUDA Graph 2&times;2 (S6)</td><td class="p-2 font-mono">results/colab/L4/ablate_stall_gptoss20b_mem0-pg_*/</td><td class="p-2 font-mono">python3 analysis/ablation_report.py results/colab/L4</td></tr>
+              <tr><td class="p-2 font-semibold">Power/Clock/CPU/RAM (S7&ndash;9)</td><td class="p-2 font-mono">results/colab/L4/{l1_*,lme_*,q14b_*}/{hw.jsonl,spans.jsonl}</td><td class="p-2 font-mono">gpu[0].*, sys.*, procs.*, io.procs.*, minflt/majflt</td></tr>
+              <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">DRAM BW &amp; Loopback (S8&ndash;10)</td><td class="p-2 font-mono">results/colab/L4/hw_full_prof/hw_full_prof.json</td><td class="p-2 font-mono">dram_bw, loopback_net, perf_probe, live_cpu_comm</td></tr>
+              <tr class="bg-[var(--secondary)]/30"><td class="p-2 font-semibold">PCIe DMA Trace (S10)</td><td class="p-2 font-mono">results/colab/L4/hw_full_prof/nsys_kv_stats.txt</td><td class="p-2 font-mono">cudaHostRegister, cudaMemcpyAsync, H2D/D2H MB &amp; ms</td></tr>
+              <tr><td class="p-2 font-semibold">KV Transfer Bench (S10)</td><td class="p-2 font-mono">results/colab/L4/kv_{q14b,gptoss20b}_ram{8192,0}/kv_tier.json</td><td class="p-2 font-mono">rows[].median.{kv_bytes,ram_hit_ms,save_ms}</td></tr>
+              <tr><td class="p-2 font-semibold">1k&ndash;100k Storage (S11)</td><td class="p-2 font-mono">results/colab/L4/l5_scale_*/scale.json</td><td class="p-2 font-mono">python3 analysis/hierarchy_report.py results/colab/L4</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <footer class="pt-3 border-t border-[var(--card-border)] flex justify-between text-xs text-[var(--muted-foreground)]">
+          <span>Data Source: docs/DATA_INDEX_FOR_QA.md</span>
+          <span class="font-mono">13 / 13</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
 
   <script>
+    // --- Slide Navigation ---
     const slides = Array.from(document.querySelectorAll('.slide'));
-    let idx = 0;
+    const nav = document.getElementById('slide-nav');
     const counter = document.getElementById('slide-counter');
-    const progress = document.getElementById('progress-bar');
-    const footerTitle = document.getElementById('slide-title-footer');
-    const gridModal = document.getElementById('grid-modal');
-    const gridList = document.getElementById('grid-list');
+    const app = document.getElementById('app');
+    const btnMode = document.getElementById('btn-mode');
+    let cur = 0;
+    let allMode = false;
 
-    function renderGrid() {
-      gridList.innerHTML = '';
-      slides.forEach((s, i) => {
-        const btn = document.createElement('button');
-        btn.className = `text-left p-3.5 rounded-lg border cursor-pointer bg-[var(--card)] ${i === idx ? 'border-[var(--primary)] ring-1 ring-[var(--primary)]' : 'border-[var(--border)] hover:border-[var(--primary)]'}`;
-        const h = s.querySelector('h1, h2')?.textContent?.trim() || s.dataset.title;
-        btn.innerHTML = `<div class="text-xs font-mono text-[var(--primary)] mb-1">Slide ${i + 1}</div><div class="text-sm font-semibold leading-snug">${h}</div>`;
-        btn.onclick = () => { go(i); gridModal.classList.add('hidden'); };
-        gridList.appendChild(btn);
-      });
+    function renderNav() {
+      nav.innerHTML = slides.map((s, i) => `
+        <button data-idx="${i}" class="px-2.5 py-1 rounded-lg border whitespace-nowrap cursor-pointer transition ${
+          i === cur && !allMode
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold'
+            : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
+        }">${s.dataset.title}</button>
+      `).join('');
+      nav.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        if (allMode) toggleMode();
+        goTo(Number(b.dataset.idx));
+      }));
     }
-    function go(n) {
-      idx = Math.max(0, Math.min(slides.length - 1, n));
-      slides.forEach((s, i) => s.classList.toggle('active', i === idx));
-      counter.textContent = `${idx + 1} / ${slides.length}`;
-      progress.style.width = `${((idx + 1) / slides.length) * 100}%`;
-      footerTitle.textContent = `${idx + 1}. ${slides[idx].dataset.title || ''}`;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    function goTo(idx) {
+      cur = (idx + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+      counter.textContent = `${cur + 1} / ${slides.length}`;
+      renderNav();
     }
-    document.getElementById('btn-prev').onclick = () => go(idx - 1);
-    document.getElementById('btn-next').onclick = () => go(idx + 1);
-    document.getElementById('btn-grid').onclick = () => { renderGrid(); gridModal.classList.remove('hidden'); };
-    document.getElementById('btn-close-grid').onclick = () => gridModal.classList.add('hidden');
-    document.getElementById('btn-print').onclick = () => window.print();
+
+    function toggleMode() {
+      allMode = !allMode;
+      app.classList.toggle('all-mode', allMode);
+      btnMode.textContent = allMode ? 'Single Slide' : 'All Slides';
+      renderNav();
+    }
+
+    document.getElementById('btn-prev').addEventListener('click', () => goTo(cur - 1));
+    document.getElementById('btn-next').addEventListener('click', () => goTo(cur + 1));
+    btnMode.addEventListener('click', toggleMode);
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { gridModal.classList.add('hidden'); return; }
-      if (!gridModal.classList.contains('hidden')) return;
-      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(idx + 1); }
-      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(idx - 1); }
-      else if (e.key === 'Home') { e.preventDefault(); go(0); }
-      else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
-      else if (e.key === 'g' || e.key === 'G') { e.preventDefault(); renderGrid(); gridModal.classList.remove('hidden'); }
+      if (allMode) return;
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goTo(cur + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(cur - 1); }
     });
-    go(0);
+
+    // --- Inline SVG Charts (Semantic Theme Tokens) ---
+    function renderBwChart() {
+      const items = [
+        { lbl: 'GPU GDDR6 (85% Meas.)', val: 255.0, col: 'var(--chart-1)' },
+        { lbl: 'Host DRAM (STREAM 12t)', val: 62.59, col: 'var(--chart-2)' },
+        { lbl: 'Host DRAM (STREAM 1t)', val: 12.83, col: 'var(--chart-3)' },
+        { lbl: 'PCIe Gen3 x16 (Actual DMA)', val: 10.93, col: 'var(--chart-4)' },
+        { lbl: 'Loopback TCP (256 MB)', val: 6.01, col: 'var(--muted-foreground)' },
+        { lbl: 'Cloud Disk (fio Seq Rd)', val: 4.80, col: 'var(--warning)' },
+        { lbl: 'KV H2D Restore (E2E)', val: 1.58, col: 'var(--error)' },
+        { lbl: 'KV File Save (GPU->Disk)', val: 0.41, col: 'var(--error)' },
+      ];
+      const W = 720, rowH = 24, padL = 195, padR = 75, padT = 8, H = items.length * rowH + padT + 10;
+      const minLog = Math.log10(0.2), maxLog = Math.log10(500);
+      const xOf = (v) => padL + ((Math.log10(v) - minLog) / (maxLog - minLog)) * (W - padL - padR);
+      const rows = items.map((d, i) => {
+        const y = padT + i * rowH;
+        const bw = Math.max(6, xOf(d.val) - padL);
+        return `
+          <text x="${padL - 8}" y="${y + 15}" text-anchor="end" font-size="12" fill="var(--foreground)">${d.lbl}</text>
+          <rect x="${padL}" y="${y + 3}" width="${bw.toFixed(1)}" height="16" rx="3" fill="${d.col}" />
+          <text x="${(padL + bw + 6).toFixed(1)}" y="${y + 15}" font-size="12" font-weight="600" fill="var(--foreground)">${d.val.toFixed(2)} GB/s</text>
+        `;
+      }).join('');
+      document.getElementById('chart-bw').innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto">${rows}</svg>`;
+    }
+
+    function renderLineChart(elId, series, yMax, yStep) {
+      const depths = [0, 2, 4, 8, 12, 16];
+      const W = 380, H = 175, padL = 44, padR = 14, padT = 22, padB = 26;
+      const pw = W - padL - padR, ph = H - padT - padB;
+      const xOf = (d) => padL + (d / 16) * pw;
+      const yOf = (v) => padT + ph - (v / yMax) * ph;
+      let grid = '';
+      for (let y = 0; y <= yMax; y += yStep) {
+        const py = yOf(y);
+        grid += `<line x1="${padL}" y1="${py}" x2="${W - padR}" y2="${py}" stroke="var(--border)" stroke-dasharray="3 3" />
+                 <text x="${padL - 6}" y="${py + 4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">${y}</text>`;
+      }
+      depths.forEach(d => {
+        const px = xOf(d);
+        grid += `<text x="${px}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">${d}k</text>`;
+      });
+      const lines = series.map((s, si) => {
+        const pts = s.vals.map((v, i) => `${xOf(depths[i]).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ');
+        const dots = s.vals.map((v, i) => `<circle cx="${xOf(depths[i]).toFixed(1)}" cy="${yOf(v).toFixed(1)}" r="3.5" fill="${s.col}" />`).join('');
+        const lx = padL + si * 155;
+        return `
+          <polyline fill="none" stroke="${s.col}" stroke-width="2.2" points="${pts}" />
+          ${dots}
+          <rect x="${lx}" y="4" width="10" height="10" rx="2" fill="${s.col}" />
+          <text x="${lx + 14}" y="13" font-size="12" fill="var(--foreground)">${s.name}</text>
+        `;
+      }).join('');
+      document.getElementById(elId).innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto">${grid}${lines}</svg>`;
+    }
+
+    function renderGroupedBar(elId, labels, s1, s2, yMax, refLine) {
+      const W = 380, H = 175, padL = 42, padR = 12, padT = 22, padB = 34;
+      const pw = W - padL - padR, ph = H - padT - padB;
+      const yOf = (v) => padT + ph - (v / yMax) * ph;
+      const step = pw / labels.length;
+      let out = `
+        <rect x="${padL}" y="4" width="10" height="10" rx="2" fill="${s1.col}" />
+        <text x="${padL + 14}" y="13" font-size="12" fill="var(--foreground)">${s1.name}</text>
+        <rect x="${padL + 145}" y="4" width="10" height="10" rx="2" fill="${s2.col}" />
+        <text x="${padL + 159}" y="13" font-size="12" fill="var(--foreground)">${s2.name}</text>
+      `;
+      [0, 0.5, 1].forEach(f => {
+        const v = Math.round(yMax * f), py = yOf(v);
+        out += `<line x1="${padL}" y1="${py}" x2="${W - padR}" y2="${py}" stroke="var(--border)" stroke-dasharray="3 3" />
+                <text x="${padL - 5}" y="${py + 4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">${v}</text>`;
+      });
+      if (refLine) {
+        const ry = yOf(refLine.val);
+        out += `<line x1="${padL}" y1="${ry}" x2="${W - padR}" y2="${ry}" stroke="var(--error)" stroke-width="1.4" stroke-dasharray="4 3" />
+                <text x="${W - padR}" y="${ry - 3}" text-anchor="end" font-size="12" fill="var(--error)">${refLine.lbl}</text>`;
+      }
+      labels.forEach((lbl, i) => {
+        const cx = padL + step * (i + 0.5);
+        const bw = Math.min(18, step * 0.34);
+        const h1 = (s1.vals[i] / yMax) * ph, h2 = (s2.vals[i] / yMax) * ph;
+        out += `
+          <rect x="${(cx - bw - 1).toFixed(1)}" y="${(padT + ph - h1).toFixed(1)}" width="${bw.toFixed(1)}" height="${h1.toFixed(1)}" rx="2" fill="${s1.col}" />
+          <rect x="${(cx + 1).toFixed(1)}" y="${(padT + ph - h2).toFixed(1)}" width="${bw.toFixed(1)}" height="${h2.toFixed(1)}" rx="2" fill="${s2.col}" />
+          <text x="${cx.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">${lbl}</text>
+        `;
+      });
+      document.getElementById(elId).innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto">${out}</svg>`;
+    }
+
+    function renderOccChart() {
+      const items = [
+        { lbl: 'D-MX', ach: 72.4, r: '44r', col: 'var(--chart-2)' },
+        { lbl: 'D-Q8', ach: 66.8, r: '56r', col: 'var(--chart-2)' },
+        { lbl: 'D-FA', ach: 23.8, r: '122r', col: 'var(--warning)' },
+        { lbl: 'P-MX', ach: 16.6, r: '240r', col: 'var(--error)' },
+        { lbl: 'P-Q8', ach: 19.0, r: '155r', col: 'var(--error)' },
+        { lbl: 'P-FA', ach: 16.1, r: '200r', col: 'var(--error)' },
+      ];
+      const W = 380, H = 175, padL = 38, padR = 10, padT = 18, padB = 28;
+      const pw = W - padL - padR, ph = H - padT - padB;
+      const step = pw / items.length;
+      let out = '';
+      [0, 50, 100].forEach(v => {
+        const py = padT + ph - (v / 100) * ph;
+        out += `<line x1="${padL}" y1="${py}" x2="${W - padR}" y2="${py}" stroke="var(--border)" stroke-dasharray="3 3" />
+                <text x="${padL - 5}" y="${py + 4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">${v}%</text>`;
+      });
+      items.forEach((d, i) => {
+        const cx = padL + step * (i + 0.5), bw = 28;
+        const bh = (d.ach / 100) * ph, py = padT + ph - bh;
+        out += `
+          <rect x="${(cx - bw/2).toFixed(1)}" y="${py.toFixed(1)}" width="${bw}" height="${bh.toFixed(1)}" rx="3" fill="${d.col}" />
+          <text x="${cx.toFixed(1)}" y="${(py - 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">${d.r}</text>
+          <text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">${d.lbl}</text>
+        `;
+      });
+      document.getElementById('chart-ncu-occ').innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto">${out}</svg>`;
+    }
+
+    renderNav();
+    renderBwChart();
+    renderLineChart('chart-pp', [
+      { name: 'gpt-oss-20b', vals: [3647, 3530, 3427, 3233, 3051, 2874], col: 'var(--chart-1)' },
+      { name: 'Qwen3-14B', vals: [1637, 1524, 1419, 1242, 1086, 937], col: 'var(--chart-2)' },
+    ], 4000, 1000);
+    renderLineChart('chart-tg', [
+      { name: 'gpt-oss-20b', vals: [83.4, 81.5, 79.8, 76.9, 74.6, 72.7], col: 'var(--chart-1)' },
+      { name: 'Qwen3-14B', vals: [27.7, 26.3, 25.2, 23.6, 22.4, 21.4], col: 'var(--chart-2)' },
+    ], 90, 30);
+    renderGroupedBar('chart-ncu-cache',
+      ['D-MX', 'D-Q8', 'D-FA', 'P-MX', 'P-Q8', 'P-FA'],
+      { name: 'L1 Hit %', vals: [93.7, 87.1, 10.9, 69.5, 38.5, 4.9], col: 'var(--chart-1)' },
+      { name: 'L2 Hit %', vals: [8.6, 9.8, 86.7, 80.7, 56.6, 89.8], col: 'var(--chart-2)' },
+      100
+    );
+    renderOccChart();
+    renderGroupedBar('chart-power',
+      ['rag-pg', 'm0-loc', 'LME-pg', 'q14b'],
+      { name: 'Mean W', vals: [45.0, 64.2, 69.3, 68.9], col: 'var(--chart-1)' },
+      { name: 'Peak W', vals: [77.0, 77.4, 76.9, 75.3], col: 'var(--error)' },
+      90, { val: 72, lbl: '72W TDP' }
+    );
+    renderGroupedBar('chart-clock',
+      ['m0-loc', 'LME-pg', 'q14b'],
+      { name: 'Mean MHz', vals: [1513, 1455, 1376], col: 'var(--chart-2)' },
+      { name: 'Min MHz', vals: [945, 900, 1140], col: 'var(--warning)' },
+      2200, { val: 2040, lbl: '2040 Boost' }
+    );
   </script>
 </body>
 </html>

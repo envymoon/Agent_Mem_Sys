@@ -45,3 +45,4 @@ l5_scale_mem0-qdrant+late2
 l5_scale_mem0-local+late1
 l5_scale_mem0-local+late2
 l5_scale_mem0-local+late3
+hw_full_prof+late1

@@ -100,7 +100,7 @@ Use this sheet during advisor Q&A to open the exact raw file or run a 1-line com
   jq '.rows[] | {L, mb: (.median.kv_bytes/1e6|round), ram_ms: .median.ram_hit_ms, ram_gbps: ((.median.kv_bytes/1e9)/(.median.ram_hit_ms/1e3)), save_ms: .median.save_ms}' results/colab/L4/kv_q14b_ram8192/kv_tier.json
   ```
 
-## 9. Storage I/O & Backend Footprint Scaling (`1k → 100k`) (Slide 10)
+## 9. Storage I/O & Backend Footprint Scaling (`1k → 100k`) (Slide 11)
 - **Files:**
   - `results/colab/L4/l5_scale_rag-pg/scale.json`
   - `results/colab/L4/l5_scale_mem0-pg/scale.json`
@@ -110,3 +110,16 @@ Use this sheet during advisor Q&A to open the exact raw file or run a 1-line com
   ```bash
   python3 analysis/hierarchy_report.py results/colab/L4
   ```
+
+## 10. 5-Subsystem Hardware Supplement: DRAM BW, Loopback TCP, CPU Ctx-Switch, PCIe DMA & Deep `ncu` (Slides 2, 5, 8, 9, 10)
+- **Files:**
+  - `results/colab/L4/hw_full_prof/hw_full_prof.json` — Host DRAM STREAM bandwidth (`1t/4t/12t`), loopback TCP RTT & 256 MB bulk throughput (`6.01 GB/s`), `perf` PMU probe, live 10-turn per-process `user_s/sys_s/vol_cs/nonvol_cs/threads` and `/proc/net/dev` loopback traffic.
+  - `results/colab/L4/hw_full_prof/nsys_kv_stats.txt` — `nsys` CUDA API & GPU MemOps summary (`cudaHostRegister` 339.1 ms, H2D 1,990 MB / 220.6 ms = 9.02 GB/s, D2H 1,336 MB / 122.2 ms = 10.93 GB/s).
+  - `results/colab/L4/hw_full_prof/ncu_deep_tg8k.csv` — Deep `ncu` at 8k KV decode (L1/L2 hit%, achieved occupancy, regs/thread, SMEM/block).
+  - `results/colab/L4/hw_full_prof/ncu_deep_pp.csv` — Deep `ncu` at 1k prefill (`mul_mat_q<MXFP4>`: 240 regs/thread + 49,408 B SMEM → 1 block/SM = 16.7% occupancy cap).
+- **Quick commands:**
+  ```bash
+  cat results/colab/L4/hw_full_prof/hw_full_prof.json
+  cat results/colab/L4/hw_full_prof/nsys_kv_stats.txt
+  ```
+

@@ -1,19 +1,17 @@
 embedder (Qwen3-Embedding-0.6B-Q8_0.gguf) up
 /root/llama.cpp/build/bin/llama-server -m /root/models/gpt-oss-20b-MXFP4.gguf --alias local --port 8000 --host 127.0.0.1 -c 32768 -np 2 -ngl 99 -ctk f16 -ctv f16 -fa on --fit off --kv-unified --cache-ram 8192 --slot-save-path /opt/svc/data/kv_slots/ --metrics --jinja --no-webui -t 12 -lv 4 --load-mode auto
 LLM (gpt-oss-20b-MXFP4.gguf, PROFILE=gptoss20b) up
-{"load_wall_s": 4.48450493812561, "offloaded": "25/25", "buffers_mib": {"model:CPU_Mapped": 586.8, "model:CUDA0": 10949.4, "KV:CUDA0": 786.0, "compute:CUDA0": 123.0, "compute:CUDA_Host": 55.5}, "n_ctx_slot": 32768}
+{"load_wall_s": 4.470656871795654, "offloaded": "25/25", "buffers_mib": {"model:CPU_Mapped": 586.8, "model:CUDA0": 10949.4, "KV:CUDA0": 786.0, "compute:CUDA0": 123.0, "compute:CUDA_Host": 55.5}, "n_ctx_slot": 32768}
 proxy up
-[09:01:26] === access_rag-pg_lme5
-Traceback (most recent call last):
-  File "/content/Agent_Mem_Sys/bench/access_pattern_prof.py", line 314, in <module>
-    main()
-  File "/content/Agent_Mem_Sys/bench/access_pattern_prof.py", line 277, in main
-    sysm.search(tr["text"], uid, a.topk)
-  File "/content/Agent_Mem_Sys/bench/access_pattern_prof.py", line 249, in tracked_rag_search
-    v = sysm.embed(q)
-        ^^^^^^^^^^
-AttributeError: 'RagSystem' object has no attribute 'embed'. Did you mean: '_embed'?
-[09:02:14] === access_mem0-pg_lme1
+[18:52:19] === hw_full_prof (DRAM BW, loopback, CPU user/sys & ctx-switches)
+[1/4] Host DRAM bandwidth (STREAM)...
+  DRAM: [{'threads': 1, 'array_mb': 536.9, 'copy_gbps': 12.59, 'triad_gbps': 12.83}, {'threads': 4, 'array_mb': 536.9, 'copy_gbps': 44.45, 'triad_gbps': 48.36}, {'threads': 12, 'array_mb': 536.9, 'copy_gbps': 57.28, 'triad_gbps': 62.59}]
+[2/4] Loopback TCP RTT & throughput...
+  Loopback: {'rtt': {'1024': {'p50_us': 22.1, 'p95_us': 29.6, 'eff_gbps': 0.05}, '65536': {'p50_us': 37.2, 'p95_us': 49.1, 'eff_gbps': 1.76}, '1048576': {'p50_us': 217.7, 'p95_us': 561.6, 'eff_gbps': 4.82}}, 'bulk_256mb_gbps': 6.01}
+[3/4] CPU PMU (perf stat) probe...
+  perf: {'available': False, 'reason': 'perf binary not installed'}
+[4/4] Live CPU user/sys, context switches & loopback traffic...
+  live rag-pg: wall=0.25s lo={'rx_mb': 0.35, 'tx_mb': 0.35, 'rx_pkts': 177, 'tx_pkts': 177, 'mb_per_turn': 0.035, 'pkts_per_turn': 17.7}
 Error in cursor context (psycopg3)
 Traceback (most recent call last):
   File "/content/Agent_Mem_Sys/.venv/lib/python3.12/site-packages/mem0/vector_stores/pgvector.py", line 235, in _get_cursor
@@ -26,188 +24,25 @@ Traceback (most recent call last):
   File "/content/Agent_Mem_Sys/.venv/lib/python3.12/site-packages/psycopg/cursor.py", line 117, in execute
     raise ex.with_traceback(None)
 psycopg.errors.UniqueViolation: duplicate key value violates unique constraint "pg_type_typname_nsp_index"
-DETAIL:  Key (typname, typnamespace)=(mem0_access_mem0_pg_lme1_entities, 2200) already exists.
+DETAIL:  Key (typname, typnamespace)=(mem0__tmp_mem0_pg_entities, 2200) already exists.
 Entity boost search failed for one entity: duplicate key value violates unique constraint "pg_type_typname_nsp_index"
-DETAIL:  Key (typname, typnamespace)=(mem0_access_mem0_pg_lme1_entities, 2200) already exists.
-[mem0-pg] turn 25/120 elapsed=173.6s uniq_ret=62
-[mem0-pg] turn 50/120 elapsed=340.1s uniq_ret=124
-Error parsing extraction response: Expecting ',' delimiter: line 1 column 727 (char 726)
-[mem0-pg] turn 75/120 elapsed=527.2s uniq_ret=187
-[mem0-pg] turn 100/120 elapsed=689.9s uniq_ret=243
-[mem0-pg] turn 120/120 elapsed=822.5s uniq_ret=279
-{
-  "system": "mem0-pg",
-  "n_turns": 120,
-  "store_size_final": 353,
-  "item_reuse_rate": 0.763,
-  "token_reuse_rate": 0.7475,
-  "hot_concentration": {
-    "top_1pct_share": 0.0493,
-    "top_5pct_share": 0.1878,
-    "top_10pct_share": 0.3118,
-    "top_20pct_share": 0.4877
-  },
-  "prefix_vs_set_consecutive": {
-    "exact_prefix_item_match": 0.0126,
-    "exact_prefix_token_match": 0.0117,
-    "unordered_set_item_overlap": 0.3779,
-    "unordered_set_token_overlap": 0.3706
-  },
-  "mutations": {
-    "events": {
-      "ADD": 353
-    },
-    "unique_mutated_ids": 0,
-    "retrieved_then_mutated_ids": 0,
-    "hot_invalidation_rate": 0.0
-  }
-}
-[09:16:03] downloading Qwen/Qwen3-14B-GGUF/Qwen3-14B-Q4_K_M.gguf -> /root/models/Qwen3-14B-Q4_K_M.gguf
-/root/llama.cpp/build/bin/llama-server -m /root/models/Qwen3-14B-Q4_K_M.gguf --alias local --port 8000 --host 127.0.0.1 -c 32768 -np 1 -ngl 99 -ctk f16 -ctv f16 -fa on --fit off --kv-unified --cache-ram 8192 --slot-save-path /opt/svc/data/kv_slots/ --metrics --jinja --no-webui -t 12 -lv 4 --load-mode auto
-LLM (Qwen3-14B-Q4_K_M.gguf, PROFILE=q14b) up
-{"load_wall_s": 3.649763822555542, "offloaded": "41/41", "buffers_mib": {"model:CPU_Mapped": 417.3, "model:CUDA0": 8161.8, "KV:CUDA0": 5120.0, "compute:CUDA0": 174.1, "compute:CUDA_Host": 72.1}, "n_ctx_slot": 32768}
-proxy up
-[09:18:46] === kv_gap_q14b
-[L=4096] exact=43.3ms(hit=4121) swap_top2=456.4ms(hit=4121) swap_mid=455.6ms(hit=4121) mut0=460.1ms mut5=457.8ms mut9=335.6ms ram=459.7ms
-[L=8192] exact=48.4ms(hit=8221) swap_top2=879.2ms(hit=8221) swap_mid=877.6ms(hit=8221) mut0=883.4ms mut5=879.0ms mut9=747.0ms ram=889.1ms
-/root/llama.cpp/build/bin/llama-server -m /root/models/gpt-oss-20b-MXFP4.gguf --alias local --port 8000 --host 127.0.0.1 -c 32768 -np 2 -ngl 99 -ctk f16 -ctv f16 -fa on --fit off --kv-unified --cache-ram 8192 --slot-save-path /opt/svc/data/kv_slots/ --metrics --jinja --no-webui -t 12 -lv 4 --load-mode auto
+DETAIL:  Key (typname, typnamespace)=(mem0__tmp_mem0_pg_entities, 2200) already exists.
+  live mem0-pg: wall=21.13s lo={'rx_mb': 4.63, 'tx_mb': 4.63, 'rx_pkts': 3103, 'tx_pkts': 3103, 'mb_per_turn': 0.463, 'pkts_per_turn': 310.3}
+Saved -> /content/results/L4/hw_full_prof/hw_full_prof.json
+[18:52:47] === hw_full_prof nsys PCIe H2D trace on kv_tier_bench
+/root/llama.cpp/build/bin/llama-server -m /root/models/gpt-oss-20b-MXFP4.gguf --alias local --port 8000 --host 127.0.0.1 -c 32768 -np 1 -ngl 99 -ctk f16 -ctv f16 -fa on --fit off --kv-unified --cache-ram 8192 --slot-save-path /opt/svc/data/kv_slots/ --metrics --jinja --no-webui -t 12 -lv 4 --load-mode auto
+nsys: no --cuda-graph-trace; GGML_CUDA_DISABLE_GRAPHS=1
+nsys: nsys launch --session-new=memprof --trace=cuda
 LLM (gpt-oss-20b-MXFP4.gguf, PROFILE=gptoss20b) up
-{"load_wall_s": 4.09218692779541, "offloaded": "25/25", "buffers_mib": {"model:CPU_Mapped": 586.8, "model:CUDA0": 10949.4, "KV:CUDA0": 786.0, "compute:CUDA0": 123.0, "compute:CUDA_Host": 55.5}, "n_ctx_slot": 32768}
+{"load_wall_s": 4.757227897644043, "offloaded": "25/25", "buffers_mib": {"model:CPU_Mapped": 586.8, "model:CUDA0": 10949.4, "KV:CUDA0": 786.0, "compute:CUDA0": 122.9, "compute:CUDA_Host": 55.4}, "n_ctx_slot": 32768}
 proxy up
-[09:20:45] === l5_scale_rag-pg (sizes=1000,10000,50000,100000)
-[rag-pg] N=   1000 populate=   7.0s hot p50=13.5ms (db 4.6) | cold first=24ms p50=13.5ms rd=5.6MB open=0.04s
-[rag-pg] N=  10000 populate=  91.6s hot p50=57.2ms (db 47.2) | cold first=123ms p50=56.4ms rd=54.9MB open=0.04s
-[rag-pg] N=  50000 populate= 496.1s hot p50=10.3ms (db 1.7) | cold first=30ms p50=13.5ms rd=45.1MB open=0.04s
-[rag-pg] N= 100000 populate= 617.7s hot p50=10.4ms (db 1.7) | cold first=27ms p50=14.0ms rd=58.5MB open=0.04s
-[09:42:06] === l5_scale_mem0-pg (sizes=1000,10000,50000,100000)
-[mem0-pg] N=   1000 populate=  26.3s hot p50=64.6ms (db 18.2) | cold first=123ms p50=64.5ms rd=16.4MB open=0.06s
-[mem0-pg] N=  10000 populate= 251.4s hot p50=125.7ms (db 96.7) | cold first=349ms p50=110.1ms rd=134.6MB open=0.06s
-[mem0-pg] N=  50000 populate=1060.7s hot p50=63.8ms (db 17.2) | cold first=751ms p50=237.2ms rd=263.8MB open=0.06s
-[mem0-pg] N= 100000 populate=1315.4s hot p50=80.6ms (db 30.5) | cold first=1374ms p50=428.8ms rd=507.9MB open=0.06s
-[10:27:46] === l5_scale_mem0-qdrant (sizes=1000,10000,50000,100000)
-
-Fetching 18 files:   6%|▌         | 1/18 [00:00<00:04,  3.53it/s]
-Fetching 18 files:  50%|█████     | 9/18 [00:00<00:00, 17.58it/s]
-Fetching 18 files:  94%|█████████▍| 17/18 [00:00<00:00, 22.94it/s]
-Fetching 18 files: 100%|██████████| 18/18 [00:00<00:00, 21.06it/s]
-[mem0-qdrant] N=   1000 populate=  14.0s hot p50=61.5ms (db 19.3) | cold first=492ms p50=60.7ms rd=0.5MB open=0.19s
-[mem0-qdrant] N=  10000 populate= 114.0s hot p50=80.2ms (db 36.3) | cold first=372ms p50=80.5ms rd=4.2MB open=0.18s
-[mem0-qdrant] N=  50000 populate= 509.8s hot p50=115.3ms (db 67.1) | cold first=412ms p50=110.6ms rd=14.8MB open=0.18s
-[mem0-qdrant] N= 100000 populate= 636.0s hot p50=128.1ms (db 74.2) | cold first=432ms p50=130.6ms rd=22.4MB open=0.18s
-[10:50:17] === l5_scale_mem0-local (sizes=1000,10000,25000,50000)
-  self.client.create_payload_index(
-[mem0-local] N=   1000 populate=  25.6s hot p50=170.6ms (db 98.8) | cold first=595ms p50=199.8ms rd=0.0MB open=0.33s
-[mem0-local] N=  10000 populate= 214.1s hot p50=611.1ms (db 564.6) | cold first=1148ms p50=642.8ms rd=0.2MB open=3.04s
-  return orig(*a, **k)
-  self.client = QdrantClient(**params)
-[mem0-local] N=  25000 populate= 359.1s hot p50=1306.4ms (db 1257.7) | cold first=2278ms p50=1354.8ms rd=0.4MB open=7.61s
-  self.client = QdrantClient(**params)
-  self.client = QdrantClient(**params)
-[mem0-local] N=  50000 populate= 600.9s hot p50=2478.6ms (db 2427.2) | cold first=3531ms p50=2509.7ms rd=0.3MB open=15.96s
-[11:16:09] suite done -> /content/results/L4
-/root/llama.cpp/build/bin/llama-server -m /root/models/gpt-oss-20b-MXFP4.gguf --alias local --port 8000 --host 127.0.0.1 -c 32768 -np 2 -ngl 99 -ctk f16 -ctv f16 -fa on --fit off --kv-unified --cache-ram 8192 --slot-save-path /opt/svc/data/kv_slots/ --metrics --jinja --no-webui -t 12 -lv 4 --load-mode auto
-LLM (gpt-oss-20b-MXFP4.gguf, PROFILE=gptoss20b) up
-{"load_wall_s": 30.477766752243042, "offloaded": "25/25", "buffers_mib": {"model:CPU_Mapped": 586.8, "model:CUDA0": 10949.4, "KV:CUDA0": 786.0, "compute:CUDA0": 123.0, "compute:CUDA_Host": 55.5}, "n_ctx_slot": 32768}
-proxy up
-[11:17:07] installing hindsight-api into isolated .venv-hindsight (openai<3)
-[11:19:02] hindsight-api failed to start:         |   File "/content/Agent_Mem_Sys/.venv-hindsight/lib/python3.12/site-packages/hindsight_api/pg0.py", line 174, in ensure_running
-        |     return await self.start()
-        |            ^^^^^^^^^^^^^^^^^^
-        |   File "/content/Agent_Mem_Sys/.venv-hindsight/lib/python3.12/site-packages/hindsight_api/pg0.py", line 129, in start
-        |     raise RuntimeError(
-        | RuntimeError: Failed to start embedded PostgreSQL after 5 attempts. Last error: Error: PostgreSQL error: Command error: stdout=; stderr=initdb: error: cannot be run as root
-        | initdb: hint: Please log in (using, e.g., "su") as the (unprivileged) user that will own the server process.
-        +------------------------------------
-
-ERROR:    Application startup failed. Exiting.
-[11:19:02] suite done -> /content/results/L4
-/root/llama.cpp/build/bin/llama-server -m /root/models/gpt-oss-20b-MXFP4.gguf --alias local --port 8000 --host 127.0.0.1 -c 32768 -np 2 -ngl 99 -ctk f16 -ctv f16 -fa on --fit off --kv-unified --cache-ram 8192 --slot-save-path /opt/svc/data/kv_slots/ --metrics --jinja --no-webui -t 12 -lv 4 --load-mode auto
-LLM (gpt-oss-20b-MXFP4.gguf, PROFILE=gptoss20b) up
-{"load_wall_s": 4.101563930511475, "offloaded": "25/25", "buffers_mib": {"model:CPU_Mapped": 586.8, "model:CUDA0": 10949.4, "KV:CUDA0": 786.0, "compute:CUDA0": 123.0, "compute:CUDA_Host": 55.5}, "n_ctx_slot": 32768}
-proxy up
-[11:19:38] === access_rag-pg_lme5
-[rag-pg] turn 25/1201 elapsed=1.0s uniq_ret=24
-[rag-pg] turn 50/1201 elapsed=2.3s uniq_ret=48
-[rag-pg] turn 75/1201 elapsed=3.9s uniq_ret=70
-[rag-pg] turn 100/1201 elapsed=5.2s uniq_ret=95
-[rag-pg] turn 125/1201 elapsed=6.5s uniq_ret=113
-[rag-pg] turn 150/1201 elapsed=7.5s uniq_ret=134
-[rag-pg] turn 175/1201 elapsed=8.6s uniq_ret=157
-[rag-pg] turn 200/1201 elapsed=9.7s uniq_ret=184
-[rag-pg] turn 225/1201 elapsed=11.0s uniq_ret=209
-[rag-pg] turn 250/1201 elapsed=12.7s uniq_ret=233
-[rag-pg] turn 275/1201 elapsed=13.9s uniq_ret=255
-[rag-pg] turn 300/1201 elapsed=15.3s uniq_ret=279
-[rag-pg] turn 325/1201 elapsed=16.8s uniq_ret=304
-[rag-pg] turn 350/1201 elapsed=18.1s uniq_ret=330
-[rag-pg] turn 375/1201 elapsed=19.3s uniq_ret=353
-[rag-pg] turn 400/1201 elapsed=20.6s uniq_ret=378
-[rag-pg] turn 425/1201 elapsed=21.9s uniq_ret=399
-[rag-pg] turn 450/1201 elapsed=23.2s uniq_ret=420
-[rag-pg] turn 475/1201 elapsed=24.5s uniq_ret=444
-[rag-pg] turn 500/1201 elapsed=25.8s uniq_ret=468
-[rag-pg] turn 525/1201 elapsed=27.1s uniq_ret=488
-[rag-pg] turn 550/1201 elapsed=28.4s uniq_ret=511
-[rag-pg] turn 575/1201 elapsed=30.6s uniq_ret=533
-[rag-pg] turn 600/1201 elapsed=32.1s uniq_ret=558
-[rag-pg] turn 625/1201 elapsed=33.4s uniq_ret=581
-[rag-pg] turn 650/1201 elapsed=34.7s uniq_ret=601
-[rag-pg] turn 675/1201 elapsed=36.1s uniq_ret=628
-[rag-pg] turn 700/1201 elapsed=37.4s uniq_ret=639
-[rag-pg] turn 725/1201 elapsed=38.7s uniq_ret=656
-[rag-pg] turn 750/1201 elapsed=39.9s uniq_ret=678
-[rag-pg] turn 775/1201 elapsed=41.3s uniq_ret=697
-[rag-pg] turn 800/1201 elapsed=42.9s uniq_ret=720
-[rag-pg] turn 825/1201 elapsed=44.3s uniq_ret=740
-[rag-pg] turn 850/1201 elapsed=45.6s uniq_ret=764
-[rag-pg] turn 875/1201 elapsed=46.9s uniq_ret=787
-[rag-pg] turn 900/1201 elapsed=48.2s uniq_ret=808
-[rag-pg] turn 925/1201 elapsed=49.4s uniq_ret=827
-[rag-pg] turn 950/1201 elapsed=50.7s uniq_ret=853
-[rag-pg] turn 975/1201 elapsed=52.1s uniq_ret=872
-[rag-pg] turn 1000/1201 elapsed=53.4s uniq_ret=899
-[rag-pg] turn 1025/1201 elapsed=54.8s uniq_ret=918
-[rag-pg] turn 1050/1201 elapsed=56.5s uniq_ret=941
-[rag-pg] turn 1075/1201 elapsed=57.9s uniq_ret=960
-[rag-pg] turn 1100/1201 elapsed=59.4s uniq_ret=982
-[rag-pg] turn 1125/1201 elapsed=60.8s uniq_ret=1002
-[rag-pg] turn 1150/1201 elapsed=62.3s uniq_ret=1021
-[rag-pg] turn 1175/1201 elapsed=63.7s uniq_ret=1045
-[rag-pg] turn 1200/1201 elapsed=65.0s uniq_ret=1070
-[rag-pg] turn 1201/1201 elapsed=65.1s uniq_ret=1070
-{
-  "system": "rag-pg",
-  "n_turns": 1201,
-  "store_size_final": 1201,
-  "item_reuse_rate": 0.9105,
-  "token_reuse_rate": 0.8876,
-  "hot_concentration": {
-    "top_1pct_share": 0.1763,
-    "top_5pct_share": 0.4212,
-    "top_10pct_share": 0.5582,
-    "top_20pct_share": 0.6919
-  },
-  "prefix_vs_set_consecutive": {
-    "exact_prefix_item_match": 0.0171,
-    "exact_prefix_token_match": 0.0178,
-    "unordered_set_item_overlap": 0.4334,
-    "unordered_set_token_overlap": 0.4137
-  },
-  "mutations": {
-    "events": {},
-    "unique_mutated_ids": 0,
-    "retrieved_then_mutated_ids": 0,
-    "hot_invalidation_rate": 0.0
-  }
-}
-[11:21:04] skip access_mem0-pg_lme1
-[11:21:04] skip kv_gap_q14b
-/root/llama.cpp/build/bin/llama-server -m /root/models/gpt-oss-20b-MXFP4.gguf --alias local --port 8000 --host 127.0.0.1 -c 32768 -np 2 -ngl 99 -ctk f16 -ctv f16 -fa on --fit off --kv-unified --cache-ram 8192 --slot-save-path /opt/svc/data/kv_slots/ --metrics --jinja --no-webui -t 12 -lv 4 --load-mode auto
-LLM (gpt-oss-20b-MXFP4.gguf, PROFILE=gptoss20b) up
-{"load_wall_s": 4.101233243942261, "offloaded": "25/25", "buffers_mib": {"model:CPU_Mapped": 586.8, "model:CUDA0": 10949.4, "KV:CUDA0": 786.0, "compute:CUDA0": 123.0, "compute:CUDA_Host": 55.5}, "n_ctx_slot": 32768}
-proxy up
-[11:21:11] skip l5_scale_rag-pg
-[11:21:11] skip l5_scale_mem0-pg
-[11:21:11] skip l5_scale_mem0-qdrant
-[11:21:11] skip l5_scale_mem0-local
-[11:21:11] suite done -> /content/results/L4
+L=  4096 rep0 recompute=1206 gpu=20 ram=87(cache_n=4095) ssd_cold=83 ssd_warm=74 ms kv=108MB
+L=  8192 rep0 recompute=2439 gpu=22 ram=153(cache_n=8191) ssd_cold=141 ssd_warm=119 ms kv=204MB
+| L | recompute | gpu hit | RAM cache | SSD cold | SSD warm | save | KV MB |
+|---|---|---|---|---|---|---|---|
+| 4096 | 1206 | 20 | 87 | 83 | 74 | 80 | 108 |
+| 8192 | 2439 | 22 | 153 | 141 | 119 | 153 | 204 |
+[18:53:17] === hw_full_prof deep ncu (tg@8k & pp@1k)
+[18:54:42] ncu_deep_tg8k: rc=0
+[18:55:56] ncu_deep_pp: rc=0
+[18:55:56] suite done -> /content/results/L4

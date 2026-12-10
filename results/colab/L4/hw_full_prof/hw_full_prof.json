@@ -1,0 +1,174 @@
+{
+ "dram_bw": [
+  {
+   "threads": 1,
+   "array_mb": 536.9,
+   "copy_gbps": 12.59,
+   "triad_gbps": 12.83
+  },
+  {
+   "threads": 4,
+   "array_mb": 536.9,
+   "copy_gbps": 44.45,
+   "triad_gbps": 48.36
+  },
+  {
+   "threads": 12,
+   "array_mb": 536.9,
+   "copy_gbps": 57.28,
+   "triad_gbps": 62.59
+  }
+ ],
+ "loopback_net": {
+  "rtt": {
+   "1024": {
+    "p50_us": 22.1,
+    "p95_us": 29.6,
+    "eff_gbps": 0.05
+   },
+   "65536": {
+    "p50_us": 37.2,
+    "p95_us": 49.1,
+    "eff_gbps": 1.76
+   },
+   "1048576": {
+    "p50_us": 217.7,
+    "p95_us": 561.6,
+    "eff_gbps": 4.82
+   }
+  },
+  "bulk_256mb_gbps": 6.01
+ },
+ "perf_probe": {
+  "available": false,
+  "reason": "perf binary not installed"
+ },
+ "live_cpu_comm": {
+  "rag-pg": {
+   "system": "rag-pg",
+   "turns": 10,
+   "wall_s": 0.25,
+   "loopback_delta": {
+    "rx_mb": 0.35,
+    "tx_mb": 0.35,
+    "rx_pkts": 177,
+    "tx_pkts": 177,
+    "mb_per_turn": 0.035,
+    "pkts_per_turn": 17.7
+   },
+   "procs_delta": {
+    "llm_server": {
+     "user_s": 0.0,
+     "sys_s": 0.0,
+     "vol_cs": 0,
+     "nonvol_cs": 0,
+     "threads": 18,
+     "rss_mb": 1076.5
+    },
+    "embed_server": {
+     "user_s": 0.15,
+     "sys_s": 0.01,
+     "vol_cs": 40,
+     "nonvol_cs": 2,
+     "threads": 18,
+     "rss_mb": 1335.8
+    },
+    "proxy": {
+     "user_s": 0.01,
+     "sys_s": 0.0,
+     "vol_cs": 40,
+     "nonvol_cs": 0,
+     "threads": 1,
+     "rss_mb": 38.7
+    },
+    "postgres": {
+     "user_s": 0.01,
+     "sys_s": 0.0,
+     "vol_cs": 44,
+     "nonvol_cs": 0,
+     "threads": 7,
+     "rss_mb": 171.4
+    },
+    "qdrant": {
+     "user_s": 0.0,
+     "sys_s": 0.0,
+     "vol_cs": 0,
+     "nonvol_cs": 0,
+     "threads": 54,
+     "rss_mb": 83.3
+    },
+    "harness": {
+     "user_s": 0.05,
+     "sys_s": 0.0,
+     "vol_cs": 46,
+     "nonvol_cs": 0,
+     "threads": 13,
+     "rss_mb": 197.6
+    }
+   }
+  },
+  "mem0-pg": {
+   "system": "mem0-pg",
+   "turns": 10,
+   "wall_s": 21.13,
+   "loopback_delta": {
+    "rx_mb": 4.63,
+    "tx_mb": 4.63,
+    "rx_pkts": 3103,
+    "tx_pkts": 3103,
+    "mb_per_turn": 0.463,
+    "pkts_per_turn": 310.3
+   },
+   "procs_delta": {
+    "llm_server": {
+     "user_s": 19.43,
+     "sys_s": 0.18,
+     "vol_cs": 1073,
+     "nonvol_cs": 40,
+     "threads": 29,
+     "rss_mb": 1261.2
+    },
+    "embed_server": {
+     "user_s": 0.31,
+     "sys_s": 0.03,
+     "vol_cs": 96,
+     "nonvol_cs": 0,
+     "threads": 18,
+     "rss_mb": 1337.2
+    },
+    "proxy": {
+     "user_s": 0.2,
+     "sys_s": 0.03,
+     "vol_cs": 1010,
+     "nonvol_cs": 0,
+     "threads": 1,
+     "rss_mb": 38.7
+    },
+    "postgres": {
+     "user_s": 0.05,
+     "sys_s": 0.01,
+     "vol_cs": 511,
+     "nonvol_cs": 4,
+     "threads": 10,
+     "rss_mb": 273.7
+    },
+    "qdrant": {
+     "user_s": 0.01,
+     "sys_s": 0.02,
+     "vol_cs": 0,
+     "nonvol_cs": 0,
+     "threads": 54,
+     "rss_mb": 80.9
+    },
+    "harness": {
+     "user_s": 2.74,
+     "sys_s": 0.15,
+     "vol_cs": 405,
+     "nonvol_cs": 29,
+     "threads": 21,
+     "rss_mb": 341.0
+    }
+   }
+  }
+ }
+}

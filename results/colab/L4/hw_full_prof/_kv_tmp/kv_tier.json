@@ -1,0 +1,161 @@
+{
+ "meta": {
+  "label": "kv_pcie",
+  "props": {
+   "model_path": "/root/models/gpt-oss-20b-MXFP4.gguf",
+   "total_slots": 1
+  },
+  "n_ctx": 32768,
+  "cmd": "/root/llama.cpp/build/bin/llama-server -m /root/models/gpt-oss-20b-MXFP4.gguf --alias local --port 8000 --host 127.0.0.1 -c 32768 -np 1 -ngl 99 -ctk f16 -ctv f16 -fa on --fit off --kv-unified --cache-ram 8192 --slot-save-path /opt/svc/data/kv_slots/ --metrics --jinja --no-webui -t 12 -lv 4 --load-mode auto\nnsys: no --cuda-graph-trace; GGML_CUDA_DISABLE_GRAPHS=1\nnsys: nsys launch --session-new=memprof --trace=cuda"
+ },
+ "rows": [
+  {
+   "L": 4096,
+   "reps": [
+    {
+     "recompute": {
+      "wall_ms": 1206.1001800000213,
+      "prompt_ms": 1197.365,
+      "prompt_n": 4096,
+      "cache_n": 0
+     },
+     "gpu_hit": {
+      "wall_ms": 20.393315000092116,
+      "prompt_ms": 17.075,
+      "prompt_n": 1,
+      "cache_n": 4095
+     },
+     "ram_hit": {
+      "wall_ms": 86.56781700005922,
+      "prompt_ms": 17.484,
+      "prompt_n": 1,
+      "cache_n": 4095
+     },
+     "save": {
+      "wall_ms": 79.7925930000929,
+      "save_ms": 78.868,
+      "bytes": 113295044,
+      "n_tokens": 4096
+     },
+     "ssd_cold": {
+      "restore_wall_ms": 63.48205699987375,
+      "restore_ms": 62.492,
+      "bytes": 113295044,
+      "then_request": {
+       "wall_ms": 19.150394999996934,
+       "prompt_ms": 15.827,
+       "prompt_n": 1,
+       "cache_n": 4095
+      },
+      "total_ms": 82.63245199987068,
+      "dropped_cache": "fadvise",
+      "dev_rd_ios": null,
+      "llm_rd_bytes": 113295360
+     },
+     "ssd_warm": {
+      "restore_wall_ms": 53.004424999926414,
+      "restore_ms": 52.087,
+      "bytes": 113295044,
+      "then_request": {
+       "wall_ms": 20.776777000037328,
+       "prompt_ms": 17.515,
+       "prompt_n": 1,
+       "cache_n": 4095
+      },
+      "total_ms": 73.78120199996374,
+      "dropped_cache": false,
+      "dev_rd_ios": null,
+      "llm_rd_bytes": 0
+     }
+    }
+   ],
+   "median": {
+    "recompute_ms": 1206.1001800000213,
+    "recompute_prefill_ms": 1197.365,
+    "gpu_hit_ms": 20.393315000092116,
+    "ram_hit_ms": 86.56781700005922,
+    "ram_hit_cache_n": 4095,
+    "ssd_cold_ms": 82.63245199987068,
+    "ssd_cold_restore_ms": 63.48205699987375,
+    "ssd_warm_ms": 73.78120199996374,
+    "save_ms": 79.7925930000929,
+    "kv_bytes": 113295044,
+    "kv_bytes_per_token": 27659.9228515625
+   }
+  },
+  {
+   "L": 8192,
+   "reps": [
+    {
+     "recompute": {
+      "wall_ms": 2439.4071300000633,
+      "prompt_ms": 2433.678,
+      "prompt_n": 8192,
+      "cache_n": 0
+     },
+     "gpu_hit": {
+      "wall_ms": 21.96470900003078,
+      "prompt_ms": 17.023,
+      "prompt_n": 1,
+      "cache_n": 8191
+     },
+     "ram_hit": {
+      "wall_ms": 153.10612799999035,
+      "prompt_ms": 18.745,
+      "prompt_n": 1,
+      "cache_n": 8191
+     },
+     "save": {
+      "wall_ms": 152.8412830000434,
+      "save_ms": 151.897,
+      "bytes": 214023876,
+      "n_tokens": 8192
+     },
+     "ssd_cold": {
+      "restore_wall_ms": 118.6949939999522,
+      "restore_ms": 117.688,
+      "bytes": 214023876,
+      "then_request": {
+       "wall_ms": 22.16155299993261,
+       "prompt_ms": 16.983,
+       "prompt_n": 1,
+       "cache_n": 8191
+      },
+      "total_ms": 140.8565469998848,
+      "dropped_cache": "fadvise",
+      "dev_rd_ios": null,
+      "llm_rd_bytes": 214024192
+     },
+     "ssd_warm": {
+      "restore_wall_ms": 95.22781900000155,
+      "restore_ms": 94.316,
+      "bytes": 214023876,
+      "then_request": {
+       "wall_ms": 23.69182899997213,
+       "prompt_ms": 18.465,
+       "prompt_n": 1,
+       "cache_n": 8191
+      },
+      "total_ms": 118.91964799997368,
+      "dropped_cache": false,
+      "dev_rd_ios": null,
+      "llm_rd_bytes": 0
+     }
+    }
+   ],
+   "median": {
+    "recompute_ms": 2439.4071300000633,
+    "recompute_prefill_ms": 2433.678,
+    "gpu_hit_ms": 21.96470900003078,
+    "ram_hit_ms": 153.10612799999035,
+    "ram_hit_cache_n": 8191,
+    "ssd_cold_ms": 140.8565469998848,
+    "ssd_cold_restore_ms": 118.6949939999522,
+    "ssd_warm_ms": 118.91964799997368,
+    "save_ms": 152.8412830000434,
+    "kv_bytes": 214023876,
+    "kv_bytes_per_token": 26125.96142578125
+   }
+  }
+ ]
+}

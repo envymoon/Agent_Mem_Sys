@@ -14,7 +14,8 @@
   "q14b_kv",
   "hierarchy_prof",
   "hindsight_prof",
-  "hierarchy_prof # rag fix"
+  "hierarchy_prof # rag fix",
+  "hw_full_prof"
  ],
  "gave_up": [
   "kprof",

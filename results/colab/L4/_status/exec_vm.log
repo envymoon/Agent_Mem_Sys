@@ -1,49 +1,13 @@
 restored 56 finished runs from /content/Agent_Mem_Sys/results/colab/L4
-[2026-12-10 08:42:29Z] bootstrap: gpu=['NVIDIA L4'] OUT=/content/results/L4 PROFILE=gptoss20b DL_PROFILES=gptoss20b cap=3 h keepalive=pid 831
-[2026-12-10 08:42:29Z] setup attempt 1 | line=None try=0 run=None | 56 runs done | backup=download+ack missing=56 | idle 0.7 min
-[2026-12-10 08:52:29Z] setup attempt 1 | line=None try=0 run=None | 56 runs done | backup=download+ack missing=0 | idle 10.7 min
-[2026-12-10 09:01:01Z] setup attempt 1: rc=0 in 18.2 min
-[2026-12-10 09:01:01Z] supervisor up: OUT=/content/results/L4 SYNC= queue=['l1', 'score budget # after l1', 'lme', 'score budget # after lme', 'kprof', 'l1 # async', 'score budget # after async l1', 'lme # async', 'score budget # after async lme', 'kprof # retry', 'l1 # async retry', 'score budget # after async l1 retry', 'lme # async retry', 'score budget # after async lme retry', 'ablate_stall', 'q14b_kv', 'hierarchy_prof', 'hindsight_prof']
-[2026-12-10 09:01:01Z] start 'hierarchy_prof' attempt 1/3 at 0cca8df Add Direction A result files to DONE_MARKERS in colab/supervisor.py
-[2026-12-10 09:01:01Z] running | line=hierarchy_prof try=1 run=None | 56 runs done | backup=download+ack missing=0 | idle 19.2 min
-[2026-12-10 09:02:29Z] running | line=hierarchy_prof try=1 run=access_mem0-pg_lme1 | 56 runs done | backup=download+ack missing=0 | idle 0.1 min
-[2026-12-10 09:11:01Z] running | line=hierarchy_prof try=1 run=access_mem0-pg_lme1 | 56 runs done | backup=download+ack missing=0 | idle 2.5 min
-[2026-12-10 09:12:29Z] running | line=hierarchy_prof try=1 run=access_mem0-pg_lme1 | 56 runs done | backup=download+ack missing=0 | idle 1.4 min
-[2026-12-10 09:21:01Z] running | line=hierarchy_prof try=1 run=l5_scale_rag-pg | 58 runs done | backup=download+ack missing=2 | idle 0.3 min
-[2026-12-10 09:22:29Z] running | line=hierarchy_prof try=1 run=l5_scale_rag-pg | 59 runs done | backup=download+ack missing=3 | idle 1.7 min
-[2026-12-10 09:31:01Z] running | line=hierarchy_prof try=1 run=l5_scale_rag-pg | 59 runs done | backup=download+ack missing=3 | idle 10.3 min
-[2026-12-10 09:32:29Z] running | line=hierarchy_prof try=1 run=l5_scale_rag-pg | 59 runs done | backup=download+ack missing=4 | idle 11.7 min
-[2026-12-10 09:41:01Z] running | line=hierarchy_prof try=1 run=l5_scale_rag-pg | 59 runs done | backup=download+ack missing=1 | idle 20.3 min
-[2026-12-10 09:42:29Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-pg | 59 runs done | backup=download+ack missing=0 | idle 0.4 min
-[2026-12-10 09:51:01Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-pg | 60 runs done | backup=download+ack missing=1 | idle 8.9 min
-[2026-12-10 09:52:29Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-pg | 60 runs done | backup=download+ack missing=1 | idle 10.4 min
-[2026-12-10 10:01:01Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-pg | 60 runs done | backup=download+ack missing=0 | idle 18.9 min
-[2026-12-10 10:02:29Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-pg | 60 runs done | backup=download+ack missing=0 | idle 20.4 min
-[2026-12-10 10:11:01Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-pg | 60 runs done | backup=download+ack missing=0 | idle 28.9 min
-[2026-12-10 10:12:29Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-pg | 60 runs done | backup=download+ack missing=1 | idle 30.4 min
-[2026-12-10 10:21:01Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-pg | 60 runs done | backup=download+ack missing=0 | idle 38.9 min
-[2026-12-10 10:22:29Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-pg | 60 runs done | backup=download+ack missing=0 | idle 40.4 min
-[2026-12-10 10:31:01Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-qdrant | 61 runs done | backup=download+ack missing=1 | idle 3.3 min
-[2026-12-10 10:32:29Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-qdrant | 61 runs done | backup=download+ack missing=2 | idle 4.7 min
-[2026-12-10 10:41:01Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-qdrant | 61 runs done | backup=download+ack missing=0 | idle 13.3 min
-[2026-12-10 10:42:30Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-qdrant | 61 runs done | backup=download+ack missing=0 | idle 14.7 min
-[2026-12-10 10:51:01Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-local | 62 runs done | backup=download+ack missing=1 | idle 0.7 min
-[2026-12-10 10:52:30Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-local | 62 runs done | backup=download+ack missing=2 | idle 2.2 min
-[2026-12-10 11:01:01Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-local | 62 runs done | backup=download+ack missing=0 | idle 10.7 min
-[2026-12-10 11:02:30Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-local | 62 runs done | backup=download+ack missing=1 | idle 12.2 min
-[2026-12-10 11:11:01Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-local | 62 runs done | backup=download+ack missing=0 | idle 20.7 min
-[2026-12-10 11:12:30Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-local | 62 runs done | backup=download+ack missing=1 | idle 22.2 min
-[2026-12-10 11:16:32Z] finished 'hierarchy_prof'
-[2026-12-10 11:16:32Z] running | line=None try=0 run=l5_scale_mem0-local | 62 runs done | backup=download+ack missing=1 | idle 0.4 min
-[2026-12-10 11:16:34Z] start 'hindsight_prof' attempt 1/3 at b19c43f Fix grep buffering in hierarchy_prof and cap mem0 scale sizes to 50k/25k
-[2026-12-10 11:16:34Z] running | line=hindsight_prof try=1 run=l5_scale_mem0-local | 62 runs done | backup=download+ack missing=2 | idle 0.4 min
-[2026-12-10 11:19:04Z] finished 'hindsight_prof'
-[2026-12-10 11:19:04Z] running | line=None try=0 run=l5_scale_mem0-local | 62 runs done | backup=download+ack missing=1 | idle 0.0 min
-[2026-12-10 11:19:05Z] start 'hierarchy_prof # rag fix' attempt 1/3 at b19c43f Fix grep buffering in hierarchy_prof and cap mem0 scale sizes to 50k/25k
-[2026-12-10 11:19:05Z] running | line=hierarchy_prof # rag fix try=1 run=l5_scale_mem0-local | 62 runs done | backup=download+ack missing=1 | idle 0.0 min
-[2026-12-10 11:21:01Z] running | line=hierarchy_prof # rag fix try=1 run=access_rag-pg_lme5 | 62 runs done | backup=download+ack missing=1 | idle 0.0 min
-[2026-12-10 11:21:35Z] finished 'hierarchy_prof # rag fix'
-[2026-12-10 11:21:35Z] running | line=None try=0 run=access_rag-pg_lme5 | 63 runs done | backup=download+ack missing=2 | idle 0.4 min
-[2026-12-10 11:21:36Z] queue empty at b19c43f Fix grep buffering in hierarchy_prof and cap mem0 scale sizes to 50k/25k; waiting up to 10 min for new lines in colab/queue.txt
-[2026-12-10 11:21:36Z] idle (queue empty) | line=None try=0 run=access_rag-pg_lme5 | 63 runs done | backup=download+ack missing=2 | idle 0.4 min
-[2026-12-10 11:22:30Z] idle (queue empty) | line=None try=0 run=access_rag-pg_lme5 | 63 runs done | backup=download+ack missing=2 | idle 1.3 min
+[2026-12-10 18:32:50Z] bootstrap: gpu=['NVIDIA L4'] OUT=/content/results/L4 PROFILE=gptoss20b DL_PROFILES=gptoss20b cap=1.5 h keepalive=pid 648
+[2026-12-10 18:32:50Z] setup attempt 1 | line=None try=0 run=None | 56 runs done | backup=download+ack missing=56 | idle 0.7 min
+[2026-12-10 18:42:50Z] setup attempt 1 | line=None try=0 run=None | 56 runs done | backup=download+ack missing=0 | idle 10.7 min
+[2026-12-10 18:51:55Z] setup attempt 1: rc=0 in 18.7 min
+[2026-12-10 18:51:55Z] supervisor up: OUT=/content/results/L4 SYNC= queue=['l1', 'score budget # after l1', 'lme', 'score budget # after lme', 'kprof', 'l1 # async', 'score budget # after async l1', 'lme # async', 'score budget # after async lme', 'kprof # retry', 'l1 # async retry', 'score budget # after async l1 retry', 'lme # async retry', 'score budget # after async lme retry', 'ablate_stall', 'q14b_kv', 'hierarchy_prof', 'hindsight_prof', 'hierarchy_prof # rag fix', 'hw_full_prof']
+[2026-12-10 18:51:55Z] start 'hw_full_prof' attempt 1/3 at 3b12ac8 Add 5-subsystem full-machine hardware profiling suite (hw_full_prof)
+[2026-12-10 18:51:55Z] running | line=hw_full_prof try=1 run=None | 56 runs done | backup=download+ack missing=0 | idle 19.7 min
+[2026-12-10 18:52:51Z] running | line=hw_full_prof try=1 run=hw_full_prof | 57 runs done | backup=download+ack missing=1 | idle 0.0 min
+[2026-12-10 18:56:25Z] finished 'hw_full_prof'
+[2026-12-10 18:56:25Z] running | line=None try=0 run=hw_full_prof | 57 runs done | backup=download+ack missing=1 | idle 0.5 min
+[2026-12-10 18:56:26Z] queue empty at 3b12ac8 Add 5-subsystem full-machine hardware profiling suite (hw_full_prof); waiting up to 5 min for new lines in colab/queue.txt
+[2026-12-10 18:56:26Z] idle (queue empty) | line=None try=0 run=hw_full_prof | 57 runs done | backup=download+ack missing=2 | idle 0.5 min
