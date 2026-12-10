@@ -291,14 +291,15 @@ PYX
       # 3. Large-scale storage & retrieval scaling (10^3 -> 10^5 memories)
       stack
       for b in ${L5_BACKENDS:-rag-pg mem0-pg mem0-qdrant mem0-local}; do
-        sz=${SIZES:-1000,10000,50000,100000}
-        [ "$b" = mem0-local ] && sz=${SIZES_LOCAL:-1000,10000,25000,50000}
+        sz=${SIZES:-1000,10000,50000}
+        [ "$b" = rag-pg ] && sz=${SIZES_RAG:-1000,10000,50000,100000}
+        [ "$b" = mem0-local ] && sz=${SIZES_LOCAL:-1000,10000,25000}
         n=l5_scale_$b
         if [ -f "$OUT/$n/scale.json" ] && [ "$(jq length "$OUT/$n/scale.json")" -ge "$(echo "$sz" | tr , '\n' | wc -l)" ]; then
           log "skip $n"; continue
         fi
         fresh_stores; log "=== $n (sizes=$sz)"
-        $PY bench/scale_disk.py --backend "$b" --sizes "$sz" --out "$OUT/$n" 2>&1 | grep -v -i warn | tee -a "$OUT/suite.log"
+        $PY bench/scale_disk.py --backend "$b" --sizes "$sz" --out "$OUT/$n" 2>&1 | grep --line-buffered -v -i warn | tee -a "$OUT/suite.log"
         sync_out
       done ;;
   hindsight_prof)  # Fault-isolated Hindsight profiler (4-tier logical memory + TEMPR + reflect)
