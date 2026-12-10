@@ -255,6 +255,88 @@ PYX
           run "q14b_mem0-pg_noprefix_t${T_Q14B}" mem0-pg --turns "$T_Q14B" --qa 0 --async-add --think "$THINK" )
       )
       stack ;;
+  hierarchy_prof)  # Direction A: Semantic-to-Physical Memory Hierarchy Profiling (~60-75 min on L4)
+      stack
+      # 1. Access pattern, locality, reuse distance & mutation churn (LongMemEval multi-haystack)
+      n=access_rag-pg_lme5
+      if [ ! -f "$OUT/$n/access_pattern.json" ]; then
+        fresh_stores; log "=== $n"
+        $PY bench/access_pattern_prof.py --system rag-pg --dataset longmemeval --items "${AP_RAG_ITEMS:-70,233,366,0,1}" \
+          --out "$OUT/$n" 2>&1 | tee -a "$OUT/suite.log"
+        sync_out
+      else log "skip $n"; fi
+      n=access_mem0-pg_lme1
+      if [ ! -f "$OUT/$n/access_pattern.json" ]; then
+        fresh_stores; log "=== $n"
+        $PY bench/access_pattern_prof.py --system mem0-pg --dataset longmemeval --items "${AP_MEM0_ITEMS:-70}" \
+          --turns "${AP_MEM0_TURNS:-120}" --out "$OUT/$n" 2>&1 | tee -a "$OUT/suite.log"
+        sync_out
+      else log "skip $n"; fi
+      # 2. KV hierarchy gap: dynamic reordering & mutation prefix-collapse on dense Qwen3-14B
+      n=kv_gap_q14b
+      if [ ! -f "$OUT/$n/kv_hierarchy_gap.json" ]; then
+        ( unset P_NOTHINK P_CHAT_KWARGS P_BENCH
+          export PROFILE=q14b; source scripts/local/profiles.sh
+          mkdir -p "$MEMPROF_MODELS"
+          if [ ! -s "$LLM_GGUF" ] || [ -f "$LLM_GGUF.part" ]; then
+            log "downloading $LLM_REPO/$LLM_FILE -> $LLM_GGUF"
+            touch "$LLM_GGUF.part"
+            curl -fL --retry 5 -C - -o "$LLM_GGUF" "https://huggingface.co/$LLM_REPO/resolve/main/$LLM_FILE" && rm -f "$LLM_GGUF.part"
+          fi
+          export CACHE_RAM=8192 NP=1 CTX=32768; stack; log "=== $n"
+          $PY bench/kv_hierarchy_gap.py --out "$OUT/$n" --label "$n" --lens "${KV_GAP_LENS:-4096,8192}" 2>&1 | tee -a "$OUT/suite.log"
+        )
+        sync_out
+      else log "skip $n"; fi
+      # 3. Large-scale storage & retrieval scaling (10^3 -> 10^5 memories)
+      stack
+      for b in ${L5_BACKENDS:-rag-pg mem0-pg mem0-qdrant mem0-local}; do
+        sz=${SIZES:-1000,10000,50000,100000}
+        [ "$b" = mem0-local ] && sz=${SIZES_LOCAL:-1000,10000,25000,50000}
+        n=l5_scale_$b
+        if [ -f "$OUT/$n/scale.json" ] && [ "$(jq length "$OUT/$n/scale.json")" -ge "$(echo "$sz" | tr , '\n' | wc -l)" ]; then
+          log "skip $n"; continue
+        fi
+        fresh_stores; log "=== $n (sizes=$sz)"
+        $PY bench/scale_disk.py --backend "$b" --sizes "$sz" --out "$OUT/$n" 2>&1 | grep -v -i warn | tee -a "$OUT/suite.log"
+        sync_out
+      done ;;
+  hindsight_prof)  # Fault-isolated Hindsight profiler (4-tier logical memory + TEMPR + reflect)
+      n="hindsight_${PROFILE}_locomo_t${HS_TURNS:-40}"
+      if [ -f "$OUT/$n/hindsight_summary.json" ]; then
+        log "skip $n"
+      else
+        stack
+        if [ ! -x .venv-hindsight/bin/hindsight-api ]; then
+          log "installing hindsight-api into isolated .venv-hindsight (openai<3)"
+          uv venv -q -p 3.12 .venv-hindsight
+          uv pip install -q --python .venv-hindsight/bin/python "hindsight-api" "openai<3" 2>&1 | tail -10 | tee -a "$OUT/suite.log"
+        fi
+        pkill -f "hindsight-api" 2>/dev/null || true; sleep 1
+        rm -rf /tmp/hindsight_pg0 && mkdir -p /tmp/hindsight_pg0
+        HINDSIGHT_API_LLM_PROVIDER=openai \
+        HINDSIGHT_API_LLM_BASE_URL=http://127.0.0.1:8100/v1 \
+        HINDSIGHT_API_LLM_MODEL=local \
+        HINDSIGHT_API_LLM_API_KEY=sk-local \
+        HINDSIGHT_API_PORT=8888 \
+        HINDSIGHT_API_DATABASE_URL="pg0://hindsight" \
+        nohup .venv-hindsight/bin/hindsight-api >results/server_logs/hindsight.log 2>&1 </dev/null &
+        hspid=$!
+        for _ in $(seq 1 180); do
+          curl -sf http://127.0.0.1:8888/health >/dev/null && break
+          kill -0 "$hspid" 2>/dev/null || break
+          sleep 1
+        done
+        if curl -sf http://127.0.0.1:8888/health >/dev/null; then
+          log "=== $n (hindsight-api up)"
+          $PY bench/hindsight_prof.py --url http://127.0.0.1:8888 --proxy http://127.0.0.1:8100 \
+            --turns "${HS_TURNS:-40}" --qa "${HS_QA:-10}" --out "$OUT/$n" 2>&1 | tee -a "$OUT/suite.log"
+        else
+          log "hindsight-api failed to start: $(tail -10 results/server_logs/hindsight.log)"
+        fi
+        kill "$hspid" 2>/dev/null || true; pkill -f "hindsight-api" 2>/dev/null || true
+        sync_out
+      fi ;;
   *) log "unknown suite $suite" ;;
 esac; done
 sync_out

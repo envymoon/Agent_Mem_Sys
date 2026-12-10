@@ -20,4 +20,8 @@ score budget # after async lme retry
 # 补充消融（Q1: CUDA graph x JSON grammar 2x2; Q2: Qwen3-14B 稠密无 thinking + KV 层级压力）：
 ablate_stall
 q14b_kv
+# 方向 A（语义记忆层级 vs 物理存储层级错配：访存局部性/复用、动态重排 KV 崩塌、10^3-10^5 规模扩展、Hindsight）：
+hierarchy_prof
+hindsight_prof
+
 
