@@ -1,0 +1,80 @@
+{
+ "n_turns": 1201,
+ "store_size_final": 1201,
+ "total_retrieved_slots": 11955,
+ "total_retrieved_tokens": 4793105,
+ "mean_retrieved_tokens_per_turn": 3990.9,
+ "unique_items_retrieved": 1070,
+ "item_reuse_rate": 0.9105,
+ "token_reuse_rate": 0.8876,
+ "hot_concentration": {
+  "top_1pct_share": 0.1763,
+  "top_5pct_share": 0.4212,
+  "top_10pct_share": 0.5582,
+  "top_20pct_share": 0.6919
+ },
+ "reuse_distance_turns": {
+  "count": 10885,
+  "p25": 1,
+  "p50": 2,
+  "p75": 17,
+  "p90": 86,
+  "p95": 167,
+  "mean": 29.7
+ },
+ "prefix_vs_set_consecutive": {
+  "exact_prefix_item_match": 0.0171,
+  "exact_prefix_token_match": 0.0178,
+  "unordered_set_item_overlap": 0.4334,
+  "unordered_set_token_overlap": 0.4137
+ },
+ "lru_cache_curve": {
+  "10": {
+   "item_hit_rate": 0.2437,
+   "token_hit_rate": 0.2285
+  },
+  "25": {
+   "item_hit_rate": 0.5701,
+   "token_hit_rate": 0.5413
+  },
+  "50": {
+   "item_hit_rate": 0.6463,
+   "token_hit_rate": 0.606
+  },
+  "100": {
+   "item_hit_rate": 0.7229,
+   "token_hit_rate": 0.6759
+  },
+  "250": {
+   "item_hit_rate": 0.8242,
+   "token_hit_rate": 0.7835
+  },
+  "500": {
+   "item_hit_rate": 0.8837,
+   "token_hit_rate": 0.8531
+  },
+  "1000": {
+   "item_hit_rate": 0.9104,
+   "token_hit_rate": 0.8875
+  }
+ },
+ "working_set_mean_unique": {
+  "10": 48.4,
+  "25": 95.6,
+  "50": 157.9
+ },
+ "mutations": {
+  "events": {},
+  "unique_mutated_ids": 0,
+  "retrieved_then_mutated_ids": 0,
+  "hot_invalidation_rate": 0.0
+ },
+ "system": "rag-pg",
+ "dataset": "longmemeval",
+ "items": "70,233,366,0,1",
+ "topk": 10,
+ "wall_s": 65.18,
+ "footprint": {
+  "pg:rag_access_rag_pg_lme5": 18628608
+ }
+}

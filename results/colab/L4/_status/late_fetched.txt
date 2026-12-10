@@ -35,3 +35,13 @@ lme_gptoss20b_mem0-qdrant_i70_t0_async_think5+late1
 lme_gptoss20b_rag-pg_i233_t0_async_think5+late1
 lme_gptoss20b_rag-pg_i366_t0_async_think5+late1
 lme_gptoss20b_rag-pg_i70_t0_async_think5+late1
+l5_scale_rag-pg+late1
+l5_scale_rag-pg+late2
+l5_scale_rag-pg+late3
+l5_scale_mem0-pg+late1
+l5_scale_mem0-pg+late2
+l5_scale_mem0-qdrant+late1
+l5_scale_mem0-qdrant+late2
+l5_scale_mem0-local+late1
+l5_scale_mem0-local+late2
+l5_scale_mem0-local+late3

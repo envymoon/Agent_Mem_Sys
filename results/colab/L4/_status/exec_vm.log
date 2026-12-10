@@ -1,92 +1,49 @@
-╭───────────────────── Traceback (most recent call last) ──────────────────────╮
-│ /root/.local/share/uv/tools/google-colab-cli/lib/python3.13/site-packages/co │
-│ lab_cli/commands/execution.py:235 in exec_command                            │
-│                                                                              │
-│   232 │   │   │   )                                                          │
-│   233 │   │   │   state.prune_session(name)                                  │
-│   234 │   │   │   raise typer.Exit(1)                                        │
-│ ❱ 235 │   │   raise e                                                        │
-│   236 │                                                                      │
-│   237 │   try:                                                               │
-│   238 │   │   is_nb = file and file.endswith(".ipynb")                       │
-│                                                                              │
-│ /root/.local/share/uv/tools/google-colab-cli/lib/python3.13/site-packages/co │
-│ lab_cli/commands/execution.py:225 in exec_command                            │
-│                                                                              │
-│   222 │   )                                                                  │
-│   223 │   try:                                                               │
-│   224 │   │   # Ensure we are in /content which is the standard Colab        │
-│       working directory                                                      │
-│ ❱ 225 │   │   runtime.execute_code(                                          │
-│   226 │   │   │   "import os; os.makedirs('/content', exist_ok=True);        │
-│       os.chdir('/content')"                                                  │
-│   227 │   │   )                                                              │
-│   228 │   except Exception as e:                                             │
-│                                                                              │
-│ /root/.local/share/uv/tools/google-colab-cli/lib/python3.13/site-packages/co │
-│ lab_cli/runtime.py:259 in execute_code                                       │
-│                                                                              │
-│   256 │   │   │   │   │   │   if idx < len(outputs):                         │
-│   257 │   │   │   │   │   │   │   output_hook(outputs[idx])                  │
-│   258 │   │   │                                                              │
-│ ❱ 259 │   │   │   reply = self._execute_streaming(code, wrapped_output_hook, │
-│       timeout)                                                               │
-│   260 │   │   │   reply_content = reply["content"] if reply else {"status":  │
-│       "error"}                                                               │
-│   261 │   │                                                                  │
-│   262 │   │   # If there's an error status but no error in outputs,          │
-│       synthesize one                                                         │
-│                                                                              │
-│ /root/.local/share/uv/tools/google-colab-cli/lib/python3.13/site-packages/co │
-│ lab_cli/runtime.py:329 in _execute_streaming                                 │
-│                                                                              │
-│   326 │   │   │   │   │   return msg                                         │
-│   327 │   │                                                                  │
-│   328 │   │   while True:                                                    │
-│ ❱ 329 │   │   │   msg = next_message(client.get_iopub_msg, "output")         │
-│   330 │   │   │   output_hook(msg)                                           │
-│   331 │   │   │   if (                                                       │
-│   332 │   │   │   │   msg["header"]["msg_type"] == "status"                  │
-│                                                                              │
-│ /root/.local/share/uv/tools/google-colab-cli/lib/python3.13/site-packages/co │
-│ lab_cli/runtime.py:305 in next_message                                       │
-│                                                                              │
-│   302 │   │   │   deadline = (time.monotonic() + timeout) if timeout is not  │
-│       None else None                                                         │
-│   303 │   │   │   while True:                                                │
-│   304 │   │   │   │   if not client.connection_ready.is_set():               │
-│ ❱ 305 │   │   │   │   │   raise RuntimeError("Connection was lost.")         │
-│   306 │   │   │   │   wait = _WAIT_SLICE_SEC                                 │
-│   307 │   │   │   │   if deadline is not None:                               │
-│   308 │   │   │   │   │   left = deadline - time.monotonic()                 │
-╰──────────────────────────────────────────────────────────────────────────────╯
-RuntimeError: Connection was lost.
-restored 47 finished runs from /content/Agent_Mem_Sys/results/colab/L4
-[2026-12-03 04:21:26Z] bootstrap: gpu=['NVIDIA L4'] OUT=/content/results/L4 PROFILE=gptoss20b DL_PROFILES=gptoss20b cap=5 h keepalive=pid 2126
-[2026-12-03 04:21:26Z] setup attempt 1 | line=None try=0 run=None | 47 runs done | backup=download+ack missing=47 | idle 5.9 min
-[2026-12-03 04:31:26Z] setup attempt 1 | line=None try=0 run=None | 47 runs done | backup=download+ack missing=47 | idle 15.9 min
-[2026-12-03 04:39:19Z] setup attempt 1: rc=0 in 17.6 min
-[2026-12-03 04:39:19Z] supervisor up: OUT=/content/results/L4 SYNC= queue=['l1', 'score budget # after l1', 'lme', 'score budget # after lme', 'kprof', 'l1 # async', 'score budget # after async l1', 'lme # async', 'score budget # after async lme', 'kprof # retry', 'l1 # async retry', 'score budget # after async l1 retry', 'lme # async retry', 'score budget # after async lme retry', 'ablate_stall', 'q14b_kv']
-[2026-12-03 04:39:21Z] start 'ablate_stall' attempt 1/3 at cafde2c Colab status: setup for ablate_stall + q14b_kv
-[2026-12-03 04:39:21Z] running | line=ablate_stall try=1 run=None | 47 runs done | backup=download+ack missing=0 | idle 23.8 min
-[2026-12-03 04:41:27Z] running | line=ablate_stall try=1 run=ablate_stall_gptoss20b_mem0-pg_graph1_json1_t20 | 47 runs done | backup=download+ack missing=0 | idle 0.0 min
-[2026-12-03 04:49:19Z] running | line=ablate_stall try=1 run=ablate_stall_gptoss20b_mem0-pg_graph0_json0_t20 | 50 runs done | backup=download+ack missing=3 | idle 0.0 min
-[2026-12-03 04:49:51Z] finished 'ablate_stall'
-[2026-12-03 04:49:51Z] running | line=None try=0 run=None | 51 runs done | backup=download+ack missing=4 | idle 0.2 min
-[2026-12-03 04:49:52Z] start 'q14b_kv' attempt 1/3 at cafde2c Colab status: setup for ablate_stall + q14b_kv
-[2026-12-03 04:49:52Z] running | line=q14b_kv try=1 run=None | 51 runs done | backup=download+ack missing=4 | idle 0.2 min
-[2026-12-03 04:51:27Z] running | line=q14b_kv try=1 run=rates_q14b | 51 runs done | backup=download+ack missing=4 | idle 0.1 min
-[2026-12-03 04:59:19Z] running | line=q14b_kv try=1 run=kv_q14b_ram0 | 53 runs done | backup=download+ack missing=6 | idle 0.5 min
-[2026-12-03 05:01:27Z] running | line=q14b_kv try=1 run=kv_q14b_ram0 | 53 runs done | backup=download+ack missing=6 | idle 0.1 min
-[2026-12-03 05:09:19Z] running | line=q14b_kv try=1 run=q14b_rag-pg_base_t50 | 54 runs done | backup=download+ack missing=7 | idle 0.0 min
-[2026-12-03 05:11:27Z] running | line=q14b_kv try=1 run=q14b_mem0-pg_base_t50 | 55 runs done | backup=download+ack missing=8 | idle 0.0 min
-[2026-12-03 05:19:20Z] running | line=q14b_kv try=1 run=q14b_mem0-pg_tight_ram8192_t50 | 56 runs done | backup=download+ack missing=9 | idle 0.1 min
-[2026-12-03 05:21:27Z] running | line=q14b_kv try=1 run=q14b_mem0-pg_tight_ram8192_t50 | 56 runs done | backup=download+ack missing=9 | idle 0.0 min
-[2026-12-03 05:29:20Z] running | line=q14b_kv try=1 run=q14b_mem0-pg_tight_ram0_t50 | 57 runs done | backup=download+ack missing=10 | idle 0.0 min
-[2026-12-03 05:31:27Z] running | line=q14b_kv try=1 run=q14b_mem0-pg_noprefix_t50 | 58 runs done | backup=download+ack missing=11 | idle 0.1 min
-[2026-12-03 05:39:20Z] running | line=q14b_kv try=1 run=q14b_mem0-pg_noprefix_t50 | 58 runs done | backup=download+ack missing=0 | idle 0.1 min
-[2026-12-03 05:41:27Z] running | line=q14b_kv try=1 run=None | 59 runs done | backup=download+ack missing=1 | idle 0.1 min
-[2026-12-03 05:41:52Z] finished 'q14b_kv'
-[2026-12-03 05:41:52Z] running | line=None try=0 run=None | 59 runs done | backup=download+ack missing=1 | idle 0.5 min
-[2026-12-03 05:41:53Z] queue empty at 8026c39 Colab L4: ablate_stall (4 cells), q14b rates/kv_tier, 4 of 5 q14b runs; waiting up to 15 min for new lines in colab/queue.txt
-[2026-12-03 05:41:53Z] idle (queue empty) | line=None try=0 run=None | 59 runs done | backup=download+ack missing=1 | idle 0.5 min
+restored 56 finished runs from /content/Agent_Mem_Sys/results/colab/L4
+[2026-12-10 08:42:29Z] bootstrap: gpu=['NVIDIA L4'] OUT=/content/results/L4 PROFILE=gptoss20b DL_PROFILES=gptoss20b cap=3 h keepalive=pid 831
+[2026-12-10 08:42:29Z] setup attempt 1 | line=None try=0 run=None | 56 runs done | backup=download+ack missing=56 | idle 0.7 min
+[2026-12-10 08:52:29Z] setup attempt 1 | line=None try=0 run=None | 56 runs done | backup=download+ack missing=0 | idle 10.7 min
+[2026-12-10 09:01:01Z] setup attempt 1: rc=0 in 18.2 min
+[2026-12-10 09:01:01Z] supervisor up: OUT=/content/results/L4 SYNC= queue=['l1', 'score budget # after l1', 'lme', 'score budget # after lme', 'kprof', 'l1 # async', 'score budget # after async l1', 'lme # async', 'score budget # after async lme', 'kprof # retry', 'l1 # async retry', 'score budget # after async l1 retry', 'lme # async retry', 'score budget # after async lme retry', 'ablate_stall', 'q14b_kv', 'hierarchy_prof', 'hindsight_prof']
+[2026-12-10 09:01:01Z] start 'hierarchy_prof' attempt 1/3 at 0cca8df Add Direction A result files to DONE_MARKERS in colab/supervisor.py
+[2026-12-10 09:01:01Z] running | line=hierarchy_prof try=1 run=None | 56 runs done | backup=download+ack missing=0 | idle 19.2 min
+[2026-12-10 09:02:29Z] running | line=hierarchy_prof try=1 run=access_mem0-pg_lme1 | 56 runs done | backup=download+ack missing=0 | idle 0.1 min
+[2026-12-10 09:11:01Z] running | line=hierarchy_prof try=1 run=access_mem0-pg_lme1 | 56 runs done | backup=download+ack missing=0 | idle 2.5 min
+[2026-12-10 09:12:29Z] running | line=hierarchy_prof try=1 run=access_mem0-pg_lme1 | 56 runs done | backup=download+ack missing=0 | idle 1.4 min
+[2026-12-10 09:21:01Z] running | line=hierarchy_prof try=1 run=l5_scale_rag-pg | 58 runs done | backup=download+ack missing=2 | idle 0.3 min
+[2026-12-10 09:22:29Z] running | line=hierarchy_prof try=1 run=l5_scale_rag-pg | 59 runs done | backup=download+ack missing=3 | idle 1.7 min
+[2026-12-10 09:31:01Z] running | line=hierarchy_prof try=1 run=l5_scale_rag-pg | 59 runs done | backup=download+ack missing=3 | idle 10.3 min
+[2026-12-10 09:32:29Z] running | line=hierarchy_prof try=1 run=l5_scale_rag-pg | 59 runs done | backup=download+ack missing=4 | idle 11.7 min
+[2026-12-10 09:41:01Z] running | line=hierarchy_prof try=1 run=l5_scale_rag-pg | 59 runs done | backup=download+ack missing=1 | idle 20.3 min
+[2026-12-10 09:42:29Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-pg | 59 runs done | backup=download+ack missing=0 | idle 0.4 min
+[2026-12-10 09:51:01Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-pg | 60 runs done | backup=download+ack missing=1 | idle 8.9 min
+[2026-12-10 09:52:29Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-pg | 60 runs done | backup=download+ack missing=1 | idle 10.4 min
+[2026-12-10 10:01:01Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-pg | 60 runs done | backup=download+ack missing=0 | idle 18.9 min
+[2026-12-10 10:02:29Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-pg | 60 runs done | backup=download+ack missing=0 | idle 20.4 min
+[2026-12-10 10:11:01Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-pg | 60 runs done | backup=download+ack missing=0 | idle 28.9 min
+[2026-12-10 10:12:29Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-pg | 60 runs done | backup=download+ack missing=1 | idle 30.4 min
+[2026-12-10 10:21:01Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-pg | 60 runs done | backup=download+ack missing=0 | idle 38.9 min
+[2026-12-10 10:22:29Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-pg | 60 runs done | backup=download+ack missing=0 | idle 40.4 min
+[2026-12-10 10:31:01Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-qdrant | 61 runs done | backup=download+ack missing=1 | idle 3.3 min
+[2026-12-10 10:32:29Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-qdrant | 61 runs done | backup=download+ack missing=2 | idle 4.7 min
+[2026-12-10 10:41:01Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-qdrant | 61 runs done | backup=download+ack missing=0 | idle 13.3 min
+[2026-12-10 10:42:30Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-qdrant | 61 runs done | backup=download+ack missing=0 | idle 14.7 min
+[2026-12-10 10:51:01Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-local | 62 runs done | backup=download+ack missing=1 | idle 0.7 min
+[2026-12-10 10:52:30Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-local | 62 runs done | backup=download+ack missing=2 | idle 2.2 min
+[2026-12-10 11:01:01Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-local | 62 runs done | backup=download+ack missing=0 | idle 10.7 min
+[2026-12-10 11:02:30Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-local | 62 runs done | backup=download+ack missing=1 | idle 12.2 min
+[2026-12-10 11:11:01Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-local | 62 runs done | backup=download+ack missing=0 | idle 20.7 min
+[2026-12-10 11:12:30Z] running | line=hierarchy_prof try=1 run=l5_scale_mem0-local | 62 runs done | backup=download+ack missing=1 | idle 22.2 min
+[2026-12-10 11:16:32Z] finished 'hierarchy_prof'
+[2026-12-10 11:16:32Z] running | line=None try=0 run=l5_scale_mem0-local | 62 runs done | backup=download+ack missing=1 | idle 0.4 min
+[2026-12-10 11:16:34Z] start 'hindsight_prof' attempt 1/3 at b19c43f Fix grep buffering in hierarchy_prof and cap mem0 scale sizes to 50k/25k
+[2026-12-10 11:16:34Z] running | line=hindsight_prof try=1 run=l5_scale_mem0-local | 62 runs done | backup=download+ack missing=2 | idle 0.4 min
+[2026-12-10 11:19:04Z] finished 'hindsight_prof'
+[2026-12-10 11:19:04Z] running | line=None try=0 run=l5_scale_mem0-local | 62 runs done | backup=download+ack missing=1 | idle 0.0 min
+[2026-12-10 11:19:05Z] start 'hierarchy_prof # rag fix' attempt 1/3 at b19c43f Fix grep buffering in hierarchy_prof and cap mem0 scale sizes to 50k/25k
+[2026-12-10 11:19:05Z] running | line=hierarchy_prof # rag fix try=1 run=l5_scale_mem0-local | 62 runs done | backup=download+ack missing=1 | idle 0.0 min
+[2026-12-10 11:21:01Z] running | line=hierarchy_prof # rag fix try=1 run=access_rag-pg_lme5 | 62 runs done | backup=download+ack missing=1 | idle 0.0 min
+[2026-12-10 11:21:35Z] finished 'hierarchy_prof # rag fix'
+[2026-12-10 11:21:35Z] running | line=None try=0 run=access_rag-pg_lme5 | 63 runs done | backup=download+ack missing=2 | idle 0.4 min
+[2026-12-10 11:21:36Z] queue empty at b19c43f Fix grep buffering in hierarchy_prof and cap mem0 scale sizes to 50k/25k; waiting up to 10 min for new lines in colab/queue.txt
+[2026-12-10 11:21:36Z] idle (queue empty) | line=None try=0 run=access_rag-pg_lme5 | 63 runs done | backup=download+ack missing=2 | idle 0.4 min
+[2026-12-10 11:22:30Z] idle (queue empty) | line=None try=0 run=access_rag-pg_lme5 | 63 runs done | backup=download+ack missing=2 | idle 1.3 min

@@ -11,7 +11,10 @@
   "lme # async retry",
   "score budget # after async lme retry",
   "ablate_stall",
-  "q14b_kv"
+  "q14b_kv",
+  "hierarchy_prof",
+  "hindsight_prof",
+  "hierarchy_prof # rag fix"
  ],
  "gave_up": [
   "kprof",
