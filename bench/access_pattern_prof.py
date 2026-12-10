@@ -246,7 +246,7 @@ def main() -> None:
         orig_search = sysm.search
 
         def tracked_rag_search(q: str, uid: str, k: int):
-            v = sysm.embed(q)
+            (v,) = sysm._embed([q])
             with sysm.conn.cursor() as cur:
                 cur.execute(
                     f"SELECT id, text FROM {sysm.tbl} WHERE user_id=%s ORDER BY embedding <=> %s LIMIT %s",

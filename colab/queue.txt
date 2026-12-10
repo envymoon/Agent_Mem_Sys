@@ -23,5 +23,7 @@ q14b_kv
 # 方向 A（语义记忆层级 vs 物理存储层级错配：访存局部性/复用、动态重排 KV 崩塌、10^3-10^5 规模扩展、Hindsight）：
 hierarchy_prof
 hindsight_prof
+hierarchy_prof # rag fix
+
 
 
