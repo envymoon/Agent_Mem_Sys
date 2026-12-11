@@ -136,7 +136,7 @@ def build_spec():
                            "rag-pg window is only ~1.5 s (no LLM); its GPU columns are the co-running foreground, not write cost."],
                   source="analysis/mem_phase_hw.py → l1_sync_t100.<system>.phase_hw.BG_WRITE (hw.jsonl gpu[0])"))
     lm = lambda k: bw(k, "mem0-local")["cpu_harness_mean"]
-    S.append(dict(kicker="CPU during memory writes", title=f"Observation: the in-process store (mem0-local) bursts to all 12 cores during writes; its mean CPU is {lm('lme_i0_t60'):.0f}% at 60 turns vs {lm('lme_i70_t0'):.0f}–{lm('lme_i366_t0'):.0f}% at 204–241 turns (11% on a 60-turn conversation, 59–66% on 204–241-turn ones); external DBs stay <3%",
+    S.append(dict(kicker="CPU during memory writes", title=f"Observation: the in-process store (mem0-local) bursts to all 12 cores during writes; its mean CPU is {lm('lme_i0_t60'):.0f}% at 60 turns vs {lm('lme_i70_t0'):.0f}–{lm('lme_i366_t0'):.0f}% at 204–241 turns ; external DBs stay <3%",
                   chart=fc,
                   bullets=[f"mem0-local (different conversations, not a controlled size sweep): peak {bw('lme_i70_t0','mem0-local')['cpu_harness_max']:.0f}% (all 12 cores) in every LME size; mean {lm('lme_i0_t60'):.0f}% (60 turns) → {lm('lme_i70_t0'):.0f}% (241 turns) → {lm('lme_i366_t0'):.0f}% (204 turns).",
                            f"mem0-pg / qdrant backend mean {bw('lme_i366_t0','mem0-pg')['cpu_postgres_mean']:.1f}% / {bw('lme_i366_t0','mem0-qdrant')['cpu_qdrant_mean']:.1f}% (LME 204 turns); peaks {bw('lme_i366_t0','mem0-pg')['cpu_postgres_max']:.0f}% / {bw('lme_i366_t0','mem0-qdrant')['cpu_qdrant_max']:.0f}%.",
