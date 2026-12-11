@@ -137,3 +137,16 @@ Use this sheet during advisor Q&A to open the exact raw file or run a 1-line com
   - **CPU**: Sys `12.6–12.7%` (max `72.0%`), `llm_server` `111–113%`, `neo4j` mean `4.1–4.9%`, **peak `840–851%` (8.5 cores)**.
   - **Host DRAM**: **`neo4j` peak RSS `2,736–2,944 MB`** (`3.8×` Postgres `785 MB`, `12.7×` `rag-pg` `232 MB`), `minflt` `43,829–56,084` (`0` majflt).
   - **Storage**: `neo4j` disk write `20.3 MB` (100t LoCoMo) / `22.5 MB` (60t LME). (`nsys` kernel trace and `l5_scale` 100k were not run for `graphiti`.)
+
+---
+
+## 12. Background memory-write path only (current deck: `docs/Agent_Mem_Sys_Hardware_Profiling.{pptx,html}`)
+- **Derived file:** `results/colab/L4/_analysis/mem_phase_hw.json` (built by `python3 analysis/mem_phase_hw.py`; deck by `python3 analysis/build_bgwrite_deck.py`).
+- **Method:** every `hw.jsonl` sample (4 Hz) is assigned to the `spans.jsonl` span that contains it (`agent.memorize` = BG_WRITE, `agent.retrieve` = BG_READ, `agent.generate` = foreground, excluded). Raw inputs per run: `spans.jsonl`, `hw.jsonl`, `llm_calls.jsonl`, `breakdown_multi.json`.
+- **Runs:** `l1_gptoss20b_<sys>_sync_t100` (5 systems), `lme_gptoss20b_<sys>_{i0_t60,i70_t0,i233_t0,i366_t0}` (graphiti: i0_t60 only).
+- **Quick commands:**
+  ```bash
+  jq '.l1_sync_t100.graphiti.phase_hw.BG_WRITE | {seconds, gpu_util_mean, gpu_power_w_mean, cpu_neo4j_max, rss_neo4j_max}' results/colab/L4/_analysis/mem_phase_hw.json
+  jq '.l1_sync_t100["mem0-pg"].ops["agent.memorize(chat)"]' results/colab/L4/_analysis/mem_phase_hw.json
+  ```
+- **Removed from the deck (foreground decode, not write path):** llama-bench, nsys/ncu kernel profiles, CUDA-Graph, `-np 2` (raw data still in repo §2–§7, §10).
