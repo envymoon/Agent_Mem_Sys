@@ -1,0 +1,61 @@
+{
+  "started_at": "2026-12-17T03:22:24Z",
+  "cpu_topology": "CPU NODE SOCKET CORE L1d:L1i:L2:L3 ONLINE\n  0    0      0    0 0:0:0:0          yes\n  1    0      0    1 1:1:1:0          yes\n  2    0      0    2 2:2:2:0          yes\n  3    0      0    3 3:3:3:0          yes\n  4    0      0    4 4:4:4:0          yes\n  5    0      0    5 5:5:5:0          yes\n  6    0      0    0 0:0:0:0          yes\n  7    0      0    1 1:1:1:0          yes\n  8    0      0    2 2:2:2:0          yes\n  9    0      0    3 3:3:3:0          yes\n 10    0      0    4 4:4:4:0          yes\n 11    0      0    5 5:5:5:0          yes",
+  "ov_version": "0.5.9",
+  "populate_raw": {
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"/content/rank2_ov_mvp/ov_bench_client.py\", line 12, in <module>\n    r = client.add_resource(path=\"/content/ov_docs\", target=\"viking://resources/eng_kb\", wait=True)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: SyncHTTPClient.add_resource() got an unexpected keyword argument 'target'\n"
+  },
+  "ov_workspace_bytes": 1718686,
+  "ov_rss_mb": 535.0,
+  "G0_ov_find": {
+    "n": 40,
+    "mean": 33.313,
+    "p50": 25.069,
+    "p95": 27.555,
+    "p99": 345.92,
+    "errors": 0
+  },
+  "G2_ov_find_slm3b_t6": {
+    "n": 40,
+    "mean": 35.448,
+    "p50": 34.528,
+    "p95": 46.307,
+    "p99": 59.579,
+    "errors": 0
+  },
+  "G2_ov_find_slm3b_t12": {
+    "n": 40,
+    "mean": 59.459,
+    "p50": 55.481,
+    "p95": 90.683,
+    "p99": 121.137,
+    "errors": 0
+  },
+  "G3_ov_find_ht_siblings": {
+    "n": 40,
+    "mean": 43.124,
+    "p50": 43.316,
+    "p95": 46.44,
+    "p99": 87.147,
+    "errors": 0
+  },
+  "G0b_ov_find_phys_3c": {
+    "n": 40,
+    "mean": 24.933,
+    "p50": 24.245,
+    "p95": 25.808,
+    "p99": 50.816,
+    "errors": 0
+  },
+  "G3b_ov_find_true_disjoint_phys": {
+    "n": 40,
+    "mean": 26.182,
+    "p50": 25.29,
+    "p95": 34.685,
+    "p99": 53.789,
+    "errors": 0
+  },
+  "status": "ok",
+  "finished_at": "2026-12-17T03:26:13Z"
+}
