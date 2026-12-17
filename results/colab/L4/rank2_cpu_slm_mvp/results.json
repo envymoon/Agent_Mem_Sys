@@ -1,0 +1,584 @@
+{
+  "started_at": "2026-12-17T02:50:30Z",
+  "sysinfo": {
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "cpu_count": 12,
+    "lscpu": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           46 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  12\nOn-line CPU(s) list:                     0-11\nVendor ID:                               GenuineIntel\nModel name:                              Intel(R) Xeon(R) CPU @ 2.20GHz\nCPU family:                              6\nModel:                                   85\nThread(s) per core:                      2\nCore(s) per socket:                      6\nSocket(s):                               1\nStepping:                                7\nBogoMIPS:                                4400.47\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch ssbd ibrs ibpb stibp ibrs_enhanced fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm mpx avx512f avx512dq rdseed adx smap clflushopt clwb avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves arat avx512_vnni md_clear arch_capabilities\nHypervisor vendor:                       KVM\nVirtualization type:                     full\nL1d cache:                               192 KiB (6 instances)\nL1i cache:                               192 KiB (6 instances)\nL2 cache:                                6 MiB (6 instances)\nL3 cache:                                38.5 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-11\nVulnerability Gather data sampling:      Not affected\nVulnerability Indirect target selection: Vulnerable\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Vulnerable\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Vulnerable\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Vulnerable\nVulnerability Spectre v1:                Vulnerable: __user pointer sanitization and usercopy barriers only; no swapgs barriers\nVulnerability Spectre v2:                Vulnerable; IBPB: disabled; STIBP: disabled; PBRSB-eIBRS: Vulnerable; BHI: Vulnerable\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Vulnerable\nVulnerability Vmscape:                   Not affected\n",
+    "gpu": "NVIDIA L4, 23034 MiB, 3, 16",
+    "mem": "total        used        free      shared  buff/cache   available\nMem:            52Gi       1.6Gi        48Gi       2.6Mi       3.2Gi        51Gi\nSwap:             0B          0B          0B",
+    "numa": "NUMA node(s):                            1\nNUMA node0 CPU(s):                       0-11"
+  },
+  "exp1_controlled": {
+    "G0_hnsw_alone": {
+      "n": 16970,
+      "mean": 2.825,
+      "p50": 2.791,
+      "p95": 3.251,
+      "p99": 3.457,
+      "max": 4.081,
+      "qps": 1413.81
+    },
+    "G0_gpu_h2d_alone": {
+      "n": 30,
+      "mean": 43.572,
+      "p50": 43.573,
+      "p95": 43.631,
+      "p99": 43.638,
+      "max": 43.638,
+      "size_mb": 512,
+      "mean_gbps": 11.475,
+      "p95_gbps": 11.46
+    },
+    "G0_hnsw_6cores": {
+      "n": 16970,
+      "mean": 2.825,
+      "p50": 2.79,
+      "p95": 3.242,
+      "p99": 3.476,
+      "max": 4.15,
+      "qps": 1413.87
+    },
+    "G0_gpu_h2d_6cores": {
+      "n": 30,
+      "mean": 43.562,
+      "p50": 43.549,
+      "p95": 43.646,
+      "p99": 43.654,
+      "max": 43.654,
+      "size_mb": 512,
+      "mean_gbps": 11.478,
+      "p95_gbps": 11.456
+    },
+    "G1_slm_sweep": {
+      "qwen1.5b": {
+        "t2": {
+          "prompt_tok_s": 12.24,
+          "gen_tok_s": 12.21,
+          "wall_ms": 13109.0,
+          "runs": [
+            {
+              "wall_ms": 13110.92,
+              "prompt_tok": 842,
+              "gen_tok": 160,
+              "prompt_tok_s": 12.22,
+              "gen_tok_s": 12.21
+            },
+            {
+              "wall_ms": 13107.07,
+              "prompt_tok": 842,
+              "gen_tok": 160,
+              "prompt_tok_s": 12.26,
+              "gen_tok_s": 12.21
+            }
+          ]
+        },
+        "t4": {
+          "prompt_tok_s": 21.03,
+          "gen_tok_s": 20.99,
+          "wall_ms": 7624.6,
+          "runs": [
+            {
+              "wall_ms": 7634.56,
+              "prompt_tok": 842,
+              "gen_tok": 160,
+              "prompt_tok_s": 21.03,
+              "gen_tok_s": 20.97
+            },
+            {
+              "wall_ms": 7614.6,
+              "prompt_tok": 842,
+              "gen_tok": 160,
+              "prompt_tok_s": 21.03,
+              "gen_tok_s": 21.02
+            }
+          ]
+        },
+        "t6": {
+          "prompt_tok_s": 28.19,
+          "gen_tok_s": 27.46,
+          "wall_ms": 5836.5,
+          "runs": [
+            {
+              "wall_ms": 6014.87,
+              "prompt_tok": 842,
+              "gen_tok": 160,
+              "prompt_tok_s": 27.92,
+              "gen_tok_s": 26.62
+            },
+            {
+              "wall_ms": 5658.04,
+              "prompt_tok": 842,
+              "gen_tok": 160,
+              "prompt_tok_s": 28.46,
+              "gen_tok_s": 28.3
+            }
+          ]
+        },
+        "t8": {
+          "prompt_tok_s": 17.51,
+          "gen_tok_s": 17.69,
+          "wall_ms": 9048.3,
+          "runs": [
+            {
+              "wall_ms": 9068.59,
+              "prompt_tok": 842,
+              "gen_tok": 160,
+              "prompt_tok_s": 17.96,
+              "gen_tok_s": 17.65
+            },
+            {
+              "wall_ms": 9028.09,
+              "prompt_tok": 842,
+              "gen_tok": 160,
+              "prompt_tok_s": 17.06,
+              "gen_tok_s": 17.73
+            }
+          ]
+        },
+        "t12": {
+          "prompt_tok_s": 16.78,
+          "gen_tok_s": 16.23,
+          "wall_ms": 9858.2,
+          "runs": [
+            {
+              "wall_ms": 9906.24,
+              "prompt_tok": 842,
+              "gen_tok": 160,
+              "prompt_tok_s": 16.85,
+              "gen_tok_s": 16.15
+            },
+            {
+              "wall_ms": 9810.11,
+              "prompt_tok": 842,
+              "gen_tok": 160,
+              "prompt_tok_s": 16.71,
+              "gen_tok_s": 16.31
+            }
+          ]
+        }
+      },
+      "qwen3b": {
+        "t2": {
+          "prompt_tok_s": 6.43,
+          "gen_tok_s": 6.5,
+          "wall_ms": 24644.0,
+          "runs": [
+            {
+              "wall_ms": 24710.33,
+              "prompt_tok": 842,
+              "gen_tok": 160,
+              "prompt_tok_s": 6.44,
+              "gen_tok_s": 6.48
+            },
+            {
+              "wall_ms": 24577.76,
+              "prompt_tok": 842,
+              "gen_tok": 160,
+              "prompt_tok_s": 6.42,
+              "gen_tok_s": 6.51
+            }
+          ]
+        },
+        "t4": {
+          "prompt_tok_s": 11.05,
+          "gen_tok_s": 11.6,
+          "wall_ms": 13805.5,
+          "runs": [
+            {
+              "wall_ms": 13788.41,
+              "prompt_tok": 842,
+              "gen_tok": 160,
+              "prompt_tok_s": 10.48,
+              "gen_tok_s": 11.62
+            },
+            {
+              "wall_ms": 13822.69,
+              "prompt_tok": 842,
+              "gen_tok": 160,
+              "prompt_tok_s": 11.63,
+              "gen_tok_s": 11.58
+            }
+          ]
+        },
+        "t6": {
+          "prompt_tok_s": 15.57,
+          "gen_tok_s": 15.14,
+          "wall_ms": 10567.2,
+          "runs": [
+            {
+              "wall_ms": 10593.69,
+              "prompt_tok": 842,
+              "gen_tok": 160,
+              "prompt_tok_s": 15.49,
+              "gen_tok_s": 15.11
+            },
+            {
+              "wall_ms": 10540.78,
+              "prompt_tok": 842,
+              "gen_tok": 160,
+              "prompt_tok_s": 15.64,
+              "gen_tok_s": 15.18
+            }
+          ]
+        },
+        "t8": {
+          "prompt_tok_s": 10.93,
+          "gen_tok_s": 10.86,
+          "wall_ms": 14726.4,
+          "runs": [
+            {
+              "wall_ms": 14718.78,
+              "prompt_tok": 842,
+              "gen_tok": 160,
+              "prompt_tok_s": 10.78,
+              "gen_tok_s": 10.87
+            },
+            {
+              "wall_ms": 14734.04,
+              "prompt_tok": 842,
+              "gen_tok": 160,
+              "prompt_tok_s": 11.07,
+              "gen_tok_s": 10.86
+            }
+          ]
+        },
+        "t12": {
+          "prompt_tok_s": 9.71,
+          "gen_tok_s": 9.97,
+          "wall_ms": 16050.7,
+          "runs": [
+            {
+              "wall_ms": 16118.67,
+              "prompt_tok": 842,
+              "gen_tok": 160,
+              "prompt_tok_s": 9.16,
+              "gen_tok_s": 9.93
+            },
+            {
+              "wall_ms": 15982.65,
+              "prompt_tok": 842,
+              "gen_tok": 160,
+              "prompt_tok_s": 10.27,
+              "gen_tok_s": 10.01
+            }
+          ]
+        }
+      }
+    },
+    "G2_unisolated": {
+      "qwen1.5b_t6": {
+        "hnsw": {
+          "n": 12659,
+          "mean": 4.732,
+          "p50": 5.596,
+          "p95": 6.309,
+          "p99": 9.14,
+          "max": 14.33,
+          "qps": 843.51
+        },
+        "gpu_h2d": {
+          "n": 30,
+          "mean": 43.936,
+          "p50": 43.627,
+          "p95": 46.296,
+          "p99": 46.297,
+          "max": 46.297,
+          "size_mb": 512,
+          "mean_gbps": 11.38,
+          "p95_gbps": 10.8
+        },
+        "sys_cpu_pct": 51.9,
+        "slm_completed": 1,
+        "slm_gen_tok_s_mean": 7.35
+      },
+      "qwen1.5b_t12": {
+        "hnsw": {
+          "n": 20111,
+          "mean": 2.98,
+          "p50": 2.87,
+          "p95": 3.515,
+          "p99": 5.883,
+          "max": 10.75,
+          "qps": 1340.45
+        },
+        "gpu_h2d": {
+          "n": 30,
+          "mean": 43.662,
+          "p50": 43.653,
+          "p95": 43.747,
+          "p99": 43.794,
+          "max": 43.794,
+          "size_mb": 512,
+          "mean_gbps": 11.452,
+          "p95_gbps": 11.429
+        },
+        "sys_cpu_pct": 47.8,
+        "slm_completed": 1,
+        "slm_gen_tok_s_mean": 8.64
+      },
+      "qwen3b_t6": {
+        "hnsw": {
+          "n": 13155,
+          "mean": 4.554,
+          "p50": 5.505,
+          "p95": 6.597,
+          "p99": 9.302,
+          "max": 21.267,
+          "qps": 876.72
+        },
+        "gpu_h2d": {
+          "n": 30,
+          "mean": 43.529,
+          "p50": 43.517,
+          "p95": 43.595,
+          "p99": 43.595,
+          "max": 43.595,
+          "size_mb": 512,
+          "mean_gbps": 11.487,
+          "p95_gbps": 11.469
+        },
+        "sys_cpu_pct": 53.1,
+        "slm_completed": 1,
+        "slm_gen_tok_s_mean": 6.03
+      },
+      "qwen3b_t12": {
+        "hnsw": {
+          "n": 20068,
+          "mean": 2.986,
+          "p50": 2.883,
+          "p95": 3.572,
+          "p99": 5.599,
+          "max": 11.452,
+          "qps": 1337.62
+        },
+        "gpu_h2d": {
+          "n": 30,
+          "mean": 43.616,
+          "p50": 43.61,
+          "p95": 43.692,
+          "p99": 43.701,
+          "max": 43.701,
+          "size_mb": 512,
+          "mean_gbps": 11.464,
+          "p95_gbps": 11.444
+        },
+        "sys_cpu_pct": 47.1,
+        "slm_completed": 1,
+        "slm_gen_tok_s_mean": 6.32
+      }
+    },
+    "G3_disjoint_cores": {
+      "qwen1.5b_slm05_t2": {
+        "hnsw": {
+          "n": 20851,
+          "mean": 2.874,
+          "p50": 2.827,
+          "p95": 3.408,
+          "p99": 3.841,
+          "max": 4.805,
+          "qps": 1389.84
+        },
+        "gpu_h2d": {
+          "n": 30,
+          "mean": 43.602,
+          "p50": 43.598,
+          "p95": 43.674,
+          "p99": 43.677,
+          "max": 43.677,
+          "size_mb": 512,
+          "mean_gbps": 11.467,
+          "p95_gbps": 11.448
+        },
+        "slm_completed": 2,
+        "slm_gen_tok_s_mean": 11.46
+      },
+      "qwen1.5b_slm05_t4": {
+        "hnsw": {
+          "n": 18032,
+          "mean": 3.324,
+          "p50": 3.276,
+          "p95": 4.189,
+          "p99": 4.535,
+          "max": 5.472,
+          "qps": 1201.9
+        },
+        "gpu_h2d": {
+          "n": 30,
+          "mean": 43.69,
+          "p50": 43.682,
+          "p95": 43.763,
+          "p99": 43.78,
+          "max": 43.78,
+          "size_mb": 512,
+          "mean_gbps": 11.444,
+          "p95_gbps": 11.425
+        },
+        "slm_completed": 2,
+        "slm_gen_tok_s_mean": 15.75
+      },
+      "qwen1.5b_slm05_t6": {
+        "hnsw": {
+          "n": 15811,
+          "mean": 3.79,
+          "p50": 3.747,
+          "p95": 4.384,
+          "p99": 4.67,
+          "max": 6.651,
+          "qps": 1053.78
+        },
+        "gpu_h2d": {
+          "n": 30,
+          "mean": 43.765,
+          "p50": 43.765,
+          "p95": 43.81,
+          "p99": 43.874,
+          "max": 43.874,
+          "size_mb": 512,
+          "mean_gbps": 11.425,
+          "p95_gbps": 11.413
+        },
+        "slm_completed": 3,
+        "slm_gen_tok_s_mean": 21.92
+      },
+      "qwen3b_slm05_t2": {
+        "hnsw": {
+          "n": 20553,
+          "mean": 2.916,
+          "p50": 2.863,
+          "p95": 3.436,
+          "p99": 3.884,
+          "max": 4.939,
+          "qps": 1369.93
+        },
+        "gpu_h2d": {
+          "n": 30,
+          "mean": 43.538,
+          "p50": 43.523,
+          "p95": 43.611,
+          "p99": 43.687,
+          "max": 43.687,
+          "size_mb": 512,
+          "mean_gbps": 11.484,
+          "p95_gbps": 11.465
+        },
+        "slm_completed": 1,
+        "slm_gen_tok_s_mean": 6.09
+      },
+      "qwen3b_slm05_t4": {
+        "hnsw": {
+          "n": 18044,
+          "mean": 3.321,
+          "p50": 3.246,
+          "p95": 4.218,
+          "p99": 4.551,
+          "max": 5.188,
+          "qps": 1202.74
+        },
+        "gpu_h2d": {
+          "n": 30,
+          "mean": 43.577,
+          "p50": 43.573,
+          "p95": 43.673,
+          "p99": 43.692,
+          "max": 43.692,
+          "size_mb": 512,
+          "mean_gbps": 11.474,
+          "p95_gbps": 11.449
+        },
+        "slm_completed": 1,
+        "slm_gen_tok_s_mean": 8.24
+      },
+      "qwen3b_slm05_t6": {
+        "hnsw": {
+          "n": 15658,
+          "mean": 3.827,
+          "p50": 3.788,
+          "p95": 4.429,
+          "p99": 4.74,
+          "max": 9.708,
+          "qps": 1043.66
+        },
+        "gpu_h2d": {
+          "n": 30,
+          "mean": 43.753,
+          "p50": 43.75,
+          "p95": 43.791,
+          "p99": 43.838,
+          "max": 43.838,
+          "size_mb": 512,
+          "mean_gbps": 11.428,
+          "p95_gbps": 11.418
+        },
+        "slm_completed": 2,
+        "slm_gen_tok_s_mean": 12.38
+      }
+    }
+  },
+  "finished_at": "2026-12-17T03:17:51Z",
+  "exp1b_true_disjoint_phys": {
+    "G0_hnsw_phys_3c": {
+      "n": 12889,
+      "mean": 2.792,
+      "p50": 2.759,
+      "p95": 3.194,
+      "p99": 3.395,
+      "qps": 1072.75
+    },
+    "G1_slm3b_phys_3c_tok_s": 9.7,
+    "G3b_hnsw_phys_3c_with_slm_012": {
+      "n": 15288,
+      "mean": 2.942,
+      "p50": 2.903,
+      "p95": 3.408,
+      "p99": 3.685,
+      "qps": 1017.21
+    },
+    "G3b_slm3b_tok_s": [
+      9.05
+    ]
+  },
+  "exp2_hindsight": {
+    "status": "ok",
+    "retain_on_cpu_slm_1.5b": {
+      "n": 15,
+      "mean": 14898.387,
+      "p50": 12926.479,
+      "p95": 40756.485,
+      "p99": 40756.485,
+      "max": 40756.485
+    },
+    "retain_errors": 0,
+    "G0_hindsight_recall": {
+      "n": 30,
+      "mean": 52.481,
+      "p50": 50.844,
+      "p95": 64.827,
+      "p99": 76.312,
+      "max": 76.312,
+      "errors": 0
+    },
+    "G2_hindsight_recall_unisolated": {
+      "n": 30,
+      "mean": 92.274,
+      "p50": 91.456,
+      "p95": 125.373,
+      "p99": 131.214,
+      "max": 131.214,
+      "errors": 0
+    },
+    "G3_hindsight_recall_disjoint": {
+      "n": 30,
+      "mean": 89.656,
+      "p50": 89.078,
+      "p95": 94.825,
+      "p99": 99.611,
+      "max": 99.611,
+      "errors": 0
+    }
+  },
+  "exp3_openviking": {
+    "status": "probed",
+    "import_probe": "0.5.9 ['__all__', '__builtins__', '__cached__', '__doc__', '__file__', '__getattr__', '__loader__', '__name__', '__package__', '__path__', '__spec__', '__version__', '_version']",
+    "import_err": ""
+  }
+}
