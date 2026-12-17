@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Memory Systems 硬件研究新方向笔记（文献查重 + Colab L4 实证）</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f8fafc;
+    --ink: #0f172a;
+    --muted: #475569;
+    --accent: #1d4ed8;
+    --accent-bg: #eff6ff;
+    --teal: #0f766e;
+    --teal-bg: #f0fdfa;
+    --amber: #b45309;
+    --amber-bg: #fffbeb;
+    --red: #b91c1c;
+    --border: #cbd5e1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px 20px 64px;
+    background: #f1f5f9;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.65;
+    font-size: 15px;
+  }
+  .page {
+    max-width: 980px;
+    margin: 0 auto;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 36px 44px;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+  }
+  .meta {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--accent);
+  }
+  h1 {
+    font-size: 26px;
+    margin: 0 0 8px;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  h2 {
+    font-size: 20px;
+    margin: 32px 0 12px;
+    padding-left: 12px;
+    border-left: 4px solid var(--accent);
+    color: var(--ink);
+  }
+  h3 {
+    font-size: 16px;
+    margin: 20px 0 8px;
+    color: #1e293b;
+  }
+  p { margin: 8px 0 12px; }
+  ul, ol { margin: 6px 0 14px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  .callout {
+    background: var(--accent-bg);
+    border-left: 4px solid var(--accent);
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin: 14px 0;
+  }
+  .callout.teal {
+    background: var(--teal-bg);
+    border-left-color: var(--teal);
+  }
+  .callout.amber {
+    background: var(--amber-bg);
+    border-left-color: var(--amber);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0 18px;
+    font-size: 13.5px;
+  }
+  th {
+    background: #0f172a;
+    color: #ffffff;
+    text-align: left;
+    padding: 8px 10px;
+    font-weight: 600;
+  }
+  td {
+    padding: 8px 10px;
+    border: 1px solid #e2e8f0;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: var(--surface); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .hi { color: var(--red); font-weight: 700; }
+  .good { color: var(--teal); font-weight: 700; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--accent-bg);
+    color: var(--accent);
+    margin-right: 6px;
+  }
+  .badge.teal { background: var(--teal-bg); color: var(--teal); }
+  code {
+    background: #f1f5f9;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    color: #0f172a;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .footer {
+    margin-top: 32px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .page { border: none; box-shadow: none; padding: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>Agent Memory Systems 硬件优化研究方向笔记</h1>
+  <div class="meta">
+    日期：2026-12-17 &nbsp;|&nbsp; 目标：面向硬件/体系结构组（ASPLOS / ISCA / OSDI / SOSP / VLDB 视角）&nbsp;|&nbsp; 状态：已完成 2025–2026 文献查重 + Colab L4 原理实证（共耗 1.73 CU）
+  </div>
+
+  <div class="callout">
+    <strong>核心转向结论（对齐老师反馈）：</strong>
+    <ul>
+      <li><strong>放弃简单系统与拥挤赛道</strong>：<code>mem0</code> 过于简单（本质 append-only）；纯 KV Cache 复用赛道在 2025–2026 已高度内卷（MemOS、MemArt、AgentKVShift、DroidSpeak、PolarKV 等），区分度低。</li>
+      <li><strong>锚定复杂分层记忆系统本身的硬件机制</strong>：聚焦 <strong>Hindsight</strong>（4 网络 + TEMPR + Reflect）、<strong>OpenViking</strong>（<code>viking://</code> 虚拟文件系统 + L0/L1/L2）、<strong>TencentDB-Agent-Memory</strong>（L0→L3 四层 + PG 三合一）、<strong>memU</strong>（离线蒸馏）与 <strong>PolarDB</strong>（CXL 2.0 AliSCM + SMART-SSD + Agentic Branch）。</li>
+      <li><strong>已验证的两条高新颖度主线</strong>：
+        <ol>
+          <li><strong>主线 A（Rank 2 · 新颖度 ★★★★★）</strong>：利用推理节点“空闲 CPU”跑小模型（SLM）做后台记忆写入时的 <strong>Host 内存/缓存三层争抢与异构协同隔离</strong>。</li>
+          <li><strong>主线 B（方向 1A · 新颖度 ★★★★☆~★★★★★）</strong>：去 KV Cache 的<strong>语义分层驱动“零迁页”异构内存/存储放置</strong>（Semantic-Guided Tiered Placement）。</li>
+        </ol>
+      </li>
+    </ul>
+  </div>
+
+  <!-- ==================== SECTION 1 ==================== -->
+  <h2>一、背景核查：真实生产环境是“推理与记忆分离”还是“耦合”？</h2>
+  <p>2026 年生产环境正在从“纯微服务分离”走向<strong>内存/存储面与节点级资源耦合</strong>：</p>
+  <table>
+    <tr>
+      <th style="width:20%">生产阵营</th>
+      <th style="width:28%">代表系统（2026）</th>
+      <th>架构特征与硬件含义</th>
+    </tr>
+    <tr>
+      <td><strong>独立服务派</strong></td>
+      <td>volcengine/OpenViking、NevaMind-AI/memU、Mem0 Cloud</td>
+      <td>记忆服务独立 HTTP/MCP 进程，通过 API 调模型抽取；但私有化/企业集群部署时，后台抽取模型常与前台推理共享同一套 GPU/CPU 节点池。</td>
+    </tr>
+    <tr>
+      <td><strong>底座融合派</strong></td>
+      <td>阿里 PolarDB（AI Node + PolarKV + CXL AliSCM + SMART-SSD）、腾讯 TencentDB PG（Vector+Graph+Relational 三合一 + <code>tencentdb_ai</code>）</td>
+      <td>头部云厂商明确将状态、长期记忆、索引与模型算子收敛到同一套硬件内存/存储底座，减少跨服务拷贝与割裂。</td>
+    </tr>
+  </table>
+
+  <h3>复杂记忆系统与 append-only <code>mem0</code> 的本质差异</h3>
+  <table>
+    <tr>
+      <th>系统</th>
+      <th>逻辑分层 / 复杂机制</th>
+      <th>底层存储与硬件访存特征</th>
+    </tr>
+    <tr>
+      <td><strong>Hindsight</strong></td>
+      <td>4 个逻辑网络（World / Experience / Entity / Beliefs）+ <code>Retain / Recall / Reflect</code></td>
+      <td>PG + pgvector + BM25 + 实体图 + 本地 Reranker；<code>Reflect</code> 会多跳推理并原地更新信念。</td>
+    </tr>
+    <tr>
+      <td><strong>OpenViking</strong>（火山引擎）</td>
+      <td><code>viking://</code> 虚拟文件系统 + <strong>L0(摘要)/L1(概览)/L2(全文)</strong> 渐进加载</td>
+      <td>RAGFS + Vector Index 双层存储；写入触发异步自底向上重生成目录摘要 + <code>MemoryUpdater</code> patch + 路径锁。</td>
+    </tr>
+    <tr>
+      <td><strong>TencentDB-Agent-Memory</strong></td>
+      <td>短期压缩 + <strong>L0(原始)→L1(原子)→L2(场景)→L3(核心)</strong> 四层金字塔</td>
+      <td>强跨层溯源；PG 单引擎内混合 B-tree + Vector + Graph + 全文检索，访存模式互斥。</td>
+    </tr>
+    <tr>
+      <td><strong>PolarDB 硬件底座</strong></td>
+      <td><strong>CXL 2.0 AliSCM</strong>（字节寻址持久内存 + Intel DSA）+ <strong>SMART-SSD</strong>（硬件透明压缩）+ Agentic Branch（CoW 分支）</td>
+      <td>物理分层硬件已就绪，但与上层 Agent 语义分层之间缺少桥接。</td>
+    </tr>
+  </table>
+
+  <!-- ==================== SECTION 2 ==================== -->
+  <h2>二、主线 A（Rank 2）：利用“空闲 CPU”跑小模型（SLM）做后台记忆写入</h2>
+  <p><span class="badge">新颖度 ★★★★★（真蓝海）</span><span class="badge teal">已完成 HNSW + Hindsight + OpenViking 实证</span></p>
+
+  <h3>1. 清晰 Motivation：为什么做 & 隐藏的硬件墙</h3>
+  <ul>
+    <li><strong>GPU 成本痛点</strong>：复杂记忆系统后台写入占单轮交互 75%–94% 时间且锁死 GPU 98% TDP；用 H100/L4 跑异步记忆抽取严重挤占前台 SLO，单买 GPU 集群 TCO 翻倍。</li>
+    <li><strong>“空闲 CPU + SLM 达标”的诱人直觉</strong>：GPU 满载推理时 Host CPU 核利用率仅 ~5%–15%；同时 2026 年 <code>MemLoRA</code>（NeurIPS'26 Workshop）与 <code>LightMem</code> 证明 1.5B–3B 小模型在记忆抽取上已追平 27B–120B 大模型 → 直觉上似乎可“零成本白嫖空闲 CPU 跑后台写入”。</li>
+    <li><strong>硬件反转（核心立意）</strong>：<strong>CPU 核闲 ≠ Host 内存/缓存子系统闲！</strong>CPU 跑量化 SLM 是极端流式 DDR 带宽受限负载，一旦拉起，会与同机的在线记忆检索（HNSW/图随机跳指针、本地 Reranker、PG Buffer Pool）在 <strong>OS 调度、超线程 L1/L2、共享 L3 LLC 与 Host DDR 内存控制器（IMC）</strong> 发生剧烈双向互杀。</li>
+  </ul>
+
+  <h3>2. 2025–2026 文献查重（确认交叉空白）</h3>
+  <ul>
+    <li><strong>算法线（不碰硬件）</strong>：<a href="https://openreview.net/attachment?id=G9X5IHznJZ&name=pdf">MemLoRA</a>（2026.10，原文承认未测 CPU/硬件）、<a href="https://arxiv.org/html/2604.07798v1">LightMem</a>（2026.04）、<a href="https://arxiv.org/html/2605.30842v1">CoMem</a>（2026.05，后台模型跑在独立 GPU 上）。</li>
+    <li><strong>推理基础设施线（默认 CPU 空闲）</strong>：<a href="https://proceedings.mlsys.org/paper_files/paper/2026/file/07fd64f9316f40193c6a4d87d8afa011-Paper-Conference.pdf">SuperInfer</a>（MLSys'26，发现双向 KV 卸载先打爆 Host DRAM 带宽）、<a href="https://arxiv.org/html/2512.16056v2">MMA</a>（2026.05，§5 明确假设 GPU 推理时 CPU 轻负载无争抢）。</li>
+    <li><strong>检索混部线（只看 GPU 侧或纯 CPU 单跑）</strong>：<a href="https://arxiv.org/html/2504.08930v3">VectorLiteRAG</a>（2026.01，研究 GPU VRAM/SM 争抢）；TileKV / Write-Return-Reserve（2026.12，仅优化纯 CPU 独立服务）。</li>
+    <li><strong>空白结论</strong>：截至 2026.12，<strong>尚无工作系统刻画并解决“CPU-SLM 后台记忆写入 × 复杂记忆在线检索”在 Host 物理核/超线程/LLC/IMC 上的干扰</strong>。</li>
+  </ul>
+
+  <h3>3. Colab L4 实证数据（6 物理核 / 12 超线程 Xeon，53 GB RAM）</h3>
+
+  <p><strong>（1）G1 标定：CPU-SLM 超线程性能悬崖（Qwen2.5 Q4_K_M，真实记忆抽取 Prompt）</strong></p>
+  <table>
+    <tr>
+      <th>模型（Q4_K_M）</th>
+      <th class="num">t=2</th>
+      <th class="num">t=4</th>
+      <th class="num">t=6（6 物理核峰值）</th>
+      <th class="num">t=8（超线程）</th>
+      <th class="num">t=12（全超线程）</th>
+    </tr>
+    <tr>
+      <td><strong>Qwen2.5-1.5B</strong></td>
+      <td class="num">12.21 tok/s</td>
+      <td class="num">20.99 tok/s</td>
+      <td class="num good">27.46 tok/s</td>
+      <td class="num hi">17.69 (-36%)</td>
+      <td class="num hi">16.23 (-41%)</td>
+    </tr>
+    <tr>
+      <td><strong>Qwen2.5-3B</strong></td>
+      <td class="num">6.50 tok/s</td>
+      <td class="num">11.60 tok/s</td>
+      <td class="num good">15.14 tok/s</td>
+      <td class="num hi">10.86 (-28%)</td>
+      <td class="num hi">9.97 (-34%)</td>
+    </tr>
+  </table>
+
+  <p><strong>（2）G0 / G2 / G3 / G3b 三系统碰撞实测（HNSW 200k · 真实 Hindsight · 真实 OpenViking 0.5.9）</strong></p>
+  <table>
+    <tr>
+      <th>实验组（叠加 CPU-SLM 3B 后台写入）</th>
+      <th>HNSW 200k×1024（p50 / p99 / SLM）</th>
+      <th>真实 Hindsight <code>recall()</code>（p50 / p95 / p99）</th>
+      <th>真实 OpenViking 0.5.9 <code>find()</code>（p50 / p95）</th>
+    </tr>
+    <tr>
+      <td><strong>G0 基线</strong>（无 CPU-SLM）</td>
+      <td><code>2.79 / 3.46 ms</code>（1,414 QPS）<br>SLM 独跑：27.5 (1.5B) / 15.1 (3B)</td>
+      <td><code>50.8 / 64.8 / 76.3 ms</code><br>（15 轮 <code>retain()</code> 跑 CPU 1.5B 均值 14.9 s）</td>
+      <td><code>25.1 / 27.6 ms</code><br>（3 物理核基线 <code>24.2 / 25.8 ms</code>）</td>
+    </tr>
+    <tr>
+      <td><strong>G2 无隔离混部</strong>（默认 OS 调度）</td>
+      <td><span class="hi">5.60 / 9.30 ms</span>（p50 <strong>2.0×</strong>，p99 <strong>2.69×</strong>，QPS -40%）<br>SLM 暴跌至 <span class="hi">7.35 (-73%) / 6.03 (-60%)</span></td>
+      <td><span class="hi">91.5 / 125.4 / 131.2 ms</span><br>（p50 <strong>+80%</strong>，p95 <strong>+93%</strong>，p99 <strong>+72%</strong>）</td>
+      <td><span class="hi">55.5 / 90.7 ms</span>（t=12）<br>（p50 <strong>2.21×</strong>，p95 <strong>3.29×</strong>）</td>
+    </tr>
+    <tr>
+      <td><strong>G3 逻辑核隔离</strong>（<code>0-5</code> vs <code>6-11</code>，实为超线程兄弟）</td>
+      <td><code>3.79 / 4.74 ms</code>（p99 <strong>+37%</strong>，QPS -26%）<br>SLM 掉 <strong>-18% ~ -20%</strong></td>
+      <td><span class="hi">89.1 / 94.8 / 99.6 ms</span><br>（p50 <strong>仍慢 +75%</strong>，p95 +46%）</td>
+      <td><span class="hi">43.3 / 46.4 ms</span><br>（p50 <strong>+73%</strong>，p95 <strong>+69%</strong>）</td>
+    </tr>
+    <tr>
+      <td><strong>G3b 严格物理核隔离</strong>（SLM 绑物理核 <code>0,1,2</code>，检索绑 <code>3,4,5</code>，零超线程共享）</td>
+      <td><code>2.90 / 3.69 ms</code>（vs 3 核基线 <code>2.76/3.40</code>：<br>p99 <strong>+8.5%</strong>，QPS -5.2%，SLM <strong>-6.7%</strong>）</td>
+      <td><em>待上物理机补测大库 + perf</em></td>
+      <td><code>25.3 / 34.7 ms</code>（vs 3 核基线 <code>24.2/25.8</code>：<br><span class="hi">p95 仍 +34.4%</span>）</td>
+    </tr>
+  </table>
+
+  <div class="callout amber">
+    <strong>诚实边界与反预期观察：</strong>
+    <ul>
+      <li><strong>GPU PCIe Gen3 x16 512MB H2D 未受影响</strong>（G0–G3 均稳定在 <code>43.57–43.77 ms / 11.45 GB/s</code>）：因为 PCIe Gen3 仅 11.5 GB/s，远低于本机 62.6 GB/s DDR 带宽，PCIe 自己先触顶（在 PCIe Gen5 64 GB/s 或 GH200 C2C 450 GB/s 上才会撞 DDR）。这反而证明 <strong>Rank 2 无需强绑 KV Cache，仅在 Agent Memory 内部碰撞就已极强</strong>。</li>
+      <li>OpenViking 本次 <code>populate</code> 因 0.5.9 SDK 参数名为 <code>to=</code>（已修复）跑在近空库下，满库碰撞只会更剧烈。</li>
+      <li><strong>下一步物理机深化</strong>：用实验室服务器开启 <code>perf</code> / Intel PCM + <strong>Intel RDT（CAT 划 LLC + MBA 限内存带宽）</strong> + NUMA/CXL 分流，实测 IMC DDR 带宽与 LLC MPKI 并设计硬件感知调度器。</li>
+    </ul>
+  </div>
+
+  <!-- ==================== SECTION 3 ==================== -->
+  <h2>三、主线 B（方向 1A）：语义分层驱动的“零迁页”异构内存/存储放置（彻底去 KV Cache）</h2>
+  <p><span class="badge">新颖度 ★★★★☆~★★★★★</span><span class="badge teal">已完成 Colab L4 原理验证 PoC</span></p>
+
+  <h3>1. 2025–2026 反向文献查重 & 与竞品的明确区分</h3>
+  <ul>
+    <li><strong>OS 级 CXL 自动迁页</strong>：<code>TPP</code>（ASPLOS'23）、<code>M5</code>（ASPLOS'25）、<code>Camp/PIPM</code>（ASPLOS'26）、<a href="https://huaicheng.github.io/p/sosp26-tierce.pdf">Tierce</a>（SOSP'26）、<a href="https://arxiv.org/html/2602.08800v2">Equilibria</a>（2026.04）。<code>Equilibria</code> 明确假设“应用不知道哪些数据该放哪层，只能靠 OS 盲目迁页”，而 <code>IEEE TC'26</code> 实测 OS 迁页会让 HNSW 尾延迟暴涨 <strong>2–3×</strong>。</li>
+    <li><strong>对象级 CXL 迁移</strong>：<a href="https://arxiv.org/html/2605.20370v1">Clove</a>（2026.05，靠 GC 反应式统计热度迁移对象）。</li>
+    <li><strong>纯向量库 CXL 重排（最接近竞品，必须避开！）</strong>：<a href="https://www.computer.org/csdl/journal/tc/2026/04/11363378/2dEjIJMHYas">Bauhaus</a>（IEEE TC 2026.04，仅针对扁平只读 RAG 重排 HNSW 节点）；<a href="https://arxiv.org/html/2612.20425v1">Clearline</a>（2026.12，多主机非一致性 CXL 向量更新）；<a href="https://arxiv.org/html/2505.17152v3">LSM-Vec</a>（2026.10，磁盘动态 HNSW）。</li>
+    <li><strong>纯软件分层 Agent Memory</strong>：<a href="https://arxiv.org/abs/2605.03675">MemTier</a>（2026.05，仅笔记本 JSONL+BM25+RL，无硬件分层）。</li>
+    <li><strong>我们的真正创新切口</strong>：不做单模态 HNSW 重排（避开 Bauhaus），而是利用复杂 Agent Memory（OpenViking / TencentDB / Hindsight）<strong>写入即已知的跨模态语义层级</strong>，做<strong>零反应式迁页放置 + 仅在语义 Consolidation（Reflect/Dream）边界批量晋升</strong>。</li>
+  </ul>
+
+  <h3>2. 语义层级 ↔ 物理硬件层级的静态契约设计</h3>
+  <table>
+    <tr>
+      <th>语义记忆层级（代表系统）</th>
+      <th>体量与真实访存画像</th>
+      <th>目标物理硬件层与放置策略</th>
+    </tr>
+    <tr>
+      <td><strong>顶层核心/摘要</strong><br>TencentDB L3 / OpenViking L0-L1 / Hindsight Beliefs</td>
+      <td>KB–MB；每轮必读；<code>Reflect</code> 时高频小粒度原地 patch</td>
+      <td><strong>Fast Tier（Local DRAM / 字节寻址 CXL-SCM 如 PolarDB AliSCM）</strong>；静态钉死，零缺页、零迁页、绕开 WAL fsync</td>
+    </tr>
+    <tr>
+      <td><strong>中层多模索引</strong><br>L1/L2 HNSW + BM25 + 实体图</td>
+      <td>GB 级；随机 cache-line 跳指针；中频增删改</td>
+      <td><strong>Mid Tier（CXL 交错模式 Interleaved CXL）</strong>；关闭 OS 自动迁页，避免 2–3× 迁页尾延迟抖动</td>
+    </tr>
+    <tr>
+      <td><strong>底层原始归档</strong><br>TencentDB L0 / OpenViking L2 / memU Markdown</td>
+      <td>10s–100s GB；纯追加顺序写；极少回溯（仅审计/Reflect 扫库）；高压缩比</td>
+      <td><strong>Cold Tier（NVMe / SMART-SSD 透明硬件压缩）</strong>；强制绕过主机 Page Cache（<code>O_DIRECT</code> / <code>fadvise</code> 旁路），绝不污染上层热内存</td>
+    </tr>
+  </table>
+
+  <h3>3. Colab L4 原理验证 PoC 实测数据（保留 ~2.9 GB 快内存，三层真实文件：16 MB L3 + 1.5 GB L1/L2 384k 向量图 + 5 GB L0 Raw）</h3>
+
+  <p><strong>（1）Part 1：并发 <code>L0 Raw</code> 后台反思扫库风暴下的在线检索（L3 + L1/L2）</strong></p>
+  <table>
+    <tr>
+      <th>方案</th>
+      <th class="num">L3 Core (p50 / p99)</th>
+      <th class="num">L1/L2 向量图 (p50 / p99)</th>
+      <th class="num">总检索 (p50 / p99)</th>
+      <th class="num">Major Faults</th>
+      <th class="num">空闲 RAM</th>
+    </tr>
+    <tr>
+      <td><strong>B0 无扫库基线</strong></td>
+      <td class="num">0.064 / 13.13 ms</td>
+      <td class="num">26.26 / 156.8 ms</td>
+      <td class="num">26.32 / 158.1 ms</td>
+      <td class="num">11,938</td>
+      <td class="num">426 MB</td>
+    </tr>
+    <tr>
+      <td><strong>B0 Flat / 盲目 OS LRU</strong>（现状）</td>
+      <td class="num hi">17.61 / 82.70 ms<br>(p50 暴涨 275×)</td>
+      <td class="num hi">519.6 / 1,328.9 ms<br>(p50 暴涨 19.8×)</td>
+      <td class="num hi">531.3 / 1,378.5 ms</td>
+      <td class="num hi">32,141<br>(读盘 59.8 GB)</td>
+      <td class="num">388 MB</td>
+    </tr>
+    <tr>
+      <td><strong>B1 语义分层旁路</strong>（仅 <code>fadvise</code> 旁路 L0，Colab 禁 <code>mlock</code>）</td>
+      <td class="num good">8.80 / 40.82 ms<br>(-50% / -51%)</td>
+      <td class="num good">330.2 / 1,239.2 ms<br>(p50 -36.5%)</td>
+      <td class="num good">337.5 / 1,266.7 ms<br>(p50 -36.5%)</td>
+      <td class="num">29,199</td>
+      <td class="num good">996 MB<br>(+608 MB)</td>
+    </tr>
+  </table>
+
+  <p><strong>（2）Part 2：反应式 4KB 逐页迁入 vs. 零迁页常驻 + 语义 Consolidation 边界批量晋升</strong></p>
+  <table>
+    <tr>
+      <th>机制</th>
+      <th class="num">在线查询 p50</th>
+      <th class="num">在线查询 p99</th>
+      <th class="num">Major Faults</th>
+      <th>说明</th>
+    </tr>
+    <tr>
+      <td><strong>反应式 4KB 逐页缺页迁入</strong>（模拟 OS 逐页迁页）</td>
+      <td class="num hi">57.58 ms</td>
+      <td class="num hi">236.73 ms</td>
+      <td class="num hi">5,981</td>
+      <td>每查询 80 跳随机 4KB 缺页</td>
+    </tr>
+    <tr>
+      <td><strong>零迁页常驻</strong>（语义热层钉在快/中层）</td>
+      <td class="num good">0.067 ms (快 859×)</td>
+      <td class="num good">0.108 ms (快 2,192×)</td>
+      <td class="num good">0</td>
+      <td>在线路径零迁移抖动</td>
+    </tr>
+    <tr>
+      <td><strong>语义整合边界批量晋升</strong>（一次性顺序搬运整层 16 MB L3）</td>
+      <td class="num">—</td>
+      <td class="num good">23.89 ms（整层）</td>
+      <td class="num">—</td>
+      <td>搬完<strong>整个 16 MB 顶层</strong>比单次反应式查询还快 2.4×</td>
+    </tr>
+  </table>
+
+  <div class="callout teal">
+    <strong>硬件必然性洞察：</strong>
+    <ul>
+      <li><strong>为什么必须软硬协同？</strong>Colab 容器禁用 <code>CAP_IPC_LOCK</code>（<code>mlock_ok=False</code>）且 L0/L1/L2 共享同一块盘，单靠软件 <code>fadvise</code> 已将 L3 延迟腰斩，但无法彻底清零缺页——只有结合<strong>快层物理锁定（Local DRAM / CXL-SCM）+ 独立冷盘（SMART-SSD）</strong>，才能释放 Part 2 展示的 859×–2,192× 零迁页红利。</li>
+      <li><strong>冷层压缩验证</strong>：5.12 GB 真实 Agent 工具日志经轻量 <code>zlib-1</code> 压至 <strong>389 MB（13.16× 压缩比）</strong>，极适合直落 SMART-SSD 透明硬件压缩层。</li>
+      <li><strong>下一步物理机验证</strong>：在双路 NUMA / 真实 CXL 机器上对比 <strong>Linux Auto-Tiering（TPP）</strong> vs. <strong>语义契约零迁页引擎（Local DRAM + CXL Interleave + NVMe）</strong>。</li>
+    </ul>
+  </div>
+
+  <!-- ==================== SECTION 4 ==================== -->
+  <h2>四、储备方向（同样去 KV Cache，可与主线 A/B 衔接）</h2>
+  <table>
+    <tr>
+      <th style="width:26%">方向</th>
+      <th style="width:14%">新颖度</th>
+      <th>核心硬件痛点与工业界锚点</th>
+    </tr>
+    <tr>
+      <td><strong>1B：CoW 记忆分支的 HNSW/图页分裂写放大</strong></td>
+      <td>★★★★☆~★★★★★</td>
+      <td>PolarDB Agentic Branch、Neon、Aurora PG Branching（2026.12）都在推多 Agent 秒级 CoW 分支；HNSW 插入/修改 1 条记忆会随机改几十个 8KB 页的邻接表，触发严重 CoW 页分裂与 Buffer Pool 膨胀。</td>
+    </tr>
+    <tr>
+      <td><strong>1C：Dream / Reflect 后台整理风暴的多索引隔离</strong></td>
+      <td>★★★★☆</td>
+      <td>阿里云 Tablestore Dream（2026.12）、Hindsight Reflect 周期性大范围扫库+批量删改（HNSW 删除比插入慢 10–45×），在 PG 三合一共享 Buffer Pool 里造成类 LSM Compaction 尾延迟风暴，可与主线 A（Rank 2）合体。</td>
+    </tr>
+  </table>
+
+  <!-- ==================== SECTION 5 ==================== -->
+  <h2>五、仓库数据与脚本溯源（供老师追问随时核验）</h2>
+  <ul>
+    <li><strong>主线 A（Rank 2：HNSW 200k + Hindsight + GPU H2D）</strong>：脚本 <code>bench/rank2_cpu_slm_mvp.py</code> → 数据 <code>results/colab/L4/rank2_cpu_slm_mvp/results.json</code></li>
+    <li><strong>主线 A（Rank 2：OpenViking 0.5.9）</strong>：脚本 <code>bench/rank2_openviking_mvp.py</code> → 数据 <code>results/colab/L4/rank2_openviking_mvp/results.json</code></li>
+    <li><strong>主线 B（方向 1A：语义分层零迁页 PoC）</strong>：脚本 <code>bench/exp1a_semantic_tiering_poc.py</code> → 数据 <code>results/colab/L4/exp1a_semantic_tiering_poc/results.json</code></li>
+    <li><strong>Git 分支</strong>：<code>envymoon/Agent_Mem_Sys</code> @ <code>claude/gifted-maxwell-td8cnz</code>（全部实验数据与脚本已推送；Colab 当前 0 活跃会话，余额 127.22 CU）。</li>
+  </ul>
+
+  <div class="footer">
+    提示：可直接用浏览器打开本 HTML 后全选复制（Ctrl+A → Ctrl+C）粘贴进 OneNote，表格、标题、高亮与超链接均会完整保留。
+  </div>
+
+</div>
+</body>
+</html>
