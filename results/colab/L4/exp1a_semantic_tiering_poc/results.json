@@ -1,0 +1,165 @@
+{
+  "started_at": "2026-12-17T04:25:30Z",
+  "meminfo_initial": {
+    "MemTotal": 54229.1,
+    "MemFree": 50063.3,
+    "MemAvailable": 52640.2,
+    "Buffers": 409.9,
+    "Cached": 2105.8
+  },
+  "fs_type": "Filesystem     Type    1K-blocks  Used Available Use% Mounted on\noverlay        overlay 247124032 85600 247022048   1% /",
+  "tiers": {
+    "l3_mb": 16,
+    "l12_mb": 1500,
+    "n_nodes": 384000,
+    "l0_mb": 5120.1,
+    "l0_comp_ratio": 13.16,
+    "l0_comp_mb": 389.1
+  },
+  "meminfo_after_reserve": {
+    "MemTotal": 54229.1,
+    "MemFree": 388.5,
+    "MemAvailable": 2935.7,
+    "Buffers": 184.3,
+    "Cached": 2826.0
+  },
+  "B0_clean_warm": {
+    "mode": "B0_clean_warm",
+    "mlock_ok": false,
+    "l0_scanned_mb": 0.0,
+    "l3_ms": {
+      "n": 400,
+      "mean": 1.226,
+      "p50": 0.064,
+      "p95": 7.593,
+      "p99": 13.133,
+      "max": 19.122
+    },
+    "l12_hnsw_ms": {
+      "n": 400,
+      "mean": 48.243,
+      "p50": 26.26,
+      "p95": 135.346,
+      "p99": 156.762,
+      "max": 170.494
+    },
+    "total_recall_ms": {
+      "n": 400,
+      "mean": 49.468,
+      "p50": 26.323,
+      "p95": 137.956,
+      "p99": 158.129,
+      "max": 176.41
+    },
+    "majflt": 11938,
+    "minflt": 3527,
+    "disk_read_mb": 1251.52,
+    "meminfo_end": {
+      "MemTotal": 54229.1,
+      "MemFree": 426.3,
+      "MemAvailable": 2927.2,
+      "Buffers": 27.4,
+      "Cached": 2938.6
+    }
+  },
+  "B0_flat_os_lru": {
+    "mode": "B0_flat_os_lru",
+    "mlock_ok": false,
+    "l0_scanned_mb": 65393.5,
+    "l3_ms": {
+      "n": 400,
+      "mean": 25.529,
+      "p50": 17.605,
+      "p95": 67.987,
+      "p99": 82.701,
+      "max": 91.437
+    },
+    "l12_hnsw_ms": {
+      "n": 400,
+      "mean": 663.926,
+      "p50": 519.572,
+      "p95": 1288.326,
+      "p99": 1328.869,
+      "max": 1338.622
+    },
+    "total_recall_ms": {
+      "n": 400,
+      "mean": 689.455,
+      "p50": 531.349,
+      "p95": 1346.151,
+      "p99": 1378.468,
+      "max": 1394.306
+    },
+    "majflt": 32141,
+    "minflt": 1073,
+    "disk_read_mb": 59838.64,
+    "meminfo_end": {
+      "MemTotal": 54229.1,
+      "MemFree": 388.1,
+      "MemAvailable": 2934.6,
+      "Buffers": 7.3,
+      "Cached": 3006.3
+    }
+  },
+  "B1_semantic_zero_mig": {
+    "mode": "B1_semantic_zero_mig",
+    "mlock_ok": false,
+    "l0_scanned_mb": 52805.3,
+    "l3_ms": {
+      "n": 400,
+      "mean": 11.03,
+      "p50": 8.802,
+      "p95": 31.132,
+      "p99": 40.819,
+      "max": 58.841
+    },
+    "l12_hnsw_ms": {
+      "n": 400,
+      "mean": 464.456,
+      "p50": 330.198,
+      "p95": 1157.226,
+      "p99": 1239.156,
+      "max": 1253.683
+    },
+    "total_recall_ms": {
+      "n": 400,
+      "mean": 475.486,
+      "p50": 337.509,
+      "p95": 1181.471,
+      "p99": 1266.733,
+      "max": 1286.353
+    },
+    "majflt": 29199,
+    "minflt": 1796,
+    "disk_read_mb": 50443.71,
+    "meminfo_end": {
+      "MemTotal": 54229.1,
+      "MemFree": 996.3,
+      "MemAvailable": 2944.8,
+      "Buffers": 9.1,
+      "Cached": 2411.3
+    }
+  },
+  "part2_migration_vs_batch": {
+    "reactive_4kb_fault_in_ms": {
+      "n": 100,
+      "mean": 69.867,
+      "p50": 57.578,
+      "p95": 139.748,
+      "p99": 236.728,
+      "max": 236.728
+    },
+    "reactive_majflt": 5981,
+    "zero_migration_resident_ms": {
+      "n": 100,
+      "mean": 0.07,
+      "p50": 0.067,
+      "p95": 0.088,
+      "p99": 0.108,
+      "max": 0.108
+    },
+    "zero_mig_majflt": 0,
+    "consolidation_batch_promote_16mb_ms": 23.89
+  },
+  "finished_at": "2026-12-17T04:35:27Z"
+}
