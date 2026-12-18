@@ -150,10 +150,11 @@
     <ul>
       <li><strong>Move Beyond Simple Baselines &amp; Crowded Topics</strong>: <code>mem0</code> is too simple (essentially append-only); pure KV-cache reuse is heavily saturated in 2025–2026 (MemOS, MemArt, AgentKVShift, DroidSpeak, PolarKV) with low differentiation.</li>
       <li><strong>Anchor on Complex, Multi-Tier Agent Memory Architectures</strong>: Focus on <strong>Hindsight</strong> (4 logical networks + TEMPR + Reflect), <strong>OpenViking</strong> (<code>viking://</code> virtual filesystem + L0/L1/L2), <strong>TencentDB-Agent-Memory</strong> (L0&rarr;L3 pyramid + triune PostgreSQL), <strong>memU</strong> (offline distillation), and <strong>PolarDB</strong> (CXL 2.0 AliSCM + SMART-SSD + Agentic Branch).</li>
-      <li><strong>Two Validated High-Novelty Hardware Tracks</strong>:
+      <li><strong>Honest Novelty Ranking (Post-Adversarial 2024&ndash;2026 Audit)</strong>:
         <ol>
-          <li><strong>Track A (Rank 2 &middot; Novelty &#9733;&#9733;&#9733;&#9733;&#9733;)</strong>: <strong>Host Memory &amp; Cache Contention When Offloading Background Memory Writes (SLM) to &ldquo;Idle&rdquo; CPUs</strong> on serving nodes.</li>
-          <li><strong>Track B (Direction 1A &middot; Novelty &#9733;&#9733;&#9733;&#9733;&#9734;&ndash;&#9733;&#9733;&#9733;&#9733;&#9733;)</strong>: <strong>Semantic-Guided Zero-Migration Tiered Placement</strong> (non-KV-cache) mapping hierarchical agent memory onto DRAM / CXL / SMART-SSD.</li>
+          <li><strong>Track A (Rank 2 &middot; Novelty &#9733;&#9733;&#9733;&#9733;&#9733; &mdash; Primary Hardware Track)</strong>: <strong>Host Microarchitecture Contention (SMT / L3 LLC / DDR IMC) When Offloading Background Memory Writes (SLM) to &ldquo;Idle&rdquo; CPUs</strong> on serving nodes.</li>
+          <li><strong>Direction 1B (Novelty &#9733;&#9733;&#9733;&#9733;&#9734;&ndash;&#9733;&#9733;&#9733;&#9733;&#9733; &mdash; Recommended Tiered-Hardware Upgrade)</strong>: <strong>Sub-Page CoW Write Amplification in Agentic Memory Branching</strong> (PolarDB Agentic Branch / Neon / TiDB) solved via <strong>Read-Only CXL Shared Pool + Local DRAM Cache-Line Delta Overlay</strong>.</li>
+          <li><strong>Track B (Direction 1A &middot; Downgraded to &#9733;&#9733;&#9734; &mdash; High Overlap Risk)</strong>: <strong>Semantic-Guided Zero-Migration Tiered Placement</strong>. Empirically effective on Colab L4, but adversarial audit reveals heavy overlap with <code>Moses</code> (DIMES&rsquo;24), <code>Know Thy State</code> (TUM), <code>CXL-ANNS</code> (ATC&rsquo;23), <code>Bauhaus</code> (IEEE TC&rsquo;26), <code>xTier</code>/<code>TierBPF</code> (Sep&rsquo;26), and classic DB buffer-pool engineering; thin standalone hardware novelty.</li>
         </ol>
       </li>
     </ul>
@@ -302,16 +303,23 @@
   </div>
 
   <!-- ==================== SECTION 3 ==================== -->
-  <h2>3. Track B (Direction 1A): Semantic-Guided Zero-Migration Tiered Placement (No KV Cache)</h2>
-  <p><span class="badge">Novelty: &#9733;&#9733;&#9733;&#9733;&#9734;&ndash;&#9733;&#9733;&#9733;&#9733;&#9733;</span><span class="badge teal">Colab L4 Linux Page-Cache PoC Validated</span></p>
+  <h2>3. Track B (Direction 1A): Semantic-Guided Zero-Migration Tiered Placement (Novelty Downgraded)</h2>
+  <p><span class="badge" style="background:#fef2f2;color:#b91c1c;">Novelty: &#9733;&#9733;&#9734; (High Overlap Risk &mdash; Not Recommended Standalone for Top Arch Venues)</span><span class="badge teal">Colab L4 PoC Completed</span></p>
 
-  <h3>3.1 Adversarial 2025&ndash;2026 Literature Audit &amp; Differentiation</h3>
+  <div class="callout amber">
+    <strong>Adversarial Novelty Audit (Why ASPLOS / ISCA / OSDI Reviewers Will Likely Reject Standalone 1A):</strong>
+    <p>Pinning hot metadata/summaries in fast DRAM, placing indexes in mid-tier CXL, and bypassing the page cache (<code>O_DIRECT</code> / <code>fadvise</code>) for cold scans is a <strong>&ldquo;known technique applied to a new workload&rdquo;</strong> with severe literature overlap and thin hardware novelty:</p>
+    <ul>
+      <li><strong>Direct Overlap on &ldquo;Semantic Data Tiering&rdquo;</strong>: <a href="https://dimes.ws/2024/">Moses: Heap Partitioning for Semantic Data Tiering</a> (DIMES&rsquo;24, IBM Research + HPI; uses application semantics to partition heap allocations onto tiered memory) and <a href="https://db.in.tum.de/~adel/Know_Thy_State__Placement_Cues_for_Query_Operator_States_on_Tiered_Memory.pdf">Know Thy State</a> (TUM; uses DB operator semantics as CXL placement cues).</li>
+      <li><strong>Direct Overlap on Vector/HNSW CXL Tiering &amp; Migration Suppression</strong>: <code>CXL-ANNS</code> (USENIX ATC&rsquo;23) and <a href="https://www.computer.org/csdl/journal/tc/2026/04/11363378/2dEjIJMHYas">Bauhaus</a> (IEEE TC Apr 2026) already place/restructure HNSW across Local DRAM and CXL; <a href="https://arxiv.org/abs/2609.27266">xTier</a> (Sep 2026), <a href="https://arxiv.org/html/2604.12300v2">TierBPF</a> (Sep 2026), <a href="https://ghuang14.github.io/files/pipm2026asplos.pdf">PIPM</a> (ASPLOS&rsquo;26), <code>M5</code> (ASPLOS&rsquo;25), and <a href="https://huaicheng.github.io/p/sosp26-tierce.pdf">Tierce</a> (SOSP&rsquo;26) directly target CXL migration thrashing.</li>
+      <li><strong>Direct Overlap with Classic DB/OS Engineering</strong>: Bypassing page cache for cold scans is textbook PostgreSQL <code>BAS_BULKREAD</code> ring buffers and RocksDB <code>O_DIRECT</code> compaction. Reviewers will dismiss standalone 1A as <em>&ldquo;just <code>mlock</code> + <code>numactl</code> + <code>O_DIRECT</code> applied to Agent Memory&rdquo;</em> with no new hardware/microarchitecture mechanism.</li>
+      <li><strong>Recommended Action</strong>: Treat Track B&rsquo;s Colab L4 results as <strong>motivation/characterization</strong> or merge cold-scan offload into Track A (CXL-NMP / SmartSSD offload to free Host DDR IMC), and pivot tiered-hardware novelty to <strong>Direction 1B (Sub-Page CoW Memory Branching on DRAM+CXL)</strong> below.</li>
+    </ul>
+  </div>
+
+  <h3>3.1 Additional 2025&ndash;2026 Related Work (For Completeness)</h3>
   <ul>
-    <li><strong>OS-Level CXL Page Tiering</strong>: <code>TPP</code> (ASPLOS&rsquo;23), <code>M5</code> (ASPLOS&rsquo;25), <code>Camp/PIPM</code> (ASPLOS&rsquo;26), <a href="https://huaicheng.github.io/p/sosp26-tierce.pdf">Tierce</a> (SOSP&rsquo;26), <a href="https://arxiv.org/html/2602.08800v2">Equilibria</a> (Apr 2026). <code>Equilibria</code> (&sect;II-B) assumes apps do not know tier placement so the OS must reactively migrate pages; <code>IEEE TC&rsquo;26</code> shows OS page migration inflates HNSW tail latency by <strong>2&ndash;3&times;</strong>.</li>
-    <li><strong>Object-Level CXL Migration</strong>: <a href="https://arxiv.org/html/2605.20370v1">Clove</a> (May 2026; reactive GC hotness tracking and migration).</li>
-    <li><strong>Flat Vector-DB CXL Reordering (Closest Neighbor &mdash; Must Differentiate!)</strong>: <a href="https://www.computer.org/csdl/journal/tc/2026/04/11363378/2dEjIJMHYas">Bauhaus</a> (IEEE TC Apr 2026; reorders flat read-only RAG HNSW nodes), <a href="https://arxiv.org/html/2612.20425v1">Clearline</a> (Dec 2026; multi-host non-coherent CXL vector updates), <a href="https://arxiv.org/html/2505.17152v3">LSM-Vec</a> (Oct 2026; disk-based dynamic HNSW).</li>
-    <li><strong>Software-Only Tiered Agent Memory</strong>: <a href="https://arxiv.org/abs/2605.03675">MemTier</a> (May 2026; laptop JSONL + BM25 + RL weights, zero hardware tiering).</li>
-    <li><strong>Our Novelty Wedge</strong>: Do <em>not</em> merely reorder HNSW layers (avoids colliding with Bauhaus). Instead, exploit the <strong>cross-modality semantic hierarchy known at write time</strong> in OpenViking / TencentDB / Hindsight to enforce <strong>zero-migration static placement + consolidation-boundary batched promotion</strong>.</li>
+    <li><strong>Object-Level CXL Migration &amp; Disk-Based HNSW</strong>: <a href="https://arxiv.org/html/2605.20370v1">Clove</a> (May 2026), <a href="https://arxiv.org/html/2612.20425v1">Clearline</a> (Dec 2026), <a href="https://arxiv.org/html/2505.17152v3">LSM-Vec</a> (Oct 2026), <a href="https://arxiv.org/html/2602.08800v2">Equilibria</a> (Apr 2026), <a href="https://arxiv.org/abs/2605.03675">MemTier</a> (May 2026; software-only).</li>
   </ul>
 
   <h3>3.2 Semantic-to-Physical Tiering Contract</h3>
@@ -418,22 +426,27 @@
   </div>
 
   <!-- ==================== SECTION 4 ==================== -->
-  <h2>4. Secondary Reserve Directions (Non-KV-Cache, Composable with Tracks A &amp; B)</h2>
+  <h2>4. Upgraded High-Novelty Hardware Directions (Non-KV-Cache, Complex Agent Memory + Tiered Hardware)</h2>
   <table>
     <tr>
       <th style="width:28%">Direction</th>
       <th style="width:15%">Novelty</th>
-      <th>Hardware Bottleneck &amp; Industry Anchor</th>
+      <th>Hardware Bottleneck, Tiered Co-Design &amp; Verified 2026 Gap</th>
     </tr>
     <tr>
-      <td><strong>1B: CoW Memory Branching Page-Split Write Amplification on HNSW/Graph</strong></td>
-      <td>&#9733;&#9733;&#9733;&#9733;&#9734;&ndash;&#9733;&#9733;&#9733;&#9733;&#9733;</td>
-      <td>PolarDB Agentic Branch, Neon, and Aurora PG Branching (Dec 2026) enable instant CoW agent forks; inserting/updating 1 memory mutates dozens of scattered 8 KB HNSW neighbor-list pages, triggering severe CoW page-split amplification and buffer-pool bloat.</td>
+      <td><strong>1B: Sub-Page CoW Write Amplification in Agentic Memory Branching (DRAM + CXL Pool)</strong></td>
+      <td><span class="good">&#9733;&#9733;&#9733;&#9733;&#9734;&ndash;&#9733;&#9733;&#9733;&#9733;&#9733;</span><br>(Blue Ocean)</td>
+      <td>
+        <strong>Industry Anchor (Nov&ndash;Dec 2026)</strong>: <a href="https://help.aliyun.com/en/polardb/polardb-for-postgresql/what-is-polardb-agentic-postgresql">PolarDB Agentic Branch</a>, <a href="https://neon.com/pricing">Neon</a>, <a href="https://www.pingcap.com/blog/vector-search-distributed-sql/">TiDB</a>, and DBLab 5 enable instant CoW memory forks for parallel agent exploration/rollout (10&ndash;100 branches; ~90% discarded).<br>
+        <strong>Hardware Crisis</strong>: Inserting 1 memory into HNSW/Entity Graph patches 4&ndash;16 B neighbor pointers across 16&ndash;32 scattered 4&ndash;8 KB pages &rarr; page-granularity CoW causes <strong>250&times;&ndash;2,000&times; write amplification</strong>, TLB shootdowns, and tens of GBs of duplicate pages blowing out Local DRAM into CXL/NVMe.<br>
+        <strong>Tiered Hardware Solution</strong>: Keep the shared parent HNSW/Graph <strong>100% read-only in a CXL Shared Memory Pool</strong> (zero CoW page copies), and store per-branch <strong>sub-page / cache-line edge-delta overlays in Local DRAM</strong> (with hardware/DSA/MC-level merge inspired by <a href="https://akkamath.github.io/files/ISCA24_MCSquare.pdf">(MC)&sup2;</a> ISCA&rsquo;24); rollback = zero-cost pointer drop.<br>
+        <strong>Gap</strong>: Zero ASPLOS/ISCA/MICRO/OSDI/SOSP/VLDB papers address CoW graph/HNSW branching write amplification on DRAM+CXL as of Dec 2026.
+      </td>
     </tr>
     <tr>
-      <td><strong>1C: Multi-Index Buffer-Pool Isolation Under Dream / Reflect Storms</strong></td>
+      <td><strong>1C: Multi-Index Buffer-Pool Isolation / CXL-NMP Offload Under Dream &amp; Reflect Storms</strong></td>
       <td>&#9733;&#9733;&#9733;&#9733;&#9734;</td>
-      <td>Alibaba Tablestore Dream (Dec 2026) and Hindsight Reflect run periodic bulk scans + deletes/merges (HNSW deletion is 10&ndash;45&times; slower than insertion), thrashing shared PG triune buffer pools like LSM compaction storms; combines cleanly with Track A.</td>
+      <td>Alibaba Tablestore Dream and Hindsight Reflect run periodic bulk scans + deletes/merges (HNSW deletion is 10&ndash;45&times; slower than insertion). Offloading background cold scans + SLM weight streams onto CXL-NMP / SmartSSD directly eliminates Track A&rsquo;s Host DDR IMC contention (+40.3% p99).</td>
     </tr>
   </table>
 
