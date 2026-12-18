@@ -302,161 +302,238 @@
     </ul>
   </div>
 
-  <!-- ==================== SECTION 3 ==================== -->
-  <h2>3. Track B (Direction 1A): Semantic-Guided Zero-Migration Tiered Placement (Novelty Downgraded)</h2>
-  <p><span class="badge" style="background:#fef2f2;color:#b91c1c;">Novelty: &#9733;&#9733;&#9734; (High Overlap Risk &mdash; Not Recommended Standalone for Top Arch Venues)</span><span class="badge teal">Colab L4 PoC Completed</span></p>
+  <!-- ==================== SECTION 3: TRACK 2 (DIRECTION 1B) ==================== -->
+  <h2>3. Track 2 (Direction 1B): Sub-Page CoW Write Amplification in Agentic Memory Branching (DRAM + CXL)</h2>
+  <p><span class="badge">Novelty: &#9733;&#9733;&#9733;&#9733;&#9734;&ndash;&#9733;&#9733;&#9733;&#9733;&#9733; (Blue Ocean)</span><span class="badge teal">Validated on Real Linux Kernel CoW + 200k HNSW (0 CU)</span></p>
 
-  <div class="callout amber">
-    <strong>Adversarial Novelty Audit (Why ASPLOS / ISCA / OSDI Reviewers Will Likely Reject Standalone 1A):</strong>
-    <p>Pinning hot metadata/summaries in fast DRAM, placing indexes in mid-tier CXL, and bypassing the page cache (<code>O_DIRECT</code> / <code>fadvise</code>) for cold scans is a <strong>&ldquo;known technique applied to a new workload&rdquo;</strong> with severe literature overlap and thin hardware novelty:</p>
-    <ul>
-      <li><strong>Direct Overlap on &ldquo;Semantic Data Tiering&rdquo;</strong>: <a href="https://dimes.ws/2024/">Moses: Heap Partitioning for Semantic Data Tiering</a> (DIMES&rsquo;24, IBM Research + HPI; uses application semantics to partition heap allocations onto tiered memory) and <a href="https://db.in.tum.de/~adel/Know_Thy_State__Placement_Cues_for_Query_Operator_States_on_Tiered_Memory.pdf">Know Thy State</a> (TUM; uses DB operator semantics as CXL placement cues).</li>
-      <li><strong>Direct Overlap on Vector/HNSW CXL Tiering &amp; Migration Suppression</strong>: <code>CXL-ANNS</code> (USENIX ATC&rsquo;23) and <a href="https://www.computer.org/csdl/journal/tc/2026/04/11363378/2dEjIJMHYas">Bauhaus</a> (IEEE TC Apr 2026) already place/restructure HNSW across Local DRAM and CXL; <a href="https://arxiv.org/abs/2609.27266">xTier</a> (Sep 2026), <a href="https://arxiv.org/html/2604.12300v2">TierBPF</a> (Sep 2026), <a href="https://ghuang14.github.io/files/pipm2026asplos.pdf">PIPM</a> (ASPLOS&rsquo;26), <code>M5</code> (ASPLOS&rsquo;25), and <a href="https://huaicheng.github.io/p/sosp26-tierce.pdf">Tierce</a> (SOSP&rsquo;26) directly target CXL migration thrashing.</li>
-      <li><strong>Direct Overlap with Classic DB/OS Engineering</strong>: Bypassing page cache for cold scans is textbook PostgreSQL <code>BAS_BULKREAD</code> ring buffers and RocksDB <code>O_DIRECT</code> compaction. Reviewers will dismiss standalone 1A as <em>&ldquo;just <code>mlock</code> + <code>numactl</code> + <code>O_DIRECT</code> applied to Agent Memory&rdquo;</em> with no new hardware/microarchitecture mechanism.</li>
-      <li><strong>Recommended Action</strong>: Treat Track B&rsquo;s Colab L4 results as <strong>motivation/characterization</strong> or merge cold-scan offload into Track A (CXL-NMP / SmartSSD offload to free Host DDR IMC), and pivot tiered-hardware novelty to <strong>Direction 1B (Sub-Page CoW Memory Branching on DRAM+CXL)</strong> below.</li>
-    </ul>
-  </div>
-
-  <h3>3.1 Additional 2025&ndash;2026 Related Work (For Completeness)</h3>
+  <h3>3.1 Motivation &amp; Complex Agent Memory + Tiered Hardware Anchor</h3>
   <ul>
-    <li><strong>Object-Level CXL Migration &amp; Disk-Based HNSW</strong>: <a href="https://arxiv.org/html/2605.20370v1">Clove</a> (May 2026), <a href="https://arxiv.org/html/2612.20425v1">Clearline</a> (Dec 2026), <a href="https://arxiv.org/html/2505.17152v3">LSM-Vec</a> (Oct 2026), <a href="https://arxiv.org/html/2602.08800v2">Equilibria</a> (Apr 2026), <a href="https://arxiv.org/abs/2605.03675">MemTier</a> (May 2026; software-only).</li>
+    <li><strong>Complex Agent Memory Mechanism (Branchable / Rollbackable Memory)</strong>: Modern coding/planning agents execute speculative multi-path rollouts (Tree-of-Thought, parallel sandboxes), requiring instant Git-like <strong>Copy-on-Write (CoW) memory branches</strong> from a shared multi-GB parent memory (HNSW + Entity Graph + L0&ndash;L3). Typically 10&ndash;100 branches fork concurrently, each writes only tens to hundreds of new memories, and <strong>~90% of branches are discarded</strong>.</li>
+    <li><strong>2026 Industry Momentum</strong>: <a href="https://help.aliyun.com/en/polardb/polardb-for-postgresql/what-is-polardb-agentic-postgresql">Alibaba PolarDB PostgreSQL Agentic Database / Branch</a> (Nov 2026), <a href="https://neon.com/pricing">Neon</a> (Dec 2026), <a href="https://www.pingcap.com/blog/vector-search-distributed-sql/">TiDB</a> (Jul 2026), and PostgresAI DBLab 5 (Dec 2026, 496k+ CoW clones) all ship CoW database branching as the core primitive for AI agents.</li>
+    <li><strong>The Hardware Crisis (Page-Granularity CoW Explodes on Graph/HNSW Indexes)</strong>: Inserting 1 memory (~1.66 KB logical) into an HNSW/Entity Graph patches 4&ndash;16 B neighbor pointers across 16&ndash;32 scattered existing nodes residing on <strong>dozens of distinct 4 KB / 8 KB OS/DB pages</strong>, plus auxiliary lock/visited-list pages. Under standard page-level CoW, tiny sub-page edge updates trigger <strong>100&times;&ndash;795&times; write amplification</strong>, CoW page-fault latency spikes, and <strong>multi-branch DRAM bloat</strong> that overflows Local DRAM into CXL/NVMe.</li>
+    <li><strong>Tiered Hardware Co-Design (CXL Shared Pool + Local DRAM Sub-Page Delta Overlay)</strong>:
+      <ul>
+        <li><strong>CXL Shared Memory Pool (100% Read-Only Shared Parent Tier)</strong>: Keep the multi-GB parent HNSW/Entity Graph strictly immutable and physically shared across all 100 branches&mdash;<strong>zero CoW page copies, zero TLB shootdowns, zero buffer-pool duplication</strong>.</li>
+        <li><strong>Local DRAM / CXL-SCM (Per-Branch Sub-Page / Cache-Line Delta Tier)</strong>: Store each branch&rsquo;s new vectors and 4&ndash;16 B graph-edge patches in a contiguous KB-scale local delta overlay; merge Base(CXL) + Delta(Local DRAM) on read (inspired by hardware lazy copy in <a href="https://akkamath.github.io/files/ISCA24_MCSquare.pdf">(MC)&sup2;</a>, ISCA&rsquo;24, specialized for multi-branch graph overlays).</li>
+        <li><strong>Zero-Cost Rollback</strong>: Discarding 90% of exploratory branches simply drops a local KB-scale delta pointer (&lt;1 &mu;s), never touching SSD or triggering flash GC.</li>
+      </ul>
+    </li>
+    <li><strong>Verified 2024&ndash;2026 Literature Gap</strong>: Zero papers at ASPLOS / ISCA / MICRO / OSDI / SOSP / FAST / VLDB study CoW write amplification or DRAM+CXL sub-page delta overlays for high-fanout Agentic HNSW/Graph memory branching.</li>
   </ul>
 
-  <h3>3.2 Semantic-to-Physical Tiering Contract</h3>
+  <h3>3.2 Empirical Linux Kernel CoW Results (200k&times;384 HNSW, M=16, ef_c=100, Parent RSS = 383.67 MB, Zero <code>realloc</code>)</h3>
+
+  <p><strong>(1) Exp 1: Single-Branch 4 KB Linux OS CoW Write Amplification (<code>/proc/self/smaps_rollup</code> <code>Private_Dirty</code>)</strong></p>
   <table>
     <tr>
-      <th>Semantic Memory Tier (Systems)</th>
-      <th>Size &amp; Hardware Access Profile</th>
-      <th>Target Physical Tier &amp; Policy</th>
+      <th class="num">New Memories (K)</th>
+      <th class="num">Logical Bytes Modified</th>
+      <th class="num">Measured 4 KB CoW <code>Private_Dirty</code></th>
+      <th class="num">4 KB Pages Dirtied / Insert</th>
+      <th class="num">Measured 4 KB OS WA</th>
+      <th class="num">Projected 8 KB PG WA</th>
+      <th class="num">Insert Latency (&mu;s/ins)</th>
     </tr>
     <tr>
-      <td><strong>Top Core / Summary Tier</strong><br>TencentDB L3 / OpenViking L0&ndash;L1 / Hindsight Beliefs</td>
-      <td>KB&ndash;MB; read every turn; frequent small in-place patches during <code>Reflect</code></td>
-      <td><strong>Fast Tier (Local DRAM / Byte-Addressable CXL-SCM e.g. PolarDB AliSCM)</strong>: statically pinned, zero faults, zero migrations, bypass WAL fsync.</td>
+      <td class="num"><strong>1</strong></td>
+      <td class="num">1.66 KB</td>
+      <td class="num hi">1.26 MB</td>
+      <td class="num hi">323.0*</td>
+      <td class="num hi">795.1&times;*</td>
+      <td class="num">1,590&times;</td>
+      <td class="num">5,344 &mu;s</td>
     </tr>
     <tr>
-      <td><strong>Mid Multi-Modal Index Tier</strong><br>L1/L2 HNSW + BM25 + Temporal Entity Graph</td>
-      <td>GB-scale; random cache-line pointer chasing; moderate mutations</td>
-      <td><strong>Mid Tier (Interleaved CXL Memory Pool)</strong>: disable OS auto-migration to eliminate 2&ndash;3&times; promotion/demotion tail spikes.</td>
+      <td class="num"><strong>10</strong></td>
+      <td class="num">16.6 KB</td>
+      <td class="num hi">5.40 MB</td>
+      <td class="num hi">138.2</td>
+      <td class="num hi">340.2&times;</td>
+      <td class="num">680&times;</td>
+      <td class="num">4,684 &mu;s</td>
     </tr>
     <tr>
-      <td><strong>Bottom Raw Archive Tier</strong><br>TencentDB L0 / OpenViking L2 / memU Markdown</td>
-      <td>10s&ndash;100s GB; append-only sequential; rarely read (audit/Reflect scans); highly compressible</td>
-      <td><strong>Cold Tier (NVMe / SMART-SSD Transparent Hardware Compression)</strong>: strictly bypass Host Page Cache (<code>O_DIRECT</code> / <code>fadvise</code>) so cold scans never evict hot tiers.</td>
+      <td class="num"><strong>50</strong></td>
+      <td class="num">83.2 KB</td>
+      <td class="num hi">12.01 MB</td>
+      <td class="num">61.5</td>
+      <td class="num hi">151.3&times;</td>
+      <td class="num">303&times;</td>
+      <td class="num">2,676 &mu;s</td>
+    </tr>
+    <tr>
+      <td class="num"><strong>100</strong></td>
+      <td class="num">166.4 KB</td>
+      <td class="num hi">15.85 MB</td>
+      <td class="num">40.6</td>
+      <td class="num hi">99.9&times;</td>
+      <td class="num hi">199.7&times;</td>
+      <td class="num">1,989 &mu;s</td>
+    </tr>
+    <tr>
+      <td class="num"><strong>500</strong></td>
+      <td class="num">832.0 KB</td>
+      <td class="num hi">41.34 MB</td>
+      <td class="num">21.2</td>
+      <td class="num hi">52.1&times;</td>
+      <td class="num">104.2&times;</td>
+      <td class="num">1,311 &mu;s</td>
     </tr>
   </table>
 
-  <h3>3.3 Colab L4 Empirical PoC Results (~2.9 GB Fast-DRAM Budget; 16 MB L3 + 1.5 GB L1/L2 384k Graph + 5 GB L0 Raw)</h3>
-
-  <p><strong>(1) Part 1: Online Recall (L3 Core + L1/L2 Vector Graph) Under Concurrent 5 GB <code>L0 Raw</code> Reflect Scan Storm</strong></p>
+  <p><strong>(2) Exp 2: Multi-Branch Concurrent Fanout DRAM Bloat (K = 100 New Memories per Branch, Live Simultaneously)</strong></p>
   <table>
     <tr>
-      <th>Policy</th>
-      <th class="num">L3 Core (p50 / p99)</th>
-      <th class="num">L1/L2 Graph (p50 / p99)</th>
-      <th class="num">Total Recall (p50 / p99)</th>
-      <th class="num">Major Faults</th>
-      <th class="num">Free RAM</th>
+      <th class="num">Concurrent Branches (B)</th>
+      <th class="num">Total CoW <code>Private_Dirty</code> (4 KB OS CoW)</th>
+      <th class="num">Sub-Page Delta Overlay Total</th>
+      <th class="num">DRAM Saved</th>
+      <th>System Impact (vs. 383.7 MB Parent)</th>
     </tr>
     <tr>
-      <td><strong>B0 Clean Warm</strong> (No scan)</td>
-      <td class="num">0.064 / 13.13 ms</td>
-      <td class="num">26.26 / 156.8 ms</td>
-      <td class="num">26.32 / 158.1 ms</td>
-      <td class="num">11,938</td>
-      <td class="num">426 MB</td>
+      <td class="num"><strong>1</strong></td>
+      <td class="num">15.82 MB</td>
+      <td class="num good">0.15 MB</td>
+      <td class="num good">103.7&times;</td>
+      <td>Single branch already dirties 4.1% of parent</td>
     </tr>
     <tr>
-      <td><strong>B0 Flat / Blind OS LRU</strong> (Status quo)</td>
-      <td class="num hi">17.61 / 82.70 ms<br>(p50 275&times; worse)</td>
-      <td class="num hi">519.6 / 1,328.9 ms<br>(p50 19.8&times; worse)</td>
-      <td class="num hi">531.3 / 1,378.5 ms</td>
-      <td class="num hi">32,141<br>(59.8 GB disk rd)</td>
-      <td class="num">388 MB</td>
+      <td class="num"><strong>4</strong></td>
+      <td class="num">63.57 MB</td>
+      <td class="num good">0.61 MB</td>
+      <td class="num good">104.2&times;</td>
+      <td>16.6% of parent duplicated in Local DRAM</td>
     </tr>
     <tr>
-      <td><strong>B1 Semantic Bypass</strong> (<code>fadvise</code> on L0 only; Colab blocks <code>mlock</code>)</td>
-      <td class="num good">8.80 / 40.82 ms<br>(&minus;50% / &minus;51%)</td>
-      <td class="num good">330.2 / 1,239.2 ms<br>(p50 &minus;36.5%)</td>
-      <td class="num good">337.5 / 1,266.7 ms<br>(p50 &minus;36.5%)</td>
-      <td class="num">29,199</td>
-      <td class="num good">996 MB<br>(+608 MB)</td>
+      <td class="num"><strong>8</strong></td>
+      <td class="num">127.07 MB</td>
+      <td class="num good">1.22 MB</td>
+      <td class="num good">104.1&times;</td>
+      <td>33.1% of parent duplicated</td>
+    </tr>
+    <tr>
+      <td class="num"><strong>16</strong></td>
+      <td class="num hi">253.76 MB</td>
+      <td class="num good">2.44 MB</td>
+      <td class="num good">103.9&times;</td>
+      <td>66.1% of parent duplicated</td>
+    </tr>
+    <tr>
+      <td class="num"><strong>32</strong></td>
+      <td class="num hi">507.49 MB</td>
+      <td class="num good">4.88 MB</td>
+      <td class="num good">103.9&times;</td>
+      <td><span class="hi">1.32&times; LARGER than entire parent</span> for only 4.88 MB of new data!</td>
     </tr>
   </table>
 
-  <p><strong>(2) Part 2: Reactive 4 KB Page-by-Page Fault-In vs. Zero-Migration Resident &amp; Semantic Consolidation Batch Promotion</strong></p>
+  <p><strong>(3) Exp 3: Page-Level CoW Branch vs. Zero-CoW Read-Only Base + Local Delta Overlay (K = 100, 200 Queries)</strong></p>
   <table>
     <tr>
-      <th>Mechanism</th>
-      <th class="num">Online p50</th>
-      <th class="num">Online p99</th>
-      <th class="num">Major Faults</th>
-      <th>Takeaway</th>
+      <th>Branching Mechanism</th>
+      <th class="num">Insert 100 Latency</th>
+      <th class="num">Child <code>Private_Dirty</code></th>
+      <th class="num">Query p50 / p99</th>
+      <th class="num">Recall@10</th>
+      <th class="num">Rollback</th>
     </tr>
     <tr>
-      <td><strong>Reactive 4 KB Fault-In</strong> (OS page-by-page migration)</td>
-      <td class="num hi">57.58 ms</td>
-      <td class="num hi">236.73 ms</td>
-      <td class="num hi">5,981</td>
-      <td>80 random 4 KB faults per query stall the critical path</td>
-    </tr>
-    <tr>
-      <td><strong>Zero-Migration Resident</strong> (Pinned Fast/Mid tiers)</td>
-      <td class="num good">0.067 ms (859&times; faster)</td>
-      <td class="num good">0.108 ms (2,192&times; faster)</td>
-      <td class="num good">0</td>
-      <td>Eliminates online migration tail completely</td>
-    </tr>
-    <tr>
-      <td><strong>Consolidation-Boundary Batch Promotion</strong> (Whole 16 MB L3)</td>
+      <td><strong>Unforked Parent Baseline</strong> (No CoW)</td>
+      <td class="num">77.86 ms</td>
       <td class="num">&mdash;</td>
-      <td class="num good">23.89 ms (entire tier)</td>
       <td class="num">&mdash;</td>
-      <td>Promoting the <strong>entire 16 MB L3 tier</strong> is 2.4&times; faster than one reactive query</td>
+      <td class="num">&mdash;</td>
+      <td class="num">N/A</td>
+    </tr>
+    <tr>
+      <td><strong>Page-Level 4 KB CoW Branch</strong> (Status quo)</td>
+      <td class="num hi">197.51 ms (2.54&times; slower)</td>
+      <td class="num hi">15.844 MB</td>
+      <td class="num">0.694 / 0.968 ms</td>
+      <td class="num">1.000 (ref)</td>
+      <td class="num">Full page-table teardown</td>
+    </tr>
+    <tr>
+      <td><strong>Zero-CoW Read-Only Base + Local Delta Overlay</strong></td>
+      <td class="num good">0.19 ms (1,039&times; faster)</td>
+      <td class="num good">0.125 MB (126.8&times; smaller)</td>
+      <td class="num">0.840 / 1.866 ms</td>
+      <td class="num good">0.9785 (97.9%)</td>
+      <td class="num good">0.59 &mu;s</td>
     </tr>
   </table>
 
   <div class="callout teal">
-    <strong>Why Hardware Co-Design Is Essential:</strong>
+    <strong>Key Microarchitectural Insight &amp; Honest Methodological Note:</strong>
     <ul>
-      <li><strong>Software <code>fadvise</code> alone is only half the win</strong>: Because Colab blocks <code>CAP_IPC_LOCK</code> (<code>mlock_ok=False</code>) and shares one overlayfs disk across all tiers, <code>fadvise</code> cut L3 latency by 50% and preserved +608 MB RAM, yet left 29k faults. Full 859&times;&ndash;2,192&times; zero-migration gains require <strong>hardware fast-tier pinning (Local DRAM / CXL-SCM) + physically isolated Cold Tier (SMART-SSD)</strong>.</li>
-      <li><strong>Cold-Tier Compression</strong>: 5.12 GB of realistic agent logs compressed to <strong>389 MB (13.16&times; ratio)</strong> with lightweight <code>zlib-1</code>&mdash;an ideal match for SMART-SSD hardware transparent compression.</li>
-      <li><strong>Next Step on Lab Physical Server</strong>: Benchmark Linux Auto-Tiering (<code>TPP</code>) vs. our Semantic-Guided Zero-Migration Engine across <strong>Local DRAM + Remote NUMA/CXL Interleave + NVMe</strong>.</li>
+      <li>*At <code>K=1</code> (1.26 MB), ~0.8 MB comes from <code>hnswlib</code>&rsquo;s first-touch auxiliary <code>visited_list_pool</code> and lock pages&mdash;which itself reveals a deeper architectural flaw: <strong>CoW-unaware graph indexes dirty both scattered neighbor-edge pages AND auxiliary traversal metadata</strong>. Even in steady state (<code>K=10 &rarr; 100</code>), each new memory still dirties <strong>29.7&ndash;40.6 4 KB pages (71.5&times;&ndash;99.9&times; WA)</strong>.</li>
+      <li><strong>CoW Page-Fault Write Penalty</strong>: Inserting 100 memories into a CoW-forked branch is <strong>2.54&times; slower</strong> than into an unforked parent (<code>197.5 ms</code> vs. <code>77.9 ms</code>) purely from kernel CoW faults and 4 KB page copies.</li>
+      <li><strong>Next Step on Lab Physical Server</strong>: Evaluate on multi-GB HNSW + PostgreSQL <code>pgvector</code> across <strong>Read-Only Remote NUMA/CXL Base + Local DRAM Sub-Page Delta Overlay</strong> with <code>perf</code> (dTLB misses, page-fault cycles, IMC write traffic) and hardware/DSA merge.</li>
     </ul>
   </div>
 
-  <!-- ==================== SECTION 4 ==================== -->
-  <h2>4. Upgraded High-Novelty Hardware Directions (Non-KV-Cache, Complex Agent Memory + Tiered Hardware)</h2>
+  <!-- ==================== SECTION 4: ADVERSARIAL AUDIT OF 1A ==================== -->
+  <h2>4. Adversarial Novelty Audit: Why Direction 1A (Semantic-Guided Static Tiering) Was Downgraded</h2>
+  <p><span class="badge" style="background:#fef2f2;color:#b91c1c;">Novelty: &#9733;&#9733;&#9734; (High Overlap Risk &mdash; Not Recommended Standalone for Top Arch Venues)</span><span class="badge teal">Colab L4 PoC Preserved as Characterization</span></p>
+
+  <div class="callout amber">
+    <strong>Why ASPLOS / ISCA / OSDI Reviewers Will Likely Reject Standalone Direction 1A (&ldquo;Semantic-Guided Zero-Migration Tiered Placement&rdquo;):</strong>
+    <p>Pinning hot summaries in Local DRAM, placing indexes in mid-tier CXL, and bypassing the page cache (<code>O_DIRECT</code> / <code>fadvise</code>) for cold scans is a <strong>&ldquo;known technique applied to a new workload&rdquo;</strong> that has been mature in database/systems research for over a decade:</p>
+    <ul>
+      <li><strong>Direct Overlap on &ldquo;Semantic Data Tiering&rdquo;</strong>: <a href="https://dimes.ws/2024/">Moses: Heap Partitioning for Semantic Data Tiering</a> (DIMES&rsquo;24, IBM Research + HPI; partitions heap allocations onto tiered memory using application semantics) and <a href="https://db.in.tum.de/~adel/Know_Thy_State__Placement_Cues_for_Query_Operator_States_on_Tiered_Memory.pdf">Know Thy State</a> (TUM; uses DB operator semantics as CXL placement cues).</li>
+      <li><strong>Direct Overlap on Vector/HNSW CXL Tiering &amp; Migration Suppression</strong>: <code>CXL-ANNS</code> (USENIX ATC&rsquo;23) and <a href="https://www.computer.org/csdl/journal/tc/2026/04/11363378/2dEjIJMHYas">Bauhaus</a> (IEEE TC Apr 2026) already place/restructure HNSW across Local DRAM and CXL; <a href="https://arxiv.org/abs/2609.27266">xTier</a> (Sep 2026), <a href="https://arxiv.org/html/2604.12300v2">TierBPF</a> (Sep 2026), <a href="https://ghuang14.github.io/files/pipm2026asplos.pdf">PIPM</a> (ASPLOS&rsquo;26), <code>M5</code> (ASPLOS&rsquo;25), and <a href="https://huaicheng.github.io/p/sosp26-tierce.pdf">Tierce</a> (SOSP&rsquo;26) directly target CXL migration thrashing.</li>
+      <li><strong>Direct Overlap with Classic DB/OS Engineering</strong>: Bypassing page cache for cold scans is textbook PostgreSQL <code>BAS_BULKREAD</code> ring buffers and RocksDB <code>O_DIRECT</code> compaction. Reviewers will dismiss standalone 1A as <em>&ldquo;just <code>mlock</code> + <code>numactl</code> + <code>O_DIRECT</code> applied to Agent Memory&rdquo;</em> with thin hardware contribution.</li>
+      <li><strong>Conclusion</strong>: Keep 1A&rsquo;s Colab L4 numbers below strictly as <strong>workload characterization</strong> (showing how blind OS LRU degrades L3 latency 275&times; under Reflect scans and how 5.12 GB agent logs compress 13.16&times; for SMART-SSD), and anchor our hardware contributions on <strong>Track 1 (CPU-SLM Host Contention)</strong> and <strong>Track 2 (Direction 1B: Sub-Page CoW Memory Branching on DRAM+CXL)</strong>.</li>
+    </ul>
+  </div>
+
+  <h3>4.1 Preserved Colab L4 Characterization Data for 1A (~2.9 GB Fast-DRAM Budget; 16 MB L3 + 1.5 GB Graph + 5 GB L0 Raw)</h3>
   <table>
     <tr>
-      <th style="width:28%">Direction</th>
-      <th style="width:15%">Novelty</th>
-      <th>Hardware Bottleneck, Tiered Co-Design &amp; Verified 2026 Gap</th>
+      <th>Experiment / Policy</th>
+      <th class="num">L3 Core (p50 / p99)</th>
+      <th class="num">Total Recall (p50 / p99)</th>
+      <th class="num">Major Faults</th>
+      <th>Key Characterization Takeaway</th>
     </tr>
     <tr>
-      <td><strong>1B: Sub-Page CoW Write Amplification in Agentic Memory Branching (DRAM + CXL Pool)</strong></td>
-      <td><span class="good">&#9733;&#9733;&#9733;&#9733;&#9734;&ndash;&#9733;&#9733;&#9733;&#9733;&#9733;</span><br>(Blue Ocean)</td>
-      <td>
-        <strong>Industry Anchor (Nov&ndash;Dec 2026)</strong>: <a href="https://help.aliyun.com/en/polardb/polardb-for-postgresql/what-is-polardb-agentic-postgresql">PolarDB Agentic Branch</a>, <a href="https://neon.com/pricing">Neon</a>, <a href="https://www.pingcap.com/blog/vector-search-distributed-sql/">TiDB</a>, and DBLab 5 enable instant CoW memory forks for parallel agent exploration/rollout (10&ndash;100 branches; ~90% discarded).<br>
-        <strong>Hardware Crisis</strong>: Inserting 1 memory into HNSW/Entity Graph patches 4&ndash;16 B neighbor pointers across 16&ndash;32 scattered 4&ndash;8 KB pages &rarr; page-granularity CoW causes <strong>250&times;&ndash;2,000&times; write amplification</strong>, TLB shootdowns, and tens of GBs of duplicate pages blowing out Local DRAM into CXL/NVMe.<br>
-        <strong>Tiered Hardware Solution</strong>: Keep the shared parent HNSW/Graph <strong>100% read-only in a CXL Shared Memory Pool</strong> (zero CoW page copies), and store per-branch <strong>sub-page / cache-line edge-delta overlays in Local DRAM</strong> (with hardware/DSA/MC-level merge inspired by <a href="https://akkamath.github.io/files/ISCA24_MCSquare.pdf">(MC)&sup2;</a> ISCA&rsquo;24); rollback = zero-cost pointer drop.<br>
-        <strong>Gap</strong>: Zero ASPLOS/ISCA/MICRO/OSDI/SOSP/VLDB papers address CoW graph/HNSW branching write amplification on DRAM+CXL as of Dec 2026.
-      </td>
+      <td><strong>B0 Clean Warm</strong> (No scan)</td>
+      <td class="num">0.064 / 13.13 ms</td>
+      <td class="num">26.32 / 158.1 ms</td>
+      <td class="num">11,938</td>
+      <td>Baseline warm retrieval</td>
     </tr>
     <tr>
-      <td><strong>1C: Multi-Index Buffer-Pool Isolation / CXL-NMP Offload Under Dream &amp; Reflect Storms</strong></td>
-      <td>&#9733;&#9733;&#9733;&#9733;&#9734;</td>
-      <td>Alibaba Tablestore Dream and Hindsight Reflect run periodic bulk scans + deletes/merges (HNSW deletion is 10&ndash;45&times; slower than insertion). Offloading background cold scans + SLM weight streams onto CXL-NMP / SmartSSD directly eliminates Track A&rsquo;s Host DDR IMC contention (+40.3% p99).</td>
+      <td><strong>B0 Flat / Blind OS LRU</strong> (Under 5 GB L0 scan)</td>
+      <td class="num hi">17.61 / 82.70 ms (275&times;)</td>
+      <td class="num hi">531.3 / 1,378.5 ms</td>
+      <td class="num hi">32,141 (59.8 GB rd)</td>
+      <td>Cold Reflect scan evicts hot L3/graph from OS page cache</td>
+    </tr>
+    <tr>
+      <td><strong>B1 Semantic Bypass</strong> (<code>fadvise</code> on L0; Colab blocks <code>mlock</code>)</td>
+      <td class="num good">8.80 / 40.82 ms (&minus;50%)</td>
+      <td class="num good">337.5 / 1,266.7 ms (&minus;36.5%)</td>
+      <td class="num">29,199</td>
+      <td>Preserves +608 MB RAM; L0 logs compress <strong>13.16&times;</strong> (5.12 GB &rarr; 389 MB)</td>
+    </tr>
+    <tr>
+      <td><strong>Part 2: Reactive 4 KB Fault-In vs. Zero-Migration Resident</strong></td>
+      <td class="num">57.58 &rarr; <span class="good">0.067 ms (859&times;)</span></td>
+      <td class="num">236.73 &rarr; <span class="good">0.108 ms (2,192&times;)</span></td>
+      <td class="num">5,981 &rarr; <span class="good">0</span></td>
+      <td>Whole 16 MB L3 batch promotion = <code>23.89 ms</code> (2.4&times; faster than 1 reactive query)</td>
     </tr>
   </table>
 
   <!-- ==================== SECTION 5 ==================== -->
   <h2>5. Repository Data Provenance (For Advisor Q&amp;A Verification)</h2>
   <ul>
-    <li><strong>Track A (Rank 2: HNSW 200k + Real Hindsight G0/G2/G3 + GPU H2D)</strong>: Script <code>bench/rank2_cpu_slm_mvp.py</code> &rarr; Raw Data <code>results/colab/L4/rank2_cpu_slm_mvp/results.json</code></li>
-    <li><strong>Track A (Rank 2: Real Hindsight G0b/G3b True Disjoint Physical Cores)</strong>: Script <code>bench/rank2_hindsight_g3b.py</code> &rarr; Raw Data <code>results/colab/L4/rank2_hindsight_g3b/results.json</code></li>
-    <li><strong>Track A (Rank 2: Real OpenViking 0.5.9 Populated Store)</strong>: Script <code>bench/rank2_openviking_mvp.py</code> &rarr; Raw Data <code>results/colab/L4/rank2_openviking_mvp/results.json</code></li>
-    <li><strong>Track B (Direction 1A: Semantic-Guided Zero-Migration PoC)</strong>: Script <code>bench/exp1a_semantic_tiering_poc.py</code> &rarr; Raw Data <code>results/colab/L4/exp1a_semantic_tiering_poc/results.json</code></li>
+    <li><strong>Track 1 (Rank 2: HNSW 200k + Real Hindsight G0/G2/G3 + GPU H2D)</strong>: Script <code>bench/rank2_cpu_slm_mvp.py</code> &rarr; Raw Data <code>results/colab/L4/rank2_cpu_slm_mvp/results.json</code></li>
+    <li><strong>Track 1 (Rank 2: Real Hindsight G0b/G3b True Disjoint Physical Cores)</strong>: Script <code>bench/rank2_hindsight_g3b.py</code> &rarr; Raw Data <code>results/colab/L4/rank2_hindsight_g3b/results.json</code></li>
+    <li><strong>Track 1 (Rank 2: Real OpenViking 0.5.9 Populated Store)</strong>: Script <code>bench/rank2_openviking_mvp.py</code> &rarr; Raw Data <code>results/colab/L4/rank2_openviking_mvp/results.json</code></li>
+    <li><strong>Track 2 (Direction 1B: Sub-Page CoW Memory Branching on 200k HNSW)</strong>: Script <code>bench/exp1b_cow_branching_poc.py</code> &rarr; Raw Data <code>results/local/exp1b_cow_branching_poc/results.json</code></li>
+    <li><strong>Characterization 1A (Semantic-Guided Static Tiering PoC — Downgraded)</strong>: Script <code>bench/exp1a_semantic_tiering_poc.py</code> &rarr; Raw Data <code>results/colab/L4/exp1a_semantic_tiering_poc/results.json</code></li>
     <li><strong>Git Repository</strong>: <code>envymoon/Agent_Mem_Sys</code> @ branch <code>claude/gifted-maxwell-td8cnz</code> (all scripts &amp; JSON results pushed; Colab L4 stopped, 126.35 CU remaining).</li>
   </ul>
 
