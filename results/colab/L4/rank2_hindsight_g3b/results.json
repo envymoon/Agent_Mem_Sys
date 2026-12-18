@@ -1,0 +1,35 @@
+{
+  "started_at": "2026-12-18T05:01:22Z",
+  "cpu_topology": "CPU NODE SOCKET CORE L1d:L1i:L2:L3 ONLINE\n  0    0      0    0 0:0:0:0          yes\n  1    0      0    1 1:1:1:0          yes\n  2    0      0    2 2:2:2:0          yes\n  3    0      0    3 3:3:3:0          yes\n  4    0      0    4 4:4:4:0          yes\n  5    0      0    5 5:5:5:0          yes\n  6    0      0    0 0:0:0:0          yes\n  7    0      0    1 1:1:1:0          yes\n  8    0      0    2 2:2:2:0          yes\n  9    0      0    3 3:3:3:0          yes\n 10    0      0    4 4:4:4:0          yes\n 11    0      0    5 5:5:5:0          yes",
+  "retain_on_cpu_slm_1.5b": {
+    "n": 15,
+    "mean": 14725.306,
+    "p50": 13495.454,
+    "p95": 39429.049,
+    "p99": 39429.049,
+    "max": 39429.049
+  },
+  "retain_errors": 0,
+  "G0b_hindsight_recall_phys_3c": {
+    "n": 30,
+    "mean": 51.341,
+    "p50": 51.239,
+    "p95": 53.566,
+    "p99": 55.206,
+    "max": 55.206,
+    "errors": 0
+  },
+  "G0b_slm3b_phys_3c_gen_tok_s": 9.13,
+  "G3b_hindsight_recall_true_disjoint_phys": {
+    "n": 30,
+    "mean": 56.877,
+    "p50": 56.606,
+    "p95": 65.376,
+    "p99": 77.467,
+    "max": 77.467,
+    "errors": 0,
+    "slm_gen_tok_s_mean": 0.0
+  },
+  "status": "ok",
+  "finished_at": "2026-12-18T05:07:41Z"
+}

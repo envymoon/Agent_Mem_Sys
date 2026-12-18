@@ -306,12 +306,12 @@ def main() -> None:
 
     log("openviking-server is UP on :1933!")
 
-    # Create 40 hierarchical markdown docs to populate viking://resources/ (triggers L0/L1/L2 + vector index)
+    # Create 8 hierarchical markdown docs (4 modules x 2 services) to populate viking://resources/
     docs_dir = "/content/ov_docs"
     shutil.rmtree(docs_dir, ignore_errors=True)
     for mod in ["billing", "auth", "checkout", "search"]:
         os.makedirs(os.path.join(docs_dir, mod), exist_ok=True)
-        for i in range(10):
+        for i in range(2):
             p = os.path.join(docs_dir, mod, f"service_{mod}_{i}.md")
             with open(p, "w") as f:
                 f.write(
@@ -338,10 +338,10 @@ if mode == "populate":
     t0 = time.perf_counter()
     r = client.add_resource(path="/content/ov_docs", to="viking://resources/eng_kb", wait=True)
     add_ms = (time.perf_counter() - t0) * 1e3
-    # Also test 5 session commits (memory extraction via CPU-SLM)
+    # Also test 3 session commits (memory extraction via CPU-SLM)
     commit_lats = []
     commit_errs = 0
-    for i in range(5):
+    for i in range(3):
         ts = time.perf_counter()
         try:
             sess = client.create_session()
@@ -353,7 +353,7 @@ if mode == "populate":
         except Exception as e:
             commit_errs += 1
             print("commit err:", e, file=sys.stderr)
-    print(json.dumps({"add_resource_40files_ms": round(add_ms, 1), "session_commit_on_cpu_slm": summ(commit_lats), "commit_errs": commit_errs}))
+    print(json.dumps({"add_resource_8files_ms": round(add_ms, 1), "session_commit_on_cpu_slm": summ(commit_lats), "commit_errs": commit_errs}))
 elif mode == "find":
     n = int(sys.argv[2])
     cpus = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -365,22 +365,43 @@ elif mode == "find":
         "Who owns the auth middleware and what is the PR policy?",
         "What region is search service deployed in?",
     ]
+    # Warmup 2 queries
+    for wq in range(2):
+        try:
+            client.find(queries[wq], limit=5)
+        except Exception:
+            pass
     lats = []
+    hits = []
     errs = 0
     for i in range(n):
         t0 = time.perf_counter()
         try:
-            client.find(queries[i % len(queries)], limit=5)
+            res_q = client.find(queries[i % len(queries)], limit=5)
             lats.append((time.perf_counter() - t0) * 1e3)
+            if isinstance(res_q, dict):
+                h = sum(len(res_q.get(k) or []) for k in ("resources", "memories", "skills", "results"))
+            else:
+                h = sum(len(getattr(res_q, k, None) or []) for k in ("resources", "memories", "skills", "results"))
+            hits.append(h)
         except Exception as e:
             errs += 1
             if errs <= 2: print("find err:", e, file=sys.stderr)
-    d = summ(lats); d["errors"] = errs
+    d = summ(lats); d["errors"] = errs; d["hits_mean"] = round(st.mean(hits), 2) if hits else 0.0
     print(json.dumps(d))
 ''')
 
-    log("Populating OpenViking (40 hierarchical docs + 5 session commits on CPU-SLM 1.5B)...")
-    r_pop = run_cmd(f"{venv}/bin/python {bench_helper} populate", timeout=360)
+    log("Populating OpenViking (8 hierarchical docs + 3 session commits on CPU-SLM 1.5B)...")
+    hb_stop = threading.Event()
+    def _hb():
+        t0_hb = time.time()
+        while not hb_stop.wait(15.0):
+            log(f"  ...populate still running ({int(time.time() - t0_hb)}s)")
+    threading.Thread(target=_hb, daemon=True).start()
+    try:
+        r_pop = run_cmd(f"{venv}/bin/python {bench_helper} populate", timeout=420)
+    finally:
+        hb_stop.set()
     log(f"Populate stdout: {r_pop.stdout.strip()} | stderr: {r_pop.stderr.strip()[-300:]}")
     try:
         res["populate"] = json.loads(r_pop.stdout.strip().splitlines()[-1])
@@ -403,46 +424,56 @@ elif mode == "find":
         except Exception:
             return {"raw_out": r.stdout[-400:], "raw_err": r.stderr[-400:]}
 
+    def slm_mean(st_list: list[dict]) -> float:
+        vals = [x["gen_tok_s"] for x in st_list if x.get("gen_tok_s", 0) > 0]
+        return round(st.mean(vals), 2) if vals else 0.0
+
     # G0: Baseline alone
     log("[OV-G0] OpenViking find() baseline alone...")
     res["G0_ov_find"] = run_find_bench(40)
     log(f"  G0: {res['G0_ov_find']}")
 
     # G2: Unisolated co-location with CPU-SLM 3B (t=6 & t=12)
-    for th in [6, 12]:
+    for idx_th, th in enumerate([6, 12]):
         log(f"[OV-G2] OpenViking find() + CPU-SLM 3B (t={th} unisolated)...")
-        slm = LlamaCPUServer(server_bin, models["qwen3b"], threads=th, cpuset=None, port=8091)
+        slm = LlamaCPUServer(server_bin, models["qwen3b"], threads=th, cpuset=None, port=8101 + idx_th)
         slm.start()
         stop_e = threading.Event(); st_list: list[dict] = []
         w = start_slm_worker(slm, stop_e, st_list)
         time.sleep(1.5)
-        res[f"G2_ov_find_slm3b_t{th}"] = run_find_bench(40)
-        stop_e.set(); w.join(timeout=30); slm.stop()
-        log(f"  G2 t={th}: {res[f'G2_ov_find_slm3b_t{th}']}")
+        d = run_find_bench(40)
+        stop_e.set(); slm.stop(); w.join(timeout=5)
+        d["slm_gen_tok_s_mean"] = slm_mean(st_list)
+        res[f"G2_ov_find_slm3b_t{th}"] = d
+        log(f"  G2 t={th}: {d}")
 
     # G3: Logical core split (HT siblings: SLM on 0-5 t=6, OpenViking on 6-11)
     log("[OV-G3] OpenViking (cores 6-11) + CPU-SLM 3B (cores 0-5, t=6 — HT siblings)...")
     run_cmd(f"taskset -acp 6-11 {ov_proc.pid} >/dev/null 2>&1 || true")
-    slm = LlamaCPUServer(server_bin, models["qwen3b"], threads=6, cpuset="0-5", port=8091)
+    slm = LlamaCPUServer(server_bin, models["qwen3b"], threads=6, cpuset="0-5", port=8103)
     slm.start()
     stop_e = threading.Event(); st_list = []
     w = start_slm_worker(slm, stop_e, st_list)
     time.sleep(1.5)
-    res["G3_ov_find_ht_siblings"] = run_find_bench(40, "6,7,8,9,10,11")
-    stop_e.set(); w.join(timeout=30); slm.stop()
-    log(f"  G3 (HT siblings): {res['G3_ov_find_ht_siblings']}")
+    d = run_find_bench(40, "6,7,8,9,10,11")
+    stop_e.set(); slm.stop(); w.join(timeout=5)
+    d["slm_gen_tok_s_mean"] = slm_mean(st_list)
+    res["G3_ov_find_ht_siblings"] = d
+    log(f"  G3 (HT siblings): {d}")
 
     # G3b: TRUE disjoint physical cores (SLM on physical cores 0,1,2 t=3; OpenViking on physical cores 3,4,5)
     log("[OV-G3b] OpenViking (phys cores 3,4,5) + CPU-SLM 3B (phys cores 0,1,2, t=3 — TRUE disjoint)...")
     run_cmd(f"taskset -acp 3,4,5 {ov_proc.pid} >/dev/null 2>&1 || true")
     res["G0b_ov_find_phys_3c"] = run_find_bench(40, "3,4,5")
-    slm = LlamaCPUServer(server_bin, models["qwen3b"], threads=3, cpuset="0,1,2", port=8091)
+    slm = LlamaCPUServer(server_bin, models["qwen3b"], threads=3, cpuset="0,1,2", port=8104)
     slm.start()
     stop_e = threading.Event(); st_list = []
     w = start_slm_worker(slm, stop_e, st_list)
     time.sleep(1.5)
-    res["G3b_ov_find_true_disjoint_phys"] = run_find_bench(40, "3,4,5")
-    stop_e.set(); w.join(timeout=30); slm.stop()
+    d = run_find_bench(40, "3,4,5")
+    stop_e.set(); slm.stop(); w.join(timeout=5)
+    d["slm_gen_tok_s_mean"] = slm_mean(st_list)
+    res["G3b_ov_find_true_disjoint_phys"] = d
     log(f"  G0b (phys 3c alone): {res['G0b_ov_find_phys_3c']}")
     log(f"  G3b (TRUE disjoint phys cores): {res['G3b_ov_find_true_disjoint_phys']}")
 

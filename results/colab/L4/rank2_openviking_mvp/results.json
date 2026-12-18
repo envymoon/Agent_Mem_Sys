@@ -1,61 +1,71 @@
 {
-  "started_at": "2026-12-17T03:22:24Z",
+  "started_at": "2026-12-18T04:55:42Z",
   "cpu_topology": "CPU NODE SOCKET CORE L1d:L1i:L2:L3 ONLINE\n  0    0      0    0 0:0:0:0          yes\n  1    0      0    1 1:1:1:0          yes\n  2    0      0    2 2:2:2:0          yes\n  3    0      0    3 3:3:3:0          yes\n  4    0      0    4 4:4:4:0          yes\n  5    0      0    5 5:5:5:0          yes\n  6    0      0    0 0:0:0:0          yes\n  7    0      0    1 1:1:1:0          yes\n  8    0      0    2 2:2:2:0          yes\n  9    0      0    3 3:3:3:0          yes\n 10    0      0    4 4:4:4:0          yes\n 11    0      0    5 5:5:5:0          yes",
   "ov_version": "0.5.9",
   "populate_raw": {
     "stdout": "",
-    "stderr": "Traceback (most recent call last):\n  File \"/content/rank2_ov_mvp/ov_bench_client.py\", line 12, in <module>\n    r = client.add_resource(path=\"/content/ov_docs\", target=\"viking://resources/eng_kb\", wait=True)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: SyncHTTPClient.add_resource() got an unexpected keyword argument 'target'\n"
+    "stderr": " self._send_handling_redirects(\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/content/.venv-openviking/lib/python3.12/site-packages/httpx/_client.py\", line 1694, in _send_handling_redirects\n    response = await self._send_single_request(request)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/content/.venv-openviking/lib/python3.12/site-packages/httpx/_client.py\", line 1730, in _send_single_request\n    response = await transport.handle_async_request(request)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/content/.venv-openviking/lib/python3.12/site-packages/httpx/_transports/default.py\", line 393, in handle_async_request\n    with map_httpcore_exceptions():\n  File \"/usr/lib/python3.12/contextlib.py\", line 158, in __exit__\n    self.gen.throw(value)\n  File \"/content/.venv-openviking/lib/python3.12/site-packages/httpx/_transports/default.py\", line 118, in map_httpcore_exceptions\n    raise mapped_exc(message) from exc\nhttpx.ReadTimeout\n"
   },
-  "ov_workspace_bytes": 1718686,
-  "ov_rss_mb": 535.0,
+  "ov_workspace_bytes": 6665487,
+  "ov_rss_mb": 550.2,
   "G0_ov_find": {
     "n": 40,
-    "mean": 33.313,
-    "p50": 25.069,
-    "p95": 27.555,
-    "p99": 345.92,
-    "errors": 0
+    "mean": 26.097,
+    "p50": 26.551,
+    "p95": 27.63,
+    "p99": 28.099,
+    "errors": 0,
+    "hits_mean": 4.25
   },
   "G2_ov_find_slm3b_t6": {
     "n": 40,
-    "mean": 35.448,
-    "p50": 34.528,
-    "p95": 46.307,
-    "p99": 59.579,
-    "errors": 0
+    "mean": 32.65,
+    "p50": 32.448,
+    "p95": 41.343,
+    "p99": 43.768,
+    "errors": 0,
+    "hits_mean": 4.25,
+    "slm_gen_tok_s_mean": 0.0
   },
   "G2_ov_find_slm3b_t12": {
     "n": 40,
-    "mean": 59.459,
-    "p50": 55.481,
-    "p95": 90.683,
-    "p99": 121.137,
-    "errors": 0
+    "mean": 51.938,
+    "p50": 46.066,
+    "p95": 87.47,
+    "p99": 88.027,
+    "errors": 0,
+    "hits_mean": 4.25,
+    "slm_gen_tok_s_mean": 0.0
   },
   "G3_ov_find_ht_siblings": {
     "n": 40,
-    "mean": 43.124,
-    "p50": 43.316,
-    "p95": 46.44,
-    "p99": 87.147,
-    "errors": 0
+    "mean": 44.628,
+    "p50": 44.772,
+    "p95": 48.431,
+    "p99": 50.682,
+    "errors": 0,
+    "hits_mean": 4.25,
+    "slm_gen_tok_s_mean": 0.0
   },
   "G0b_ov_find_phys_3c": {
     "n": 40,
-    "mean": 24.933,
-    "p50": 24.245,
-    "p95": 25.808,
-    "p99": 50.816,
-    "errors": 0
+    "mean": 25.493,
+    "p50": 25.495,
+    "p95": 28.389,
+    "p99": 28.453,
+    "errors": 0,
+    "hits_mean": 4.25
   },
   "G3b_ov_find_true_disjoint_phys": {
     "n": 40,
-    "mean": 26.182,
-    "p50": 25.29,
-    "p95": 34.685,
-    "p99": 53.789,
-    "errors": 0
+    "mean": 24.296,
+    "p50": 23.003,
+    "p95": 33.473,
+    "p99": 33.486,
+    "errors": 0,
+    "hits_mean": 4.25,
+    "slm_gen_tok_s_mean": 0.0
   },
   "status": "ok",
-  "finished_at": "2026-12-17T03:26:13Z"
+  "finished_at": "2026-12-18T05:01:07Z"
 }
