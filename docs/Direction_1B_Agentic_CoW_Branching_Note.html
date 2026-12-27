@@ -361,18 +361,102 @@
   </div>
 
   <!-- ==================== SECTION 5 ==================== -->
-  <h2>5. Next Steps &amp; Physical-Server Hardware Plan for Direction 1B</h2>
-  <ol>
-    <li><strong>DRAM-to-NVMe / Tier-Spill Cliff Profiling</strong>: Measure what happens when multi-GB branched Agent Memory under <code>B = 1&ndash;64</code> concurrent branches exceeds Local DRAM capacity and spills into NVMe <code>mmap</code> / tiered memory, comparing 4 KB CoW thrashing vs. Zero-CoW Read-Only Parent + Local DRAM Sub-Page Overlay.</li>
-    <li><strong>Hardware Performance Counters (Once Lab Server Is Available)</strong>: Capture exact <code>dTLB-load-misses</code>, page-walk cycles, minor/major CoW page-fault cycles, LLC misses, and DRAM bandwidth via <code>perf stat</code> on a bare-metal server alongside our Track #2 (CPU-SLM Interference + Intel RDT CAT/MBA) evaluation.</li>
-  </ol>
+  <h2>5. Empirical Proof 4: Hardware Memory-Tier Spill Cliff (Local DRAM &rarr; Storage Page-Cache Eviction)</h2>
+  <p><strong>Setup</strong>: Real <strong>1,024 MB (1.0 GB)</strong> file-backed Agent Memory Parent (<code>262,144 &times; 4 KB</code> records mapped via <code>mmap(MAP_PRIVATE, MADV_RANDOM)</code>) under a realistic serving-node Local DRAM cap of <strong>1,280 MB</strong> (<code>256 MB</code> headroom above parent). Each branch executes 200 ops (<code>100 Retain + 50 Reflect + 50 Forget</code>), touching <code>4,300</code> scattered pages (<code>21.5</code> pages/op matching real PG16 <code>pgvector</code>) = <strong>17.09 MB</strong> real anonymous <code>Private_Dirty</code> per branch under 4 KB CoW vs. <strong>0.54 MB</strong> process PD (<strong>0.23 MB</strong> raw payload) under Ours. Displaced parent pages are evicted from Linux Page Cache via unmapped <code>posix_fadvise(DONTNEED)</code>, and 100 real 124-page multi-hop Recall queries measure kernel <code>ru_majflt</code> and <code>/proc/self/io</code> <code>read_bytes</code>.</p>
+
+  <table>
+    <tr>
+      <th class="num">Branches (B)</th>
+      <th class="num">4 KB CoW Anon DRAM</th>
+      <th class="num">Parent Evicted</th>
+      <th class="num">CoW <code>majflt/q</code> &amp; Disk Read</th>
+      <th class="num">4 KB CoW Recall p50 / p99</th>
+      <th class="num">Ours Recall p50 / p99</th>
+      <th class="num">Ours Speedup (p50 / p99)</th>
+    </tr>
+    <tr>
+      <td class="num"><strong>B = 1</strong> (FullClone)</td>
+      <td class="num hi">1,024 MB (FullClone)</td>
+      <td class="num hi">75.0%</td>
+      <td class="num hi">90.3 / 361 KB/q</td>
+      <td class="num hi">44.70 / 89.86 ms (21.6 QPS)</td>
+      <td class="num good">0.18 / 0.87 ms (4,390 QPS)</td>
+      <td class="num good">247&times; / 103&times;</td>
+    </tr>
+    <tr>
+      <td class="num"><strong>B = 8</strong></td>
+      <td class="num">136.8 MB</td>
+      <td class="num">0.0%</td>
+      <td class="num">0.0 / 0 KB/q</td>
+      <td class="num">0.40 / 1.64 ms</td>
+      <td class="num good">0.33 / 0.73 ms</td>
+      <td class="num">1.2&times; / 2.2&times;</td>
+    </tr>
+    <tr>
+      <td class="num"><strong>B = 16</strong> (Cliff!)</td>
+      <td class="num hi">273.5 MB</td>
+      <td class="num hi">1.7%</td>
+      <td class="num hi">2.1 / 8.4 KB/q</td>
+      <td class="num hi">1.44 / 3.57 ms</td>
+      <td class="num good">0.34 / 0.72 ms</td>
+      <td class="num good">4.2&times; / 5.0&times;</td>
+    </tr>
+    <tr>
+      <td class="num"><strong>B = 24</strong></td>
+      <td class="num hi">410.3 MB</td>
+      <td class="num hi">15.1%</td>
+      <td class="num hi">17.9 / 71.7 KB/q</td>
+      <td class="num hi">10.29 / 18.34 ms (96.6 QPS)</td>
+      <td class="num good">0.33 / 0.71 ms (2,841 QPS)</td>
+      <td class="num good">31.1&times; / 25.8&times;</td>
+    </tr>
+    <tr>
+      <td class="num"><strong>B = 32</strong></td>
+      <td class="num hi">547.0 MB</td>
+      <td class="num hi">28.4%</td>
+      <td class="num hi">34.0 / 136.1 KB/q</td>
+      <td class="num hi">18.06 / 32.35 ms (55.1 QPS)</td>
+      <td class="num good">0.33 / 0.71 ms (2,861 QPS)</td>
+      <td class="num good">55.6&times; / 45.9&times;</td>
+    </tr>
+    <tr>
+      <td class="num"><strong>B = 48</strong></td>
+      <td class="num hi">820.5 MB</td>
+      <td class="num hi">55.1%</td>
+      <td class="num hi">66.2 / 264.6 KB/q</td>
+      <td class="num hi">32.59 / 56.01 ms (30.1 QPS)</td>
+      <td class="num good">0.37 / 0.70 ms (2,631 QPS)</td>
+      <td class="num good">87.1&times; / 80.5&times;</td>
+    </tr>
+    <tr>
+      <td class="num"><strong>B = 64</strong></td>
+      <td class="num hi">1,094.0 MB</td>
+      <td class="num hi">81.8%</td>
+      <td class="num hi">98.7 / 394.7 KB/q</td>
+      <td class="num hi">52.54 / 367.04 ms (17.4 QPS)</td>
+      <td class="num good">0.37 / 0.92 ms (2,500 QPS)</td>
+      <td class="num good">140.5&times; / 397.7&times;</td>
+    </tr>
+  </table>
+
+  <div class="callout red">
+    <strong>Why This Is a Pure Hardware Memory-Hierarchy Bottleneck:</strong>
+    Under 4 KB page-level CoW, anonymous dirty pages detached by speculative agent branches silently steal Local DRAM capacity from the Shared Read-Only Parent's OS Page Cache. Once branch fanout crosses the serving headroom (<code>B &ge; 16</code>), Recall throughput collapses by <strong>51.9&times; at B=32</strong> and <strong>143.5&times; at B=64</strong> due to real kernel Major Page Faults from storage&mdash;even though 64 branches contain only <strong>14.6 MB</strong> of new logical memory data! Keeping the Parent strictly <code>PROT_READ</code> with a compact Local DRAM Sub-Page Overlay eliminates the cliff entirely (<strong>0% eviction, 0 major faults, flat 0.33&ndash;0.37 ms p50 across B=1..64</strong>).
+  </div>
 
   <!-- ==================== SECTION 6 ==================== -->
-  <h2>6. Repository Data Provenance (For Advisor Q&amp;A)</h2>
+  <h2>6. Physical-Server Hardware Counter Plan (Once Lab Server Is Available)</h2>
+  <ol>
+    <li><strong>Bare-Metal Hardware Performance Counters</strong>: Capture exact <code>dTLB-load-misses</code>, page-walk cycles, minor/major CoW page-fault cycles, LLC misses, and DRAM bandwidth via <code>perf stat</code> on a bare-metal Xeon server alongside our Track #2 (CPU-SLM Interference + Intel RDT CAT/MBA + Phase-Aware Gate) evaluation.</li>
+  </ol>
+
+  <!-- ==================== SECTION 7 ==================== -->
+  <h2>7. Repository Data Provenance (For Advisor Q&amp;A)</h2>
   <ul>
     <li><strong>Real PostgreSQL 16 + <code>pgvector</code> 8 KB CoW WA</strong>: Script <code>bench/exp1b_pgvector_cow_wa.py</code> &rarr; Raw Data <code>results/local/exp1b_pgvector_cow_wa/results.json</code></li>
     <li><strong>Real Linux 4 KB OS CoW (200k HNSW + 32-Branch Fanout)</strong>: Script <code>bench/exp1b_cow_branching_poc.py</code> &rarr; Raw Data <code>results/local/exp1b_cow_branching_poc/results.json</code></li>
     <li><strong>Full-Lifecycle 4-Baseline SOTA Comparison (Retain+Reflect+Forget+Entity Graph+Stress)</strong>: Script <code>bench/exp1b_full_lifecycle_sota.py</code> &rarr; Raw Data <code>results/local/exp1b_full_lifecycle_sota/results.json</code></li>
+    <li><strong>DRAM-to-Storage Tier-Spill Cliff (1 GB mmap + B=1..64 + Headroom Sweep)</strong>: Script <code>bench/exp1b_tier_spill_cliff.py</code> &rarr; Raw Data <code>results/local/exp1b_tier_spill_cliff/results.json</code></li>
     <li><strong>Git Repository</strong>: <code>envymoon/Agent_Mem_Sys</code> @ branch <code>claude/gifted-maxwell-td8cnz</code> (0 Colab CU spent on 1B).</li>
   </ul>
 

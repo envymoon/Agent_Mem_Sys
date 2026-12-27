@@ -319,7 +319,47 @@ def main() -> None:
             results["runs"]["G5_rdt_cat_mba30"] = {"hnsw": r_g5, "perf": hw_g5, "slm_tok_s": round(st.mean(slm_toks), 2) if slm_toks else 0.0}
             log(f"  G5 (CAT+MBA30): {r_g5} | perf={hw_g5}")
 
+    # G6: Phase-Aware Black-Box Retrieval Gate (SIGSTOP/SIGCONT around active online Recall bursts, zero root / zero RDT!)
+    import signal as _sig
+    if caps.get("rdt_cat_l3"):
+        # Restore default unrestricted resctrl group for SLM before testing pure software G6
+        full_hex = caps.get("rdt_l3_cbm_mask", "7ff")
+        configure_resctrl_group("slm_bg", full_hex, 100 if caps.get("rdt_mba") else None, [slm_proc.pid])
+
+    def bench_hnsw_gated(cpus: list[int], target_qps: float = 25.0) -> dict:
+        os.sched_setaffinity(0, set(cpus))
+        lats: list[float] = []
+        stop_t = time.perf_counter() + args.duration
+        interval = 1.0 / target_qps
+        next_t = time.perf_counter()
+        i = 0
+        while time.perf_counter() < stop_t:
+            now = time.perf_counter()
+            if now < next_t:
+                time.sleep(min(0.005, next_t - now))
+                continue
+            t0 = time.perf_counter()
+            os.kill(slm_proc.pid, _sig.SIGSTOP)
+            idx.knn_query(queries[i % len(queries)], k=10)
+            os.kill(slm_proc.pid, _sig.SIGCONT)
+            lats.append((time.perf_counter() - t0) * 1e3)
+            i += 1
+            next_t += interval
+        d = summarize(lats)
+        d["qps"] = round(len(lats) / args.duration, 2)
+        return d
+
+    log("[G6] Phase-Aware Black-Box Retrieval Gate (SIGSTOP/SIGCONT, 25 QPS bursty arrival, zero RDT)...")
+    slm_toks.clear()
+    r_g6, hw_g6 = run_with_perf(ret_cpus, args.duration, lambda: bench_hnsw_gated(ret_cpus, target_qps=25.0))
+    results["runs"]["G6_phase_aware_gate"] = {"hnsw": r_g6, "perf": hw_g6, "slm_tok_s": round(st.mean(slm_toks), 2) if slm_toks else 0.0}
+    log(f"  G6 (Phase Gate): {r_g6} | perf={hw_g6} | slm_tok_s={results['runs']['G6_phase_aware_gate']['slm_tok_s']}")
+
     stop_slm.set()
+    try:
+        os.kill(slm_proc.pid, _sig.SIGCONT)
+    except ProcessLookupError:
+        pass
     slm_proc.terminate()
     th.join(timeout=5)
     out_path = os.path.join(OUT_DIR, "results.json")

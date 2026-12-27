@@ -298,9 +298,73 @@
     <ul>
       <li><strong>Zero-SMT Isolation Still Leaks Tail Latency Across All 3 Systems</strong>: Even with strict physical-core isolation (<code>0,1,2</code> vs <code>3,4,5</code>, zero Hyper-Threading sharing), shared <strong>L3 LLC + Host DDR IMC contention</strong> still inflates tail latency by <strong>+8.5% p99</strong> (HNSW 200k), <strong>+40.3% p99</strong> (Real Hindsight + PostgreSQL), and <strong>+17.9% p95 / +17.7% p99</strong> (populated OpenViking 0.5.9, 6.5 MB disk / 550 MB RSS / 4.25 hits per query).</li>
       <li><strong>GPU PCIe Gen3 x16 512 MB H2D was unaffected</strong> (<code>43.57&ndash;43.77 ms / 11.45 GB/s</code> across G0&ndash;G3): PCIe Gen3 caps at 11.5 GB/s, far below the 62.6 GB/s Host DDR ceiling (contention with GPU DMA emerges on PCIe Gen5 64 GB/s or GH200 C2C 450 GB/s). Crucially, this proves <strong>Track A does not need KV-cache coupling&mdash;pure internal Agent Memory contention alone is severe</strong>.</li>
-      <li><strong>Next Step on Lab Physical Server</strong>: Scale database sizes to multi-GB and enable <code>perf</code> / Intel PCM + <strong>Intel RDT (CAT LLC partitioning + MBA memory bandwidth throttling)</strong> + NUMA/CXL separation to quantify IMC/LLC counters and build a memory-subsystem-aware scheduler.</li>
+      <li><strong>Next Step on Lab Physical Server</strong>: Run turnkey <code>bench/rank2_rdt_perf_suite.py</code> to record bare-metal <code>perf stat</code> (LLC misses, dTLB misses, IMC CAS bandwidth) and compare Intel RDT CAT/MBA directly against our software Phase-Aware Atomic Gate below.</li>
     </ul>
   </div>
+
+  <h3>2.4 Breaking Static-Partitioning Assumptions: Cooperative Phase-Aware Atomic Retrieval Gate (<code>G6_Atomic_FullHost</code>)</h3>
+  <p><strong>Core Insight</strong>: Prior hardware isolation (static core pinning <code>G3b</code>, static Intel RDT MBA <code>G5</code>) assumes continuous contention and permanently carves away 50%&ndash;86% of host CPU/DDR capacity&mdash;even though online Agent Memory <code>Recall</code> is <em>bursty and low duty-cycle</em> (1&ndash;15 ms bursts). Our user-space 64 B cache-line <strong>Phase-Aware Atomic Gate</strong> lets background CPU-SLM use <strong>100% of host physical cores + DDR</strong> between recalls and pauses all SLM threads at 2 MB AVX2 tile boundaries (~0.19 ms, zero syscalls, zero IPIs) only while a Recall executes.</p>
+
+  <p><strong>Measured on 2-Physical-Core Xeon (Zero SMT, 45 MiB Shared L3; 200k&times;384 HNSW + 2-Hop Entity Graph vs. 512 MB AVX2+FMA Streaming GEMV; High Load = 80 QPS, n = 560 Recalls):</strong></p>
+  <table>
+    <tr>
+      <th>Policy</th>
+      <th class="num">Online Recall p50 / p95 / p99</th>
+      <th class="num">p95 / p99 vs. G0</th>
+      <th class="num">BG SLM Stream (Eq. Qwen3B-Q4)</th>
+      <th class="num">% Full-Host SLM</th>
+      <th>Hardware Takeaway</th>
+    </tr>
+    <tr>
+      <td><strong>G0: Isolated Baseline</strong></td>
+      <td class="num">1.12 / 1.49 / 2.20 ms</td>
+      <td class="num">0.0% / 0.0%</td>
+      <td class="num">0.00 GB/s (0.0 tok/s)</td>
+      <td class="num">0.0%</td>
+      <td>Ideal latency floor; wastes 100% of idle host CPU</td>
+    </tr>
+    <tr>
+      <td><strong>G2: Unisolated CFS</strong> (<code>t=2</code>)</td>
+      <td class="num">1.18 / 1.47 / <span class="hi">5.28 ms</span></td>
+      <td class="num">&minus;1.2% / <span class="hi">+140.2%</span></td>
+      <td class="num">19.75 GB/s (10.23 tok/s)</td>
+      <td class="num">97.4%</td>
+      <td>High SLM throughput, but severe 2.40&times; p99 tail spike</td>
+    </tr>
+    <tr>
+      <td><strong>G3b: Static Core Pinning</strong> (50/50 split)</td>
+      <td class="num">1.25 / <span class="hi">2.36</span> / <span class="hi">3.00 ms</span></td>
+      <td class="num"><span class="hi">+58.7%</span> / <span class="hi">+36.6%</span></td>
+      <td class="num">10.47 GB/s (5.43 tok/s)</td>
+      <td class="num hi">51.7%</td>
+      <td>Loses ~48% SLM throughput AND still leaks L3/DDR tail!</td>
+    </tr>
+    <tr>
+      <td><strong>G5: Static 30% Duty Cap</strong> (models static MBA)</td>
+      <td class="num">1.23 / 1.72 / 2.33 ms</td>
+      <td class="num">+15.4% / +5.9%</td>
+      <td class="num hi">2.76 GB/s (1.43 tok/s)</td>
+      <td class="num hi">13.6%</td>
+      <td>Recovers tail only by sacrificing <strong>86.4%</strong> of SLM throughput</td>
+    </tr>
+    <tr>
+      <td><strong>G6-OS: Black-Box <code>SIGSTOP/SIGCONT</code></strong> (<code>t=2</code>)</td>
+      <td class="num"><span class="hi">2.83 / 8.30 / 9.33 ms</span></td>
+      <td class="num hi">+457% / +324%</td>
+      <td class="num">18.59 GB/s (9.63 tok/s)</td>
+      <td class="num">91.7%</td>
+      <td>Unusable on ms recalls: dual syscalls + cross-CPU IPI stalls</td>
+    </tr>
+    <tr>
+      <td><strong>Ours: <code>G6_Atomic_FullHost</code></strong> (<code>t=2</code>, 562 pauses)</td>
+      <td class="num good">1.21 / 1.56 / 2.20 ms</td>
+      <td class="num good">+5.0% / +0.2%</td>
+      <td class="num good">19.06 GB/s (9.88 tok/s)</td>
+      <td class="num good">94.0%</td>
+      <td><strong>Matches G0 p99</strong>, <strong>1.82&times;</strong> SLM vs. G3b, <strong>6.91&times;</strong> vs. G5, zero root/RDT!</td>
+    </tr>
+  </table>
+  <p style="font-size:13px; color:#475569; margin-top:-6px;">At <strong>40 QPS</strong> (n = 280), <code>G6_Atomic_FullHost</code> achieves <code>1.25 / 1.49 / 1.81 ms</code> (even below G0 <code>1.74 / 3.02 ms</code> by avoiding Xeon C-state wakeup jitter) with <code>20.75 GB/s</code> (~100% full-host SLM = <strong>1.97&times;</strong> vs. G3b and <strong>7.53&times;</strong> vs. G5).</p>
 
   <!-- ==================== SECTION 3: TRACK 2 (DIRECTION 1B) ==================== -->
   <h2>3. Track 2 (Direction 1B): Sub-Page CoW Write Amplification in Agentic Memory Branching (DRAM + CXL)</h2>
@@ -530,12 +594,17 @@
   <!-- ==================== SECTION 5 ==================== -->
   <h2>5. Repository Data Provenance (For Advisor Q&amp;A Verification)</h2>
   <ul>
-    <li><strong>Track 1 (Rank 2: HNSW 200k + Real Hindsight G0/G2/G3 + GPU H2D)</strong>: Script <code>bench/rank2_cpu_slm_mvp.py</code> &rarr; Raw Data <code>results/colab/L4/rank2_cpu_slm_mvp/results.json</code></li>
-    <li><strong>Track 1 (Rank 2: Real Hindsight G0b/G3b True Disjoint Physical Cores)</strong>: Script <code>bench/rank2_hindsight_g3b.py</code> &rarr; Raw Data <code>results/colab/L4/rank2_hindsight_g3b/results.json</code></li>
-    <li><strong>Track 1 (Rank 2: Real OpenViking 0.5.9 Populated Store)</strong>: Script <code>bench/rank2_openviking_mvp.py</code> &rarr; Raw Data <code>results/colab/L4/rank2_openviking_mvp/results.json</code></li>
-    <li><strong>Track 2 (Direction 1B: Sub-Page CoW Memory Branching on 200k HNSW)</strong>: Script <code>bench/exp1b_cow_branching_poc.py</code> &rarr; Raw Data <code>results/local/exp1b_cow_branching_poc/results.json</code></li>
+    <li><strong>Track 1 / Rank 2 (HNSW 200k + Real Hindsight G0/G2/G3 + GPU H2D)</strong>: Script <code>bench/rank2_cpu_slm_mvp.py</code> &rarr; Raw Data <code>results/colab/L4/rank2_cpu_slm_mvp/results.json</code></li>
+    <li><strong>Track 1 / Rank 2 (Real Hindsight G0b/G3b True Disjoint Physical Cores)</strong>: Script <code>bench/rank2_hindsight_g3b.py</code> &rarr; Raw Data <code>results/colab/L4/rank2_hindsight_g3b/results.json</code></li>
+    <li><strong>Track 1 / Rank 2 (Real OpenViking 0.5.9 Populated Store)</strong>: Script <code>bench/rank2_openviking_mvp.py</code> &rarr; Raw Data <code>results/colab/L4/rank2_openviking_mvp/results.json</code></li>
+    <li><strong>Track 1 / Rank 2 (Phase-Aware Atomic Gate vs. Static Core/BW Isolation, 2-Core Xeon)</strong>: Scripts <code>bench/rank2_phase_gate_eval.py</code> + <code>bench/slm_gemv_worker.c</code> &rarr; Raw Data <code>results/local/rank2_phase_gate_eval/results.json</code></li>
+    <li><strong>Track 1 / Rank 2 (Turnkey Physical-Server <code>perf</code> + Intel RDT CAT/MBA + Gate Suite)</strong>: Script <code>bench/rank2_rdt_perf_suite.py</code></li>
+    <li><strong>Track 2 / Direction 1B (Real PG16 + <code>pgvector</code> 8 KB WAL-Verified CoW WA + Forget/VACUUM Cliff)</strong>: Script <code>bench/exp1b_pgvector_cow_wa.py</code> &rarr; Raw Data <code>results/local/exp1b_pgvector_cow_wa/results.json</code></li>
+    <li><strong>Track 2 / Direction 1B (Real Linux 4 KB OS CoW on 200k HNSW + 32-Branch Fanout)</strong>: Script <code>bench/exp1b_cow_branching_poc.py</code> &rarr; Raw Data <code>results/local/exp1b_cow_branching_poc/results.json</code></li>
+    <li><strong>Track 2 / Direction 1B (Full-Lifecycle 4-Baseline SOTA Comparison + Consistency Stress)</strong>: Script <code>bench/exp1b_full_lifecycle_sota.py</code> &rarr; Raw Data <code>results/local/exp1b_full_lifecycle_sota/results.json</code></li>
+    <li><strong>Track 2 / Direction 1B (1 GB <code>mmap</code> DRAM-to-Storage Tier-Spill Cliff, B=1..64 + Headroom Sweep)</strong>: Script <code>bench/exp1b_tier_spill_cliff.py</code> &rarr; Raw Data <code>results/local/exp1b_tier_spill_cliff/results.json</code></li>
     <li><strong>Characterization 1A (Semantic-Guided Static Tiering PoC — Downgraded)</strong>: Script <code>bench/exp1a_semantic_tiering_poc.py</code> &rarr; Raw Data <code>results/colab/L4/exp1a_semantic_tiering_poc/results.json</code></li>
-    <li><strong>Git Repository</strong>: <code>envymoon/Agent_Mem_Sys</code> @ branch <code>claude/gifted-maxwell-td8cnz</code> (all scripts &amp; JSON results pushed; Colab L4 stopped, 126.35 CU remaining).</li>
+    <li><strong>Git Repository</strong>: <code>envymoon/Agent_Mem_Sys</code> @ branch <code>claude/gifted-maxwell-td8cnz</code> (all scripts &amp; JSON results pushed; Colab stopped).</li>
   </ul>
 
   <div class="footer">
