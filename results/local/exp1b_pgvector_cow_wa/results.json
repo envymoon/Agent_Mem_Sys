@@ -1,0 +1,724 @@
+{
+  "started_at": "2026-12-27T03:03:53Z",
+  "config": {
+    "N": 50000,
+    "dim": 384,
+    "m": 16,
+    "ef_construction": 64,
+    "pg_version": "16",
+    "page_size_bytes": 8192
+  },
+  "build_time_s": {
+    "mem_hnsw": 42.3,
+    "mem_triune_hnsw_gin": 44.0
+  },
+  "parent_sizes": {
+    "mem_hnsw": {
+      "bytes": 103186432,
+      "pages_8kb": 12596
+    },
+    "idx_mem_hnsw_vec": {
+      "bytes": 103071744,
+      "pages_8kb": 12582
+    },
+    "mem_triune": {
+      "bytes": 103063552,
+      "pages_8kb": 12581
+    },
+    "idx_triune_vec": {
+      "bytes": 102408192,
+      "pages_8kb": 12501
+    },
+    "oltp_orders": {
+      "bytes": 82976768,
+      "pages_8kb": 10129
+    },
+    "entity_edges": {
+      "bytes": 6873088,
+      "pages_8kb": 839
+    },
+    "idx_triune_gin": {
+      "bytes": 5775360,
+      "pages_8kb": 705
+    },
+    "idx_mem_hnsw_agent": {
+      "bytes": 2416640,
+      "pages_8kb": 295
+    },
+    "idx_triune_agent": {
+      "bytes": 2416640,
+      "pages_8kb": 295
+    },
+    "entity_edges_pkey": {
+      "bytes": 2260992,
+      "pages_8kb": 276
+    },
+    "idx_edges_mem": {
+      "bytes": 2039808,
+      "pages_8kb": 249
+    },
+    "idx_oltp_tenant_ts": {
+      "bytes": 1785856,
+      "pages_8kb": 218
+    },
+    "mem_hnsw_pkey": {
+      "bytes": 1146880,
+      "pages_8kb": 140
+    },
+    "oltp_orders_pkey": {
+      "bytes": 1146880,
+      "pages_8kb": 140
+    },
+    "mem_triune_pkey": {
+      "bytes": 1138688,
+      "pages_8kb": 139
+    },
+    "idx_edges_src": {
+      "bytes": 999424,
+      "pages_8kb": 122
+    },
+    "idx_edges_dst": {
+      "bytes": 917504,
+      "pages_8kb": 112
+    }
+  },
+  "experiments": {
+    "oltp_insert": [
+      {
+        "label": "oltp_insert_k1",
+        "wall_ms": 3.78,
+        "logical_bytes": 1600,
+        "distinct_8kb_pages": 4,
+        "cow_8kb_bytes": 32768,
+        "cow_8kb_mb": 0.031,
+        "cow_wa_8kb": 20.48,
+        "wal_bytes": 19184,
+        "wal_mb": 0.018,
+        "wal_wa": 11.99,
+        "fpi_bytes": 18796,
+        "fpi_records": 3,
+        "pages_by_relation": {
+          "oltp_orders_id_seq": 1,
+          "oltp_orders": 1,
+          "oltp_orders_pkey": 1,
+          "idx_oltp_tenant_ts": 1
+        },
+        "k": 1,
+        "pages_per_op": 4.0
+      },
+      {
+        "label": "oltp_insert_k10",
+        "wall_ms": 4.01,
+        "logical_bytes": 16000,
+        "distinct_8kb_pages": 22,
+        "cow_8kb_bytes": 180224,
+        "cow_8kb_mb": 0.172,
+        "cow_wa_8kb": 11.26,
+        "wal_bytes": 152840,
+        "wal_mb": 0.146,
+        "wal_wa": 9.55,
+        "fpi_bytes": 150456,
+        "fpi_records": 21,
+        "pages_by_relation": {
+          "oltp_orders": 10,
+          "idx_oltp_tenant_ts": 10,
+          "oltp_orders_id_seq": 1,
+          "oltp_orders_pkey": 1
+        },
+        "k": 10,
+        "pages_per_op": 2.2
+      },
+      {
+        "label": "oltp_insert_k50",
+        "wall_ms": 7.09,
+        "logical_bytes": 80000,
+        "distinct_8kb_pages": 102,
+        "cow_8kb_bytes": 835584,
+        "cow_8kb_mb": 0.797,
+        "cow_wa_8kb": 10.44,
+        "wal_bytes": 747152,
+        "wal_mb": 0.713,
+        "wal_wa": 9.34,
+        "fpi_bytes": 735676,
+        "fpi_records": 101,
+        "pages_by_relation": {
+          "oltp_orders": 50,
+          "idx_oltp_tenant_ts": 50,
+          "oltp_orders_id_seq": 1,
+          "oltp_orders_pkey": 1
+        },
+        "k": 50,
+        "pages_per_op": 2.04
+      },
+      {
+        "label": "oltp_insert_k100",
+        "wall_ms": 11.8,
+        "logical_bytes": 160000,
+        "distinct_8kb_pages": 201,
+        "cow_8kb_bytes": 1646592,
+        "cow_8kb_mb": 1.57,
+        "cow_wa_8kb": 10.29,
+        "wal_bytes": 1482976,
+        "wal_mb": 1.414,
+        "wal_wa": 9.27,
+        "fpi_bytes": 1458440,
+        "fpi_records": 200,
+        "pages_by_relation": {
+          "idx_oltp_tenant_ts": 100,
+          "oltp_orders": 99,
+          "oltp_orders_id_seq": 1,
+          "oltp_orders_pkey": 1
+        },
+        "k": 100,
+        "pages_per_op": 2.01
+      }
+    ],
+    "oltp_update": [
+      {
+        "label": "oltp_update_k1",
+        "wall_ms": 3.65,
+        "logical_bytes": 1600,
+        "distinct_8kb_pages": 4,
+        "cow_8kb_bytes": 32768,
+        "cow_8kb_mb": 0.031,
+        "cow_wa_8kb": 20.48,
+        "wal_bytes": 29768,
+        "wal_mb": 0.028,
+        "wal_wa": 18.61,
+        "fpi_bytes": 29404,
+        "fpi_records": 4,
+        "pages_by_relation": {
+          "oltp_orders": 2,
+          "oltp_orders_pkey": 1,
+          "idx_oltp_tenant_ts": 1
+        },
+        "k": 1,
+        "pages_per_op": 4.0
+      },
+      {
+        "label": "oltp_update_k10",
+        "wall_ms": 6.17,
+        "logical_bytes": 16000,
+        "distinct_8kb_pages": 38,
+        "cow_8kb_bytes": 311296,
+        "cow_8kb_mb": 0.297,
+        "cow_wa_8kb": 19.46,
+        "wal_bytes": 292216,
+        "wal_mb": 0.279,
+        "wal_wa": 18.26,
+        "fpi_bytes": 288776,
+        "fpi_records": 38,
+        "pages_by_relation": {
+          "oltp_orders": 20,
+          "oltp_orders_pkey": 9,
+          "idx_oltp_tenant_ts": 9
+        },
+        "k": 10,
+        "pages_per_op": 3.8
+      },
+      {
+        "label": "oltp_update_k50",
+        "wall_ms": 16.36,
+        "logical_bytes": 80000,
+        "distinct_8kb_pages": 182,
+        "cow_8kb_bytes": 1490944,
+        "cow_8kb_mb": 1.422,
+        "cow_wa_8kb": 18.64,
+        "wal_bytes": 1386000,
+        "wal_mb": 1.322,
+        "wal_wa": 17.32,
+        "fpi_bytes": 1369208,
+        "fpi_records": 182,
+        "pages_by_relation": {
+          "oltp_orders": 100,
+          "oltp_orders_pkey": 42,
+          "idx_oltp_tenant_ts": 40
+        },
+        "k": 50,
+        "pages_per_op": 3.64
+      },
+      {
+        "label": "oltp_update_k100",
+        "wall_ms": 47.14,
+        "logical_bytes": 160000,
+        "distinct_8kb_pages": 350,
+        "cow_8kb_bytes": 2867200,
+        "cow_8kb_mb": 2.734,
+        "cow_wa_8kb": 17.92,
+        "wal_bytes": 2671656,
+        "wal_mb": 2.548,
+        "wal_wa": 16.7,
+        "fpi_bytes": 2635160,
+        "fpi_records": 350,
+        "pages_by_relation": {
+          "oltp_orders": 196,
+          "idx_oltp_tenant_ts": 86,
+          "oltp_orders_pkey": 68
+        },
+        "k": 100,
+        "pages_per_op": 3.5
+      }
+    ],
+    "hnsw_retain_insert": [
+      {
+        "label": "hnsw_retain_k1",
+        "wall_ms": 17.71,
+        "logical_bytes": 1664,
+        "distinct_8kb_pages": 31,
+        "cow_8kb_bytes": 253952,
+        "cow_8kb_mb": 0.242,
+        "cow_wa_8kb": 152.62,
+        "wal_bytes": 217840,
+        "wal_mb": 0.208,
+        "wal_wa": 130.91,
+        "fpi_bytes": 215364,
+        "fpi_records": 30,
+        "pages_by_relation": {
+          "idx_mem_hnsw_vec": 27,
+          "mem_hnsw_id_seq": 1,
+          "mem_hnsw": 1,
+          "mem_hnsw_pkey": 1,
+          "idx_mem_hnsw_agent": 1
+        },
+        "k": 1,
+        "pages_per_op": 31.0
+      },
+      {
+        "label": "hnsw_retain_k10",
+        "wall_ms": 87.41,
+        "logical_bytes": 16640,
+        "distinct_8kb_pages": 218,
+        "cow_8kb_bytes": 1785856,
+        "cow_8kb_mb": 1.703,
+        "cow_wa_8kb": 107.32,
+        "wal_bytes": 1583912,
+        "wal_mb": 1.511,
+        "wal_wa": 95.19,
+        "fpi_bytes": 1565760,
+        "fpi_records": 217,
+        "pages_by_relation": {
+          "idx_mem_hnsw_vec": 196,
+          "mem_hnsw": 10,
+          "idx_mem_hnsw_agent": 10,
+          "mem_hnsw_id_seq": 1,
+          "mem_hnsw_pkey": 1
+        },
+        "k": 10,
+        "pages_per_op": 21.8
+      },
+      {
+        "label": "hnsw_retain_k50",
+        "wall_ms": 417.08,
+        "logical_bytes": 83200,
+        "distinct_8kb_pages": 1014,
+        "cow_8kb_bytes": 8306688,
+        "cow_8kb_mb": 7.922,
+        "cow_wa_8kb": 99.84,
+        "wal_bytes": 7408176,
+        "wal_mb": 7.065,
+        "wal_wa": 89.04,
+        "fpi_bytes": 7316244,
+        "fpi_records": 1013,
+        "pages_by_relation": {
+          "idx_mem_hnsw_vec": 913,
+          "idx_mem_hnsw_agent": 50,
+          "mem_hnsw": 49,
+          "mem_hnsw_id_seq": 1,
+          "mem_hnsw_pkey": 1
+        },
+        "k": 50,
+        "pages_per_op": 20.28
+      },
+      {
+        "label": "hnsw_retain_k100",
+        "wall_ms": 782.51,
+        "logical_bytes": 166400,
+        "distinct_8kb_pages": 1946,
+        "cow_8kb_bytes": 15941632,
+        "cow_8kb_mb": 15.203,
+        "cow_wa_8kb": 95.8,
+        "wal_bytes": 14340928,
+        "wal_mb": 13.677,
+        "wal_wa": 86.18,
+        "fpi_bytes": 14148724,
+        "fpi_records": 1945,
+        "pages_by_relation": {
+          "idx_mem_hnsw_vec": 1795,
+          "mem_hnsw": 99,
+          "idx_mem_hnsw_agent": 50,
+          "mem_hnsw_id_seq": 1,
+          "mem_hnsw_pkey": 1
+        },
+        "k": 100,
+        "pages_per_op": 19.46
+      }
+    ],
+    "hnsw_reflect_update": [
+      {
+        "label": "hnsw_reflect_update_k1",
+        "wall_ms": 11.9,
+        "logical_bytes": 1664,
+        "distinct_8kb_pages": 24,
+        "cow_8kb_bytes": 196608,
+        "cow_8kb_mb": 0.188,
+        "cow_wa_8kb": 118.15,
+        "wal_bytes": 167616,
+        "wal_mb": 0.16,
+        "wal_wa": 100.73,
+        "fpi_bytes": 165696,
+        "fpi_records": 24,
+        "pages_by_relation": {
+          "idx_mem_hnsw_vec": 20,
+          "mem_hnsw": 2,
+          "mem_hnsw_pkey": 1,
+          "idx_mem_hnsw_agent": 1
+        },
+        "k": 1,
+        "pages_per_op": 24.0
+      },
+      {
+        "label": "hnsw_reflect_update_k10",
+        "wall_ms": 97.44,
+        "logical_bytes": 16640,
+        "distinct_8kb_pages": 250,
+        "cow_8kb_bytes": 2048000,
+        "cow_8kb_mb": 1.953,
+        "cow_wa_8kb": 123.08,
+        "wal_bytes": 1917016,
+        "wal_mb": 1.828,
+        "wal_wa": 115.21,
+        "fpi_bytes": 1892588,
+        "fpi_records": 267,
+        "pages_by_relation": {
+          "idx_mem_hnsw_vec": 211,
+          "mem_hnsw": 20,
+          "idx_mem_hnsw_agent": 10,
+          "mem_hnsw_pkey": 9
+        },
+        "k": 10,
+        "pages_per_op": 25.0
+      },
+      {
+        "label": "hnsw_reflect_update_k50",
+        "wall_ms": 453.33,
+        "logical_bytes": 83200,
+        "distinct_8kb_pages": 1095,
+        "cow_8kb_bytes": 8970240,
+        "cow_8kb_mb": 8.555,
+        "cow_wa_8kb": 107.82,
+        "wal_bytes": 8026872,
+        "wal_mb": 7.655,
+        "wal_wa": 96.48,
+        "fpi_bytes": 7928808,
+        "fpi_records": 1095,
+        "pages_by_relation": {
+          "idx_mem_hnsw_vec": 922,
+          "mem_hnsw": 100,
+          "mem_hnsw_pkey": 38,
+          "idx_mem_hnsw_agent": 35
+        },
+        "k": 50,
+        "pages_per_op": 21.9
+      },
+      {
+        "label": "hnsw_reflect_update_k100",
+        "wall_ms": 818.3,
+        "logical_bytes": 166400,
+        "distinct_8kb_pages": 2045,
+        "cow_8kb_bytes": 16752640,
+        "cow_8kb_mb": 15.977,
+        "cow_wa_8kb": 100.68,
+        "wal_bytes": 15076184,
+        "wal_mb": 14.378,
+        "wal_wa": 90.6,
+        "fpi_bytes": 14780264,
+        "fpi_records": 2030,
+        "pages_by_relation": {
+          "idx_mem_hnsw_vec": 1783,
+          "mem_hnsw": 154,
+          "mem_hnsw_pkey": 66,
+          "idx_mem_hnsw_agent": 42
+        },
+        "k": 100,
+        "pages_per_op": 20.45
+      }
+    ],
+    "hnsw_forget_delete_100": {
+      "label": "hnsw_forget_delete_100",
+      "wall_ms": 6.84,
+      "logical_bytes": 6400,
+      "distinct_8kb_pages": 99,
+      "cow_8kb_bytes": 811008,
+      "cow_8kb_mb": 0.773,
+      "cow_wa_8kb": 126.72,
+      "wal_bytes": 687392,
+      "wal_mb": 0.656,
+      "wal_wa": 107.41,
+      "fpi_bytes": 678944,
+      "fpi_records": 99,
+      "pages_by_relation": {
+        "mem_hnsw": 99
+      }
+    },
+    "hnsw_forget_vacuum_100": {
+      "label": "hnsw_forget_vacuum_100",
+      "wall_ms": 32702.96,
+      "distinct_8kb_pages": 12601,
+      "cow_8kb_mb": 98.445,
+      "wal_mb": 88.816,
+      "pages_by_relation": {
+        "idx_mem_hnsw_vec": 11774,
+        "mem_hnsw": 529,
+        "idx_mem_hnsw_agent": 180,
+        "mem_hnsw_pkey": 118
+      }
+    },
+    "triune_retain_insert": [
+      {
+        "label": "triune_retain_k1",
+        "wall_ms": 18.27,
+        "logical_bytes": 1728,
+        "distinct_8kb_pages": 31,
+        "cow_8kb_bytes": 253952,
+        "cow_8kb_mb": 0.242,
+        "cow_wa_8kb": 146.96,
+        "wal_bytes": 189400,
+        "wal_mb": 0.181,
+        "wal_wa": 109.61,
+        "fpi_bytes": 184492,
+        "fpi_records": 26,
+        "pages_by_relation": {
+          "idx_triune_vec": 19,
+          "idx_triune_gin": 2,
+          "mem_triune_id_seq": 1,
+          "mem_triune": 1,
+          "mem_triune_pkey": 1,
+          "idx_triune_agent": 1,
+          "entity_edges_edge_id_seq": 1,
+          "entity_edges": 1,
+          "entity_edges_pkey": 1,
+          "idx_edges_src": 1,
+          "idx_edges_dst": 1,
+          "idx_edges_mem": 1
+        },
+        "k": 1,
+        "pages_per_op": 31.0
+      },
+      {
+        "label": "triune_retain_k10",
+        "wall_ms": 93.93,
+        "logical_bytes": 17280,
+        "distinct_8kb_pages": 246,
+        "cow_8kb_bytes": 2015232,
+        "cow_8kb_mb": 1.922,
+        "cow_wa_8kb": 116.62,
+        "wal_bytes": 1766136,
+        "wal_mb": 1.684,
+        "wal_wa": 102.21,
+        "fpi_bytes": 1703580,
+        "fpi_records": 238,
+        "pages_by_relation": {
+          "idx_triune_vec": 176,
+          "idx_edges_dst": 18,
+          "idx_edges_src": 16,
+          "entity_edges": 11,
+          "idx_triune_agent": 10,
+          "mem_triune": 4,
+          "entity_edges_pkey": 3,
+          "idx_edges_mem": 3,
+          "idx_triune_gin": 2,
+          "mem_triune_id_seq": 1,
+          "mem_triune_pkey": 1,
+          "entity_edges_edge_id_seq": 1
+        },
+        "k": 10,
+        "pages_per_op": 24.6
+      },
+      {
+        "label": "triune_retain_k50",
+        "wall_ms": 408.2,
+        "logical_bytes": 86400,
+        "distinct_8kb_pages": 1187,
+        "cow_8kb_bytes": 9723904,
+        "cow_8kb_mb": 9.273,
+        "cow_wa_8kb": 112.55,
+        "wal_bytes": 8631488,
+        "wal_mb": 8.232,
+        "wal_wa": 99.9,
+        "fpi_bytes": 8306812,
+        "fpi_records": 1170,
+        "pages_by_relation": {
+          "idx_triune_vec": 917,
+          "idx_edges_dst": 74,
+          "idx_edges_src": 73,
+          "idx_triune_agent": 50,
+          "entity_edges": 50,
+          "mem_triune": 13,
+          "mem_triune_pkey": 3,
+          "idx_triune_gin": 3,
+          "mem_triune_id_seq": 1,
+          "entity_edges_edge_id_seq": 1,
+          "entity_edges_pkey": 1,
+          "idx_edges_mem": 1
+        },
+        "k": 50,
+        "pages_per_op": 23.74
+      },
+      {
+        "label": "triune_retain_k100",
+        "wall_ms": 809.26,
+        "logical_bytes": 172800,
+        "distinct_8kb_pages": 2146,
+        "cow_8kb_bytes": 17580032,
+        "cow_8kb_mb": 16.766,
+        "cow_wa_8kb": 101.74,
+        "wal_bytes": 15786792,
+        "wal_mb": 15.055,
+        "wal_wa": 91.36,
+        "fpi_bytes": 15140060,
+        "fpi_records": 2114,
+        "pages_by_relation": {
+          "idx_triune_vec": 1773,
+          "idx_edges_src": 102,
+          "entity_edges": 92,
+          "idx_edges_dst": 92,
+          "idx_triune_agent": 50,
+          "mem_triune": 26,
+          "idx_triune_gin": 6,
+          "mem_triune_id_seq": 1,
+          "mem_triune_pkey": 1,
+          "entity_edges_edge_id_seq": 1,
+          "entity_edges_pkey": 1,
+          "idx_edges_mem": 1
+        },
+        "k": 100,
+        "pages_per_op": 21.46
+      }
+    ],
+    "triune_reflect_update": [
+      {
+        "label": "triune_reflect_update_k1",
+        "wall_ms": 13.53,
+        "logical_bytes": 1728,
+        "distinct_8kb_pages": 40,
+        "cow_8kb_bytes": 327680,
+        "cow_8kb_mb": 0.312,
+        "cow_wa_8kb": 189.63,
+        "wal_bytes": 276528,
+        "wal_mb": 0.264,
+        "wal_wa": 160.03,
+        "fpi_bytes": 273028,
+        "fpi_records": 39,
+        "pages_by_relation": {
+          "idx_triune_vec": 26,
+          "mem_triune": 2,
+          "idx_triune_gin": 2,
+          "entity_edges": 2,
+          "idx_edges_src": 2,
+          "idx_edges_dst": 2,
+          "mem_triune_pkey": 1,
+          "idx_triune_agent": 1,
+          "entity_edges_pkey": 1,
+          "idx_edges_mem": 1
+        },
+        "k": 1,
+        "pages_per_op": 40.0
+      },
+      {
+        "label": "triune_reflect_update_k10",
+        "wall_ms": 114.17,
+        "logical_bytes": 17280,
+        "distinct_8kb_pages": 274,
+        "cow_8kb_bytes": 2244608,
+        "cow_8kb_mb": 2.141,
+        "cow_wa_8kb": 129.9,
+        "wal_bytes": 1986504,
+        "wal_mb": 1.894,
+        "wal_wa": 114.96,
+        "fpi_bytes": 1921272,
+        "fpi_records": 270,
+        "pages_by_relation": {
+          "idx_triune_vec": 174,
+          "idx_edges_src": 19,
+          "idx_edges_dst": 16,
+          "mem_triune": 13,
+          "entity_edges": 11,
+          "mem_triune_pkey": 10,
+          "entity_edges_pkey": 10,
+          "idx_edges_mem": 10,
+          "idx_triune_agent": 9,
+          "idx_triune_gin": 2
+        },
+        "k": 10,
+        "pages_per_op": 27.4
+      },
+      {
+        "label": "triune_reflect_update_k50",
+        "wall_ms": 473.23,
+        "logical_bytes": 86400,
+        "distinct_8kb_pages": 1416,
+        "cow_8kb_bytes": 11599872,
+        "cow_8kb_mb": 11.062,
+        "cow_wa_8kb": 134.26,
+        "wal_bytes": 10459176,
+        "wal_mb": 9.975,
+        "wal_wa": 121.06,
+        "fpi_bytes": 10109240,
+        "fpi_records": 1400,
+        "pages_by_relation": {
+          "idx_triune_vec": 1012,
+          "idx_edges_dst": 66,
+          "mem_triune": 63,
+          "idx_edges_src": 62,
+          "entity_edges": 50,
+          "entity_edges_pkey": 43,
+          "mem_triune_pkey": 42,
+          "idx_edges_mem": 41,
+          "idx_triune_agent": 34,
+          "idx_triune_gin": 3
+        },
+        "k": 50,
+        "pages_per_op": 28.32
+      },
+      {
+        "label": "triune_reflect_update_k100",
+        "wall_ms": 938.44,
+        "logical_bytes": 172800,
+        "distinct_8kb_pages": 2529,
+        "cow_8kb_bytes": 20717568,
+        "cow_8kb_mb": 19.758,
+        "cow_wa_8kb": 119.89,
+        "wal_bytes": 18747944,
+        "wal_mb": 17.879,
+        "wal_wa": 108.5,
+        "fpi_bytes": 18067456,
+        "fpi_records": 2497,
+        "pages_by_relation": {
+          "idx_triune_vec": 1832,
+          "mem_triune": 125,
+          "entity_edges": 100,
+          "idx_edges_src": 93,
+          "idx_edges_dst": 86,
+          "entity_edges_pkey": 84,
+          "idx_edges_mem": 83,
+          "mem_triune_pkey": 74,
+          "idx_triune_agent": 46,
+          "idx_triune_gin": 6
+        },
+        "k": 100,
+        "pages_per_op": 25.29
+      }
+    ]
+  },
+  "multi_branch_32x100_projection": {
+    "parent_triune_total_mb": 217.34,
+    "oltp_insert_32b_cow_mb": 50.24,
+    "hnsw_retain_32b_cow_mb": 486.5,
+    "triune_retain_32b_cow_mb": 536.51,
+    "triune_reflect_32b_cow_mb": 632.26,
+    "triune_vs_oltp_cow_ratio_retain": 10.68,
+    "triune_retain_32b_vs_parent_ratio": 2.47,
+    "logical_new_data_32b_mb": 5.27
+  },
+  "finished_at": "2026-12-27T03:04:34Z"
+}
