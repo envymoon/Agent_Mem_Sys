@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Direction 1B Note — Sub-Page CoW Write Amplification in Agentic Memory Branching</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f8fafc;
+    --ink: #0f172a;
+    --muted: #475569;
+    --accent: #1d4ed8;
+    --accent-bg: #eff6ff;
+    --teal: #0f766e;
+    --teal-bg: #f0fdfa;
+    --amber: #b45309;
+    --amber-bg: #fffbeb;
+    --red: #b91c1c;
+    --border: #cbd5e1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px 20px 64px;
+    background: #f1f5f9;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    line-height: 1.65;
+    font-size: 15px;
+  }
+  .page {
+    max-width: 980px;
+    margin: 0 auto;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 36px 44px;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+  }
+  .meta {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--accent);
+  }
+  h1 { font-size: 25px; margin: 0 0 8px; line-height: 1.3; }
+  h2 {
+    font-size: 19px;
+    margin: 30px 0 12px;
+    padding-left: 12px;
+    border-left: 4px solid var(--accent);
+  }
+  h3 { font-size: 15.5px; margin: 18px 0 8px; color: #1e293b; }
+  p { margin: 8px 0 12px; }
+  ul, ol { margin: 6px 0 14px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  .callout {
+    background: var(--accent-bg);
+    border-left: 4px solid var(--accent);
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin: 14px 0;
+  }
+  .callout.teal { background: var(--teal-bg); border-left-color: var(--teal); }
+  .callout.amber { background: var(--amber-bg); border-left-color: var(--amber); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0 18px;
+    font-size: 13.5px;
+  }
+  th {
+    background: #0f172a;
+    color: #ffffff;
+    text-align: left;
+    padding: 8px 10px;
+    font-weight: 600;
+  }
+  td {
+    padding: 8px 10px;
+    border: 1px solid #e2e8f0;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: var(--surface); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .hi { color: var(--red); font-weight: 700; }
+  .good { color: var(--teal); font-weight: 700; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--accent-bg);
+    color: var(--accent);
+    margin-right: 6px;
+  }
+  .badge.teal { background: var(--teal-bg); color: var(--teal); }
+  code {
+    background: #f1f5f9;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .footer {
+    margin-top: 28px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>Direction 1B: Sub-Page CoW Write Amplification in Agentic Memory Branching</h1>
+  <div class="meta">
+    Date: 2026-12-27 &nbsp;|&nbsp; Status: Advisor-Approved Novel Problem &amp; Bottleneck &nbsp;|&nbsp; Evidence: Real Linux 4 KB OS CoW (200k HNSW) + Real PostgreSQL 16 &amp; <code>pgvector</code> 8 KB WAL-Verified CoW (0 CU)
+  </div>
+
+  <p>
+    <span class="badge">Novelty: &#9733;&#9733;&#9733;&#9733;&#9733; (Blue Ocean)</span>
+    <span class="badge teal">Scope: Strictly Agent Memory Systems (Non-KV-Cache)</span>
+  </p>
+
+  <div class="callout">
+    <strong>Core Problem Statement:</strong>
+    Modern multi-agent and speculative reasoning workflows (Tree-of-Thought, parallel coding sandboxes, hypothesis testing) require Git-like <strong>Copy-on-Write (CoW) memory branching</strong>&mdash;spawning 16&ndash;64 concurrent isolated branches from a shared multi-GB parent memory, writing tens to hundreds of episodic memories per branch, and discarding ~90% of branches.
+    While 2026 cloud databases (<a href="https://help.aliyun.com/en/polardb/polardb-for-postgresql/what-is-polardb-agentic-postgresql">PolarDB Agentic Branch</a>, <a href="https://neon.com/pricing">Neon</a>, <a href="https://www.pingcap.com/blog/vector-search-distributed-sql/">TiDB</a>) ship page/block-level CoW for agents, our measurements prove that <strong>page-granularity CoW (4 KB / 8 KB) collapses specifically on Agent Memory Systems</strong>:
+    <ul>
+      <li><strong>Real PostgreSQL 16 + <code>pgvector</code> (8 KB CoW)</strong>: Triune Agent Memory (HNSW + GIN + Entity Graph) suffers <strong>10.7&times; higher page CoW</strong> on <code>Retain</code> (<code>101.7&times; WA</code>) and <strong>12.6&times; higher</strong> on <code>Reflect</code> belief revision (<code>119.9&times; WA</code>) than traditional OLTP B-tree branching.</li>
+      <li><strong><code>Forget / VACUUM</code> CoW Cliff</strong>: Deleting just <strong>0.2%</strong> of memories (100 / 50k) and repairing the HNSW graph dirties <strong>12,601 distinct 8 KB pages = 98.45 MB (~94%+ of the entire 98.3 MB parent HNSW index)</strong> on a single branch.</li>
+      <li><strong>Real Linux 4 KB CoW (200k HNSW)</strong>: 32 concurrent branches &times; 100 inserts (only <code>4.88 MB</code> logical new data) inflate to <strong>507.49 MB <code>Private_Dirty</code></strong> (1.32&times; larger than the 383.7 MB parent) and slow writes by <strong>2.54&times;</strong> due to CoW faults.</li>
+    </ul>
+  </div>
+
+  <!-- ==================== SECTION 1 ==================== -->
+  <h2>1. Why This Problem Is Uniquely Agent Memory (Breaking Prior Assumptions)</h2>
+  <p>This problem directly anchors the high-level architectural vision in UCSD&rsquo;s <em>Multi-Agent Memory from a Computer Architecture Perspective</em> (Jishen Zhao et al., Architecture 2.0 &rsquo;26, <code>arXiv:2603.10062v2</code>): real multi-agent systems sit between <strong>Shared Memory</strong> and <strong>Distributed Memory</strong> (&ldquo;local working memory with selectively shared artifacts&rdquo;) and must prevent concurrent overwrites and state divergence. Yet every existing CoW/copy substrate breaks on Agent Memory:</p>
+  <table>
+    <tr>
+      <th style="width:24%">Prior SOTA / Substrate</th>
+      <th style="width:32%">Hidden Assumption</th>
+      <th>How Agent Memory Branching Breaks It</th>
+    </tr>
+    <tr>
+      <td><strong>DB/OS Page-Level CoW</strong><br>(PolarDB Branch, Neon, ZFS, Linux <code>fork</code>)</td>
+      <td>Low branch fanout (1&ndash;2 CI/dev clones), localized B-tree page writes, long branch lifetimes.</td>
+      <td><strong>High fanout (16&ndash;64 concurrent branches), 90%+ discard rate, non-local graph scattering</strong>: 1 HNSW/Entity-Graph write patches 4&ndash;16 B neighbor pointers across <strong>20&ndash;40 random pages</strong> (100&times;&ndash;190&times; WA); <code>Forget/VACUUM</code> rewrites ~94%+ of the entire HNSW index.</td>
+    </tr>
+    <tr>
+      <td><strong>Graph / Vector Indexes</strong><br>(<code>hnswlib</code>, <code>pgvector</code>, <code>Clearline</code>)</td>
+      <td>Single mutable timeline; auxiliary traversal state co-located with graph topology.</td>
+      <td><strong>CoW-unaware auxiliary metadata pollution</strong>: first-touch <code>visited_list_pool</code> and lock pages dirty <strong>323 pages (1.26 MB, 795&times; WA)</strong> on the very first single-memory write.</td>
+    </tr>
+    <tr>
+      <td><strong>Hardware Lazy Copy</strong><br>(<a href="https://akkamath.github.io/files/ISCA24_MCSquare.pdf">(MC)&sup2;</a> ISCA&rsquo;24, <code>CXLfork</code> ASPLOS&rsquo;25)</td>
+      <td>1-to-1 contiguous buffer/page copy deferred inside a small Memory Controller Copy Tracking Table (CTT).</td>
+      <td><strong>1-to-N scattered sub-page edge mutations</strong> across N branches immediately overflow fixed-size CTTs and still require N&times; destination capacity when branches mutate shared pages.</td>
+    </tr>
+  </table>
+
+  <!-- ==================== SECTION 2 ==================== -->
+  <h2>2. Empirical Proof 1: Real PostgreSQL 16 + <code>pgvector</code> 8 KB CoW Profiling (OLTP vs. Agent Memory)</h2>
+  <p><strong>Setup</strong>: Real PostgreSQL 16.16 + <code>pgvector 0.6.0</code> + <code>pg_walinspect</code>, 50,000 parent rows/memories (~1.6&ndash;1.7 KB logical payload each; Triune parent = <code>217.34 MB</code>, of which <code>idx_triune_vec</code> HNSW <code>m=16, ef_c=64</code> = <code>97.7 MB</code>). After every <code>CHECKPOINT</code> (exact CoW snapshot boundary), we parse WAL <code>block_ref</code> to count exact distinct 8 KB pages modified across every table/index.</p>
+
+  <h3>2.1 Apples-to-Apples 8 KB Page CoW Comparison (K = 100 Operations After Snapshot)</h3>
+  <table>
+    <tr>
+      <th>Workload &amp; Operation (K = 100)</th>
+      <th class="num">Logical Bytes</th>
+      <th class="num">Distinct 8 KB Pages</th>
+      <th class="num">Pages / Op</th>
+      <th class="num">8 KB CoW Bytes (WA)</th>
+      <th class="num">WAL Bytes</th>
+      <th class="num">vs. OLTP Insert</th>
+    </tr>
+    <tr>
+      <td><strong>Traditional OLTP B-tree Insert</strong> (Control)</td>
+      <td class="num">160 KB</td>
+      <td class="num">201</td>
+      <td class="num">2.0</td>
+      <td class="num">1.57 MB (10.3&times;)</td>
+      <td class="num">1.41 MB</td>
+      <td class="num">1.0&times;</td>
+    </tr>
+    <tr>
+      <td><strong>Traditional OLTP B-tree Update</strong> (Control)</td>
+      <td class="num">160 KB</td>
+      <td class="num">350</td>
+      <td class="num">3.5</td>
+      <td class="num">2.73 MB (17.9&times;)</td>
+      <td class="num">2.55 MB</td>
+      <td class="num">1.7&times;</td>
+    </tr>
+    <tr>
+      <td><strong>Agent Mem: <code>pgvector</code> HNSW <code>Retain</code></strong> (Insert)</td>
+      <td class="num">166 KB</td>
+      <td class="num hi">1,946</td>
+      <td class="num hi">19.5</td>
+      <td class="num hi">15.20 MB (95.8&times;)</td>
+      <td class="num">13.68 MB</td>
+      <td class="num hi">9.7&times;</td>
+    </tr>
+    <tr>
+      <td><strong>Agent Mem: Triune <code>Retain</code></strong> (HNSW + GIN + Entity Edges)</td>
+      <td class="num">173 KB</td>
+      <td class="num hi">2,146</td>
+      <td class="num hi">21.5</td>
+      <td class="num hi">16.77 MB (101.7&times;)</td>
+      <td class="num">15.05 MB</td>
+      <td class="num hi">10.7&times;</td>
+    </tr>
+    <tr>
+      <td><strong>Agent Mem: Triune <code>Reflect</code></strong> (Belief/Vec + Edge Update)</td>
+      <td class="num">173 KB</td>
+      <td class="num hi">2,529</td>
+      <td class="num hi">25.3</td>
+      <td class="num hi">19.76 MB (119.9&times;)</td>
+      <td class="num">17.88 MB</td>
+      <td class="num hi">12.6&times;</td>
+    </tr>
+    <tr>
+      <td><strong>Agent Mem: <code>Forget</code></strong> (<code>DELETE 100 + VACUUM</code>, 0.2% of DB)</td>
+      <td class="num">~6.4 KB</td>
+      <td class="num hi">12,601</td>
+      <td class="num hi">126.0</td>
+      <td class="num hi">98.45 MB (33 s)</td>
+      <td class="num hi">88.82 MB</td>
+      <td class="num hi">62.7&times; (~94% HNSW!)</td>
+    </tr>
+  </table>
+
+  <h3>2.2 Per-Relation Dirty Page Breakdown &amp; 32-Branch Fanout Explosion</h3>
+  <ul>
+    <li><strong>Where the 8 KB CoW Pages Go (<code>Triune Retain K=100</code>, 2,146 pages)</strong>: <code>idx_triune_vec</code> (HNSW) = <strong>1,773 pages (82.6%)</strong>, <code>entity_edges</code> + src/dst B-trees = <strong>286 pages (13.3%)</strong>, heap + agent/GIN indexes = <strong>87 pages (4.1%)</strong>.</li>
+    <li><strong>Single-Op Extreme (<code>K = 1</code>)</strong>: A single <code>Triune Retain</code> dirties <strong>31 8 KB pages (147.0&times; WA)</strong>; a single <code>Triune Reflect</code> belief update dirties <strong>40 8 KB pages (189.6&times; WA)</strong>.</li>
+    <li><strong>32 Concurrent Branches &times; 100 Ops (Total Logical New Data = Only <code>5.27 MB</code>)</strong>:
+      <ul>
+        <li>Traditional OLTP B-tree Insert: <code>50.24 MB</code> CoW;</li>
+        <li>Triune Agent Memory <code>Retain</code>: <span class="hi">536.51 MB CoW (2.47&times; larger than the entire 217.34 MB parent DB)</span>;</li>
+        <li>Triune Agent Memory <code>Reflect</code>: <span class="hi">632.26 MB CoW (2.91&times; larger than parent DB; 120&times; logical data)</span>.</li>
+      </ul>
+    </li>
+    <li><strong>The <code>Forget / VACUUM</code> CoW Cliff</strong>: Deleting just 100 rows (0.2%) and vacuuming <code>mem_hnsw</code> modifies <strong>11,774 pages inside <code>idx_mem_hnsw_vec</code> alone</strong> (out of ~12,580 total HNSW pages = <strong>~94% of the index</strong>), silently forcing a page-level CoW engine to clone nearly the entire parent HNSW index for a single branch!</li>
+  </ul>
+
+  <!-- ==================== SECTION 3 ==================== -->
+  <h2>3. Empirical Proof 2: Real Linux 4 KB OS CoW Profiling (200k HNSW + Multi-Branch Fanout)</h2>
+  <p><strong>Setup</strong>: Pre-allocated 200k&times;384 <code>hnswlib</code> index (<code>M=16, ef_c=100</code>, Parent RSS = <code>383.67 MB</code>, zero <code>realloc</code>) forked via real Linux <code>os.fork()</code>, measuring exact kernel <code>Private_Dirty</code> from <code>/proc/self/smaps_rollup</code>.</p>
+
+  <table>
+    <tr>
+      <th class="num">Branches (B) &times; K=100</th>
+      <th class="num">4 KB OS CoW Total <code>Private_Dirty</code></th>
+      <th class="num">Sub-Page Delta Overlay Total</th>
+      <th class="num">DRAM Saved</th>
+      <th>Impact vs. 383.7 MB Parent</th>
+    </tr>
+    <tr>
+      <td class="num"><strong>B = 1</strong></td>
+      <td class="num">15.82 MB (40.6 pages/ins, 99.9&times; WA)</td>
+      <td class="num good">0.15 MB</td>
+      <td class="num good">103.7&times;</td>
+      <td>4.1% of parent dirtied; insert slowed <strong>2.54&times;</strong> (197.5 vs 77.9 ms)</td>
+    </tr>
+    <tr>
+      <td class="num"><strong>B = 8</strong></td>
+      <td class="num">127.07 MB</td>
+      <td class="num good">1.22 MB</td>
+      <td class="num good">104.1&times;</td>
+      <td>33.1% of parent duplicated in Local DRAM</td>
+    </tr>
+    <tr>
+      <td class="num"><strong>B = 16</strong></td>
+      <td class="num hi">253.76 MB</td>
+      <td class="num good">2.44 MB</td>
+      <td class="num good">103.9&times;</td>
+      <td>66.1% of parent duplicated in Local DRAM</td>
+    </tr>
+    <tr>
+      <td class="num"><strong>B = 32</strong></td>
+      <td class="num hi">507.49 MB</td>
+      <td class="num good">4.88 MB</td>
+      <td class="num good">103.9&times;</td>
+      <td><span class="hi">1.32&times; LARGER than parent</span> for only 4.88 MB new data</td>
+    </tr>
+  </table>
+
+  <div class="callout teal">
+    <strong>Early Signal of Zero-CoW Sub-Page Overlay (K=100, 200 Queries):</strong>
+    Keeping the parent graph strictly read-only and writing new branch memories to a local contiguous delta overlay reduced per-branch <code>Private_Dirty</code> by <strong>126.8&times;</strong> (<code>15.84 MB &rarr; 0.125 MB</code>), accelerated branch writes by <strong>1,039&times;</strong> (<code>197.5 ms &rarr; 0.19 ms</code>), kept <strong>Recall@10 = 0.9785</strong>, and cut branch rollback to <strong>0.59 &mu;s</strong>.
+  </div>
+
+  <!-- ==================== SECTION 4 ==================== -->
+  <h2>4. Next Steps &amp; Open Hardware Questions for Direction 1B</h2>
+  <ol>
+    <li><strong>Full Dynamic Semantics</strong>: Extend the Zero-CoW Sub-Page Overlay beyond inserts to cleanly handle <code>Reflect</code> (in-place belief/embedding override) and <code>Forget</code> (tombstone filtering without triggering the 98.45 MB <code>VACUUM</code> CoW cliff), plus single-winner batch commit back to the shared parent.</li>
+    <li><strong>Hardware-Tiered Evaluation (Once Lab Server Is Available)</strong>: Profile exact <code>dTLB-load-misses</code>, minor/major CoW page-fault cycles, LLC misses, and Host/GPU/NVMe spill cliffs when multi-GB branched Agent Memory overflows Local DRAM under <code>B = 1&ndash;64</code> concurrent branches.</li>
+  </ol>
+
+  <!-- ==================== SECTION 5 ==================== -->
+  <h2>5. Repository Data Provenance (For Advisor Q&amp;A)</h2>
+  <ul>
+    <li><strong>Real PostgreSQL 16 + <code>pgvector</code> 8 KB CoW WA</strong>: Script <code>bench/exp1b_pgvector_cow_wa.py</code> &rarr; Raw Data <code>results/local/exp1b_pgvector_cow_wa/results.json</code></li>
+    <li><strong>Real Linux 4 KB OS CoW (200k HNSW + 32-Branch Fanout)</strong>: Script <code>bench/exp1b_cow_branching_poc.py</code> &rarr; Raw Data <code>results/local/exp1b_cow_branching_poc/results.json</code></li>
+    <li><strong>Git Repository</strong>: <code>envymoon/Agent_Mem_Sys</code> @ branch <code>claude/gifted-maxwell-td8cnz</code> (0 Colab CU spent on 1B; 126.35 CU remaining).</li>
+  </ul>
+
+  <div class="footer">
+    Tip for OneNote: Open in browser, press Ctrl+A &rarr; Ctrl+C, and paste directly into OneNote.
+  </div>
+
+</div>
+</body>
+</html>
