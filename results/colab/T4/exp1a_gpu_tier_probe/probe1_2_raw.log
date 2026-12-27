@@ -1,0 +1,73 @@
+[colab] Creating session 'probe1a'...
+[colab] Session READY.
+[04:27:26] GPU: {'gpu': 'Tesla T4', 'vram_total_mb': 15360.0, 'vram_used_mb': 0.0, 'sm_util_pct': 0.0, 'mem_util_pct': 0.0, 'power_w': 9.64, 'sm_clock_mhz': 300.0}
+[04:27:26] Installing hnswlib, sentence-transformers, transformers, accelerate if needed...
+[04:28:26] === PROBE 1: VRAM-Constrained Co-Residency & Multi-Stage Pipeline Ping-Pong ===
+[04:28:26] [P1] Building Host DRAM 100,000 x 384 HNSW (threads=2) + 100,000-node Entity Graph...
+[04:29:43] [P1] Loading BAAI/bge-small-en-v1.5 + BAAI/bge-reranker-base on CUDA...
+/usr/local/lib/python3.13/dist-packages/huggingface_hub/utils/_auth.py:138: UserWarning: 
+Error while fetching `HF_TOKEN` secret value from your vault: 'Requesting secret HF_TOKEN timed out. Secrets can only be fetched when running from the Colab UI.'.
+  warnings.warn(f"\nError while fetching `HF_TOKEN` secret value from your vault: '{str(e)}'.")
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+modules.json:   0%|          | 0.00/349 [00:00<?, ?B/s]
+config_sentence_transformers.json:   0%|          | 0.00/124 [00:00<?, ?B/s]
+README.md:   0%|          | 0.00/94.8k [00:00<?, ?B/s]
+sentence_bert_config.json:   0%|          | 0.00/52.0 [00:00<?, ?B/s]
+config.json:   0%|          | 0.00/743 [00:00<?, ?B/s]
+model.safetensors: reconstructing file:   0%|          |  0.00B /  133MB        
+model.safetensors: downloading bytes:           |  0.00B            
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+tokenizer_config.json:   0%|          | 0.00/366 [00:00<?, ?B/s]
+vocab.txt:   0%|          | 0.00/232k [00:00<?, ?B/s]
+tokenizer.json:   0%|          | 0.00/711k [00:00<?, ?B/s]
+special_tokens_map.json:   0%|          | 0.00/125 [00:00<?, ?B/s]
+config.json:   0%|          | 0.00/190 [00:00<?, ?B/s]
+config.json:   0%|          | 0.00/799 [00:00<?, ?B/s]
+model.safetensors: reconstructing file:   0%|          |  0.00B / 1.11GB        
+model.safetensors: downloading bytes:           |  0.00B            
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]
+tokenizer_config.json:   0%|          | 0.00/443 [00:00<?, ?B/s]
+sentencepiece.bpe.model: reconstructing file:   0%|          |  0.00B / 5.07MB  
+sentencepiece.bpe.model: downloading bytes:           |  0.00B            
+tokenizer.json: reconstructing file:   0%|          |  0.00B / 17.1MB           
+tokenizer.json: downloading bytes:           |  0.00B            
+special_tokens_map.json:   0%|          | 0.00/279 [00:00<?, ?B/s]
+[04:30:24] [P1-A] Measuring Recall pipeline ALONE on idle GPU (k=20 and k=30)...
+[04:30:30]   Isolated k=20: total p50=127.033ms (embed=17.421ms, hnsw=0.707ms, rerank=106.67ms)
+[04:30:30] [P1-B] Loading Qwen2.5-3B-Instruct FP16 + auto-sized KV-cache pool (~80% VRAM occupied)...
+config.json:   0%|          | 0.00/661 [00:00<?, ?B/s]
+tokenizer_config.json:   0%|          | 0.00/7.30k [00:00<?, ?B/s]
+vocab.json:   0%|          | 0.00/2.78M [00:00<?, ?B/s]
+merges.txt:   0%|          | 0.00/1.67M [00:00<?, ?B/s]
+tokenizer.json:   0%|          | 0.00/7.03M [00:00<?, ?B/s]
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+model.safetensors.index.json:   0%|          | 0.00/35.6k [00:00<?, ?B/s]
+Downloading bytes:           |  0.00B            
+Reconstructing (incomplete total...): |          |  0.00B /  0.00B            
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]
+generation_config.json:   0%|          | 0.00/242 [00:00<?, ?B/s]
+[04:31:36]   VRAM total=15360MB, pre-KV used=7607MB -> allocating 4373MB KV pool
+[04:31:36]   GPU state with LLM+KV pool: {'gpu': 'Tesla T4', 'vram_total_mb': 15360.0, 'vram_used_mb': 11981.0, 'sm_util_pct': 0.0, 'mem_util_pct': 0.0, 'power_w': 26.77, 'sm_clock_mhz': 585.0}
+[04:31:36] [P1-C] Measuring foreground LLM batch=4 TPOT ALONE...
+[transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
+/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py:1794: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen2ForCausalLM.forward`. Use `cache` instead.
+  return forward_call(*args, **kwargs)
+[04:31:37]   LLM isolated TPOT: p50=43.987ms p99=114.88ms
+[04:31:37] [P1-D] Measuring MUTUAL CONTENTION: Foreground LLM decode + Agent Recall (Embed + HNSW + GPU Rerank)...
+[04:31:46]   Co-located k=20 Recall: p50=151.575ms p99=225.742ms (rerank p50=125.822ms)
+[04:31:46]   Co-located LLM TPOT   : p50=146.149ms p99=239.435ms
+[04:31:47] === PROBE 2: Multimodal Pyramidal Escalation I/O Wall (NVMe -> DRAM -> PCIe -> GPU) ===
+[04:31:47] [P2] Creating 4.0 GB Multimodal Verbatim Store (2000 units x 2 MB) on disk...
+/tmp/ipykernel_472/1282298290.py:420: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  pinned_host[idx_u].copy_(torch.from_numpy(arr))
+[04:34:12]   [P2] esc_0pct_gist_only            : total p50/p99=0.059/0.198ms | disk=0ms, pcie=0ms, gpu=0ms | disk_rd=0.0MB
+[04:34:12]   [P2] esc_20pct_cold                : total p50/p99=0.091/33.668ms | disk=22.865ms, pcie=2.85ms, gpu=2.219ms | disk_rd=246.71MB
+[04:34:12]   [P2] esc_50pct_cold                : total p50/p99=13.051/37.649ms | disk=10.203ms, pcie=2.645ms, gpu=2.194ms | disk_rd=453.75MB
+[04:34:12]   [P2] esc_100pct_warm               : total p50/p99=11.874/28.215ms | disk=6.915ms, pcie=2.231ms, gpu=2.15ms | disk_rd=671.0MB
+[04:34:12]   [P2] esc_100pct_cold               : total p50/p99=11.432/13.23ms | disk=7.214ms, pcie=2.025ms, gpu=2.123ms | disk_rd=811.5MB
+[04:34:12]   [P2] esc_100pct_cold_plus_bg_reflect: total p50/p99=18.69/75.937ms | disk=13.046ms, pcie=2.956ms, gpu=2.272ms | disk_rd=1738.5MB
+[04:34:13] === PROBE 3: Multi-Agent Non-Stationary Session Switch & Cross-Tier Thrashing (200 Agents, 5 GB) ===
+[04:34:13] [P3] Creating 5.0 GB Multi-Agent Memory Store (200 agents x 25 MB)...
+[04:35:25] [P3] Host MemAvailable=10057 MB -> reserving 7457 MB to cap Fast-Tier Host Cache at ~2.5 GB

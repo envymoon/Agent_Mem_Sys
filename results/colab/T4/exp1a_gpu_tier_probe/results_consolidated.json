@@ -1,0 +1,50 @@
+{
+  "hardware": {
+    "gpu": "NVIDIA Tesla T4 (15360 MB GDDR6 VRAM, PCIe Gen3 x16)",
+    "host": "Colab Standard T4 (2 vCPUs, ~12.7 GB Host RAM)"
+  },
+  "probe1_vram_pingpong": {
+    "source_log": "results/colab/T4/exp1a_gpu_tier_probe/probe1_2_raw.log",
+    "vram_with_llm_kv_pool_mb": 11981.0,
+    "vram_total_mb": 15360.0,
+    "vram_occupancy_pct": 78.0,
+    "recall_isolated_k20": {
+      "total_p50_ms": 127.033,
+      "gpu_embed_p50_ms": 17.421,
+      "host_hnsw_100k_p50_ms": 0.707,
+      "gpu_rerank_k20_p50_ms": 106.67
+    },
+    "llm_batch4_tpot_isolated": {
+      "p50_ms": 43.987,
+      "p99_ms": 114.88
+    },
+    "colocated_mutual_contention": {
+      "recall_k20_p50_ms": 151.575,
+      "recall_k20_p99_ms": 225.742,
+      "rerank_k20_p50_ms": 125.822,
+      "llm_tpot_p50_ms": 146.149,
+      "llm_tpot_p99_ms": 239.435,
+      "llm_tpot_p50_inflation": "3.32x",
+      "llm_tpot_p99_inflation": "2.08x"
+    }
+  },
+  "probe2_multimodal_escalation": {
+    "source_log": "results/colab/T4/exp1a_gpu_tier_probe/probe1_2_raw.log",
+    "verbatim_store_gb": 4.0,
+    "unit_size_mb": 2.0,
+    "units_per_escalation": 4,
+    "esc_0pct_gist_only": {"total_p50_ms": 0.059, "total_p99_ms": 0.198, "disk_rd_mb": 0.0},
+    "esc_20pct_cold": {"total_p50_ms": 0.091, "total_p99_ms": 33.668, "disk_p50_ms": 22.865, "pcie_p50_ms": 2.85, "gpu_p50_ms": 2.219, "disk_rd_mb": 246.71},
+    "esc_50pct_cold": {"total_p50_ms": 13.051, "total_p99_ms": 37.649, "disk_p50_ms": 10.203, "pcie_p50_ms": 2.645, "gpu_p50_ms": 2.194, "disk_rd_mb": 453.75},
+    "esc_100pct_warm": {"total_p50_ms": 11.874, "total_p99_ms": 28.215, "disk_p50_ms": 6.915, "pcie_p50_ms": 2.231, "gpu_p50_ms": 2.15, "disk_rd_mb": 671.0},
+    "esc_100pct_cold": {"total_p50_ms": 11.432, "total_p99_ms": 13.23, "disk_p50_ms": 7.214, "pcie_p50_ms": 2.025, "gpu_p50_ms": 2.123, "disk_rd_mb": 811.5},
+    "esc_100pct_cold_plus_bg_reflect": {"total_p50_ms": 18.69, "total_p99_ms": 75.937, "disk_p50_ms": 13.046, "pcie_p50_ms": 2.956, "gpu_p50_ms": 2.272, "disk_rd_mb": 1738.5}
+  },
+  "probe3_multi_agent_thrashing": {
+    "source_json": "results/colab/T4/exp1a_gpu_tier_probe/probe3_results.json",
+    "config": {"n_agents": 160, "agent_mb": 25, "store_gb": 4.0, "host_cache_cap_gb": 1.8, "gpu_lru_slots": 16},
+    "regime1_stationary_zipf": {"p50_ms": 8.695, "p99_ms": 127.517, "gpu_hit_pct": 74.38, "pcie_mb": 328.0, "host_majflt": 7320, "disk_rd_mb": 745.64, "disk_amp_vs_useful": 298.3},
+    "regime2_episodic_phase_switch": {"p50_ms": 43.335, "p99_ms": 106.627, "gpu_hit_pct": 55.94, "pcie_mb": 564.0, "host_majflt": 13693, "disk_rd_mb": 1544.78, "disk_amp_vs_useful": 617.9},
+    "regime3_phase_switch_plus_bg_reflect": {"p50_ms": 198.861, "p99_ms": 476.27, "gpu_hit_pct": 55.94, "pcie_mb": 564.0, "host_majflt": 10731, "disk_rd_mb": 12125.94, "disk_amp_vs_useful": 4850.4}
+  }
+}

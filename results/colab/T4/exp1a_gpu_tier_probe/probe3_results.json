@@ -1,0 +1,70 @@
+{
+  "gpu": "Tesla T4",
+  "config": {
+    "n_agents": 160,
+    "agent_mb": 25,
+    "store_gb": 4.0,
+    "host_cache_cap_gb": 1.8,
+    "gpu_lru_slots": 16
+  },
+  "regime1_stationary_zipf": {
+    "regime": "stationary_zipf",
+    "queries": 320,
+    "latency_ms": {
+      "n": 320,
+      "mean": 28.594,
+      "p50": 8.695,
+      "p95": 100.297,
+      "p99": 127.517,
+      "max": 201.581
+    },
+    "gpu_lru_hit_rate": 0.7438,
+    "gpu_lru_misses": 82,
+    "pcie_refill_total_mb": 328.0,
+    "host_majflt": 7320,
+    "disk_read_mb": 745.64,
+    "logical_useful_mb": 2.5,
+    "disk_read_amp_vs_useful": 298.3,
+    "bg_reflect_scan_mb": 0.0
+  },
+  "regime2_episodic_phase_switch": {
+    "regime": "episodic_phase_switch",
+    "queries": 320,
+    "latency_ms": {
+      "n": 320,
+      "mean": 52.051,
+      "p50": 43.335,
+      "p95": 99.001,
+      "p99": 106.627,
+      "max": 114.705
+    },
+    "gpu_lru_hit_rate": 0.5594,
+    "gpu_lru_misses": 141,
+    "pcie_refill_total_mb": 564.0,
+    "host_majflt": 13693,
+    "disk_read_mb": 1544.78,
+    "logical_useful_mb": 2.5,
+    "disk_read_amp_vs_useful": 617.9,
+    "bg_reflect_scan_mb": 0.0
+  },
+  "regime3_phase_switch_plus_bg_reflect": {
+    "regime": "phase_switch_plus_bg_reflect",
+    "queries": 320,
+    "latency_ms": {
+      "n": 320,
+      "mean": 177.883,
+      "p50": 198.861,
+      "p95": 395.798,
+      "p99": 476.27,
+      "max": 569.732
+    },
+    "gpu_lru_hit_rate": 0.5594,
+    "gpu_lru_misses": 141,
+    "pcie_refill_total_mb": 564.0,
+    "host_majflt": 10731,
+    "disk_read_mb": 12125.94,
+    "logical_useful_mb": 2.5,
+    "disk_read_amp_vs_useful": 4850.4,
+    "bg_reflect_scan_mb": 11972.0
+  }
+}

@@ -136,24 +136,26 @@ def run_probe1_vram_pingpong() -> dict:
     log("=== PROBE 1: VRAM-Constrained Co-Residency & Multi-Stage Pipeline Ping-Pong ===")
     out: dict = {}
 
-    # 1. Build Host DRAM multi-modal retrieval structures: 200k x 384 HNSW + 2-hop Entity Graph (200k nodes)
-    log("[P1] Building Host DRAM 200k x 384 HNSW + 200k-node Entity Graph...")
-    N, DIM = 200_000, 384
+    # 1. Build Host DRAM multi-modal retrieval structures: HNSW + 2-hop Entity Graph
+    ncpu = os.cpu_count() or 2
+    N = 200_000 if ncpu >= 6 else 100_000
+    DIM = 384
+    log(f"[P1] Building Host DRAM {N:,} x {DIM} HNSW (threads={ncpu}) + {N:,}-node Entity Graph...")
     rng = np.random.default_rng(42)
     vecs = rng.standard_normal((N, DIM), dtype=np.float32)
     vecs /= np.linalg.norm(vecs, axis=1, keepdims=True) + 1e-9
     idx = hnswlib.Index(space="cosine", dim=DIM)
     idx.init_index(max_elements=N, ef_construction=100, M=16)
-    idx.set_num_threads(6)
+    idx.set_num_threads(ncpu)
     idx.add_items(vecs, np.arange(N, dtype=np.int64))
     idx.set_ef(64)
     del vecs
-    # Sparse entity adjacency: 200k nodes x 8 neighbors (int32)
+    # Sparse entity adjacency: N nodes x 8 neighbors (int32)
     entity_adj = rng.integers(0, N, size=(N, 8), dtype=np.int32)
     gc.collect()
 
-    # 2. Load real GPU Embedder + Cross-Encoder Reranker on L4 CUDA
-    log("[P1] Loading BAAI/bge-small-en-v1.5 + BAAI/bge-reranker-base on L4 CUDA...")
+    # 2. Load real GPU Embedder + Cross-Encoder Reranker on CUDA
+    log("[P1] Loading BAAI/bge-small-en-v1.5 + BAAI/bge-reranker-base on CUDA...")
     embedder = SentenceTransformer("BAAI/bge-small-en-v1.5", device="cuda")
     reranker = CrossEncoder("BAAI/bge-reranker-base", device="cuda")
 
@@ -176,7 +178,7 @@ def run_probe1_vram_pingpong() -> dict:
     _ = reranker.predict([(queries[0], p) for p in passages[:10]], batch_size=16)
     torch.cuda.synchronize()
 
-    def bench_recall_pipeline(n_runs: int = 30, rerank_k: int = 20) -> dict:
+    def bench_recall_pipeline(n_runs: int = 25, rerank_k: int = 20) -> dict:
         t_embed, t_hnsw, t_graph, t_rerank, t_total = [], [], [], [], []
         rec_stream = torch.cuda.Stream()
         for i in range(n_runs):
@@ -190,7 +192,7 @@ def run_probe1_vram_pingpong() -> dict:
                 rec_stream.synchronize()
                 te1 = time.perf_counter()
 
-            # Stage 2a: Host DRAM HNSW k=20
+            # Stage 2a: Host DRAM HNSW k=rerank_k
             th0 = time.perf_counter()
             lbls, _ = idx.knn_query(qv[0], k=rerank_k)
             th1 = time.perf_counter()
@@ -226,34 +228,38 @@ def run_probe1_vram_pingpong() -> dict:
             "gpu_snap": read_gpu_snapshot(),
         }
 
-    log("[P1-A] Measuring Recall pipeline ALONE on idle L4 GPU (k=20 and k=30)...")
-    out["recall_isolated_k20"] = bench_recall_pipeline(n_runs=30, rerank_k=20)
-    out["recall_isolated_k30"] = bench_recall_pipeline(n_runs=20, rerank_k=30)
+    log("[P1-A] Measuring Recall pipeline ALONE on idle GPU (k=20 and k=30)...")
+    out["recall_isolated_k20"] = bench_recall_pipeline(n_runs=25, rerank_k=20)
+    out["recall_isolated_k30"] = bench_recall_pipeline(n_runs=15, rerank_k=30)
     log(f"  Isolated k=20: total p50={out['recall_isolated_k20']['total_recall_ms']['p50']}ms "
         f"(embed={out['recall_isolated_k20']['gpu_embed_ms']['p50']}ms, "
         f"hnsw={out['recall_isolated_k20']['host_hnsw_ms']['p50']}ms, "
         f"rerank={out['recall_isolated_k20']['gpu_rerank_ms']['p50']}ms)")
 
-    # 3. Load real foreground LLM (Qwen2.5-3B-Instruct FP16 ~6.2 GB) + reserve 11 GB persistent KV-cache pool
-    #    Total LLM + KV + Embedder + Reranker ≈ 18.5-19.5 GB out of 23.0 GB L4 VRAM (~82% VRAM occupancy!)
-    log("[P1-B] Loading Qwen2.5-3B-Instruct FP16 + 11 GB persistent KV-cache pool (~82% L4 VRAM occupied)...")
+    # 3. Load real foreground LLM (Qwen2.5-3B-Instruct FP16 ~6.2 GB) + auto-sized persistent KV-cache pool (~80% VRAM)
+    log("[P1-B] Loading Qwen2.5-3B-Instruct FP16 + auto-sized KV-cache pool (~80% VRAM occupied)...")
     tok = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-3B-Instruct")
     llm = AutoModelForCausalLM.from_pretrained("Qwen/Qwen2.5-3B-Instruct", torch_dtype=torch.float16, device_map="cuda")
     llm.eval()
-    kv_pool = torch.empty((11 * 1024 * 1024 * 1024) // 2, dtype=torch.float16, device="cuda")
+    torch.cuda.synchronize()
+    snap_pre = read_gpu_snapshot()
+    total_vram_mb = snap_pre.get("vram_total_mb", 15360.0)
+    used_vram_mb = snap_pre.get("vram_used_mb", 8000.0)
+    kv_pool_mb = max(512, int(total_vram_mb * 0.78 - used_vram_mb))
+    log(f"  VRAM total={total_vram_mb:.0f}MB, pre-KV used={used_vram_mb:.0f}MB -> allocating {kv_pool_mb}MB KV pool")
+    kv_pool = torch.empty((kv_pool_mb * 1024 * 1024) // 2, dtype=torch.float16, device="cuda")
     kv_pool.fill_(0.0)
     torch.cuda.synchronize()
     out["vram_after_llm_kv_pool"] = read_gpu_snapshot()
     log(f"  GPU state with LLM+KV pool: {out['vram_after_llm_kv_pool']}")
 
-    # Prepare batched foreground LLM decode workload (batch=8, prompt=256 tokens -> realistic online serving)
-    prompt_text = ("Summarize the microservice architecture and SLO requirements for checkout and billing. " * 18)
-    inp = tok([prompt_text] * 8, return_tensors="pt", padding=True).to("cuda")
+    # Prepare batched foreground LLM decode workload (batch=4, prompt~200 tokens -> realistic online serving on T4/L4)
+    prompt_text = ("Summarize the microservice architecture and SLO requirements for checkout and billing. " * 14)
+    inp = tok([prompt_text] * 4, return_tensors="pt", padding=True).to("cuda")
 
     def bench_llm_step(n_steps: int = 20) -> dict:
         step_lats = []
         with torch.no_grad():
-            # Prefill once to get KV cache, then measure per-token decode TPOT
             out_p = llm(**inp, use_cache=True)
             past = out_p.past_key_values
             next_tok = out_p.logits[:, -1:, :].argmax(dim=-1)
@@ -265,10 +271,10 @@ def run_probe1_vram_pingpong() -> dict:
                 next_tok = out_d.logits[:, -1:, :].argmax(dim=-1)
                 torch.cuda.synchronize()
                 step_lats.append((time.perf_counter() - ts) * 1e3)
-        return {"batch": 8, "tpot_ms": summarize(step_lats)}
+        return {"batch": 4, "tpot_ms": summarize(step_lats)}
 
-    log("[P1-C] Measuring foreground LLM batch=8 TPOT ALONE...")
-    out["llm_tpot_isolated"] = bench_llm_step(25)
+    log("[P1-C] Measuring foreground LLM batch=4 TPOT ALONE...")
+    out["llm_tpot_isolated"] = bench_llm_step(20)
     log(f"  LLM isolated TPOT: p50={out['llm_tpot_isolated']['tpot_ms']['p50']}ms p99={out['llm_tpot_isolated']['tpot_ms']['p99']}ms")
 
     # 4. Co-located: Run continuous foreground LLM decode + KV-cache touch on CUDA stream while Recall pipeline runs!
@@ -297,11 +303,11 @@ def run_probe1_vram_pingpong() -> dict:
     th_llm = threading.Thread(target=_llm_loop, daemon=True)
     th_llm.start()
     time.sleep(1.0)
-    out["recall_colocated_k20"] = bench_recall_pipeline(n_runs=30, rerank_k=20)
-    out["recall_colocated_k30"] = bench_recall_pipeline(n_runs=20, rerank_k=30)
+    out["recall_colocated_k20"] = bench_recall_pipeline(n_runs=25, rerank_k=20)
+    out["recall_colocated_k30"] = bench_recall_pipeline(n_runs=15, rerank_k=30)
     stop_llm.set()
     th_llm.join(timeout=20)
-    out["llm_tpot_colocated"] = {"batch": 8, "tpot_ms": summarize(llm_tpot_coloc)}
+    out["llm_tpot_colocated"] = {"batch": 4, "tpot_ms": summarize(llm_tpot_coloc)}
 
     log(f"  Co-located k=20 Recall: p50={out['recall_colocated_k20']['total_recall_ms']['p50']}ms "
         f"p99={out['recall_colocated_k20']['total_recall_ms']['p99']}ms "
