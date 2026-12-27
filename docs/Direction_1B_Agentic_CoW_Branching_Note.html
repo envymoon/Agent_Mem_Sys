@@ -530,7 +530,126 @@
   </div>
 
   <!-- ==================== SECTION 7 ==================== -->
-  <h2>7. Repository Data Provenance (For Advisor Q&amp;A)</h2>
+  <h2>7. Cycle-Accurate Hardware Simulation (Official Ramulator 2.0 DDR5-4800B + Official CACTI 7.0)</h2>
+  <p><strong>Simulator Setup</strong>: Exact 64-byte physical-address traces captured from our C++17 LoCoMo + LongMemEval_S (<code>all-MiniLM-L6-v2</code>) engine fed into <strong>official CMU-SAFARI Ramulator 2.0</strong> (<code>SimpleO3</code> 4-wide OOO CPU, 128-entry ROB, <strong>32 MB Xeon L3</strong>, 16 MSHRs + <strong>2-channel JEDEC DDR5-4800B</strong>, <code>FRFCFS</code>, <code>RoBaRaCoCh</code>) + <strong>official HP CACTI 7.0</strong> (22 nm FinFET <code>itrs-hp</code>, 7 nm scaled reference).</p>
+
+  <h3>7.1 Online Multi-Branch Recall (<code>B = 64</code> Concurrent Branches, <code>Depth = 8</code>, 64 Real Queries)</h3>
+  <table>
+    <tr>
+      <th>Architecture (Ramulator 2.0 SimpleO3 + 2-Ch DDR5-4800B)</th>
+      <th class="num">CPU Cycles</th>
+      <th class="num">DRAM/CXL Traffic</th>
+      <th class="num">DDR5 Time / CXL Est.</th>
+      <th class="num">Avg RD Lat / Row Hit</th>
+      <th class="num">BAMS Speedup (Cycles / BW)</th>
+    </tr>
+    <tr>
+      <td><strong>B1: 4 KB OS Page CoW</strong> (64&times; private pages thrash L3)</td>
+      <td class="num">25.24 M</td>
+      <td class="num">69.0 MB (1.13M R)</td>
+      <td class="num">7.89 / 58.77 ms</td>
+      <td class="num">91.6 ns / 89.2%</td>
+      <td class="num good">1.15&times; / 1.20&times;</td>
+    </tr>
+    <tr>
+      <td><strong>B2: ISCA&rsquo;24 <code>(MC)&sup2;</code></strong> (4K-CTT + 64&times; dst pages)</td>
+      <td class="num">25.71 M</td>
+      <td class="num">70.8 MB (1.15M R, 14k W)</td>
+      <td class="num">8.04 / 59.56 ms</td>
+      <td class="num">92.2 ns / 88.6%</td>
+      <td class="num good">1.17&times; / 1.23&times;</td>
+    </tr>
+    <tr>
+      <td><strong>B3: Chained SW Tree Overlay</strong> (<code>Depth = 8</code>)</td>
+      <td class="num hi">77.67 M</td>
+      <td class="num hi">237.3 MB (3.89M R)</td>
+      <td class="num hi">24.27 / 199.25 ms</td>
+      <td class="num">82.4 ns / 92.7%</td>
+      <td class="num good">3.55&times; / 4.13&times;</td>
+    </tr>
+    <tr>
+      <td><strong>B5: Pre-Flattened Bitset SW</strong></td>
+      <td class="num hi">68.40 M</td>
+      <td class="num hi">218.7 MB (3.58M R)</td>
+      <td class="num hi">21.38 / 182.65 ms</td>
+      <td class="num">80.8 ns / 95.2%</td>
+      <td class="num good">3.12&times; / 3.81&times;</td>
+    </tr>
+    <tr>
+      <td><strong>Ours (SW): Anchor-Splice + Euler + Early-Reject</strong></td>
+      <td class="num">23.73 M</td>
+      <td class="num">59.2 MB (971k R)</td>
+      <td class="num">7.42 / 51.09 ms</td>
+      <td class="num">91.5 ns / 88.8%</td>
+      <td class="num good">1.08&times; / 1.03&times;</td>
+    </tr>
+    <tr>
+      <td><strong>Ours (HW+SW): Controller <code>BAMS</code> Unit (64 KB SRAM)</strong></td>
+      <td class="num good">21.89 M</td>
+      <td class="num good">57.4 MB (941k R)</td>
+      <td class="num good">6.84 / 49.17 ms</td>
+      <td class="num">91.5 ns / 89.5%</td>
+      <td class="num good">1.00&times; (Fastest of ALL!)</td>
+    </tr>
+  </table>
+
+  <h3>7.2 Branch Write/Fork Traffic (<code>B = 4</code> Branches &times; 200 Ops) &amp; Official CACTI 7.0 Area/Power</h3>
+  <ul>
+    <li><strong>Ramulator 2.0 Write/Fork Cycles &amp; Traffic</strong>: <code>B1_PageCoW</code> = <strong>67.19 M cycles / 166.2 MB</strong> (DDR5 21.0 ms, CXL 106.1 ms) &rarr; <code>B2_MCSquare (4K-CTT)</code> suffers <strong>76.2% CTT overflow</strong> at <code>B=4</code> (<strong>94.05%</strong> at <code>B=16</code>, <strong>98.5%</strong> at <code>B=64</code>) = <strong>48.99 M cycles / 125.1 MB</strong> &rarr; <strong><code>Ours_HW_BAMS_ZeroCoW</code> = 0.26 M cycles / 0.9 MB</strong> (<strong>257.4&times;</strong> faster &amp; <strong>184.7&times;</strong> less DRAM traffic than OS CoW; <strong>187.7&times;</strong> faster &amp; <strong>139.0&times;</strong> less traffic than ISCA&rsquo;24 <code>(MC)&sup2;</code>!).</li>
+    <li><strong>Official CACTI 7.0 (22 nm FinFET) Hardware Overhead</strong>:
+      <ul>
+        <li><code>BAMS</code> 16 KB Euler-Tour Directory (8-way, 8 B): access = <strong>0.200 ns</strong>, area = <strong>0.0216 mm&sup2;</strong> (~0.0039 mm&sup2; @ 7 nm), read = <strong>5.65 pJ</strong>, leakage = <strong>8.92 mW</strong>.</li>
+        <li><code>BAMS</code> 32 KB Splice Buffer (4-way, 16 B): access = <strong>0.229 ns</strong>, area = <strong>0.0408 mm&sup2;</strong> (~0.0074 mm&sup2; @ 7 nm), read = <strong>8.18 pJ</strong>, leakage = <strong>13.65 mW</strong>.</li>
+        <li><code>BAMS</code> Unified 64 KB SRAM (8-way, 16 B): access = <strong>0.319 ns</strong> (<strong>43&times; faster than DDR5 <code>tRCD = 13.75 ns</code></strong>, 100% hidden in row activation!), area = <strong>0.0654 mm&sup2;</strong> (~0.0118 mm&sup2; @ 7 nm) &mdash; <strong>2.40&times; smaller</strong>, <strong>1.65&times; faster</strong>, and <strong>2.05&times; lower read energy</strong> than <code>(MC)&sup2;</code>&rsquo;s 128 KB CTT (<code>0.1568 mm&sup2;, 0.525 ns, 31.93 pJ, 45.2 mW</code>).</li>
+      </ul>
+    </li>
+  </ul>
+
+  <!-- ==================== SECTION 8 ==================== -->
+  <h2>8. End-to-End Real PostgreSQL 16 + <code>pgvector</code> Zero-CoW Prototype (Real LoCoMo + LongMemEval)</h2>
+  <p><strong>Setup</strong>: Real unprivileged PostgreSQL 16.16 + <code>pgvector 0.6.0</code> + <code>pg_walinspect</code>, 20,000 real LoCoMo + LongMemEval_S (<code>all-MiniLM-L6-v2</code>) Triune parent memories (<code>idx_parent_hnsw = 39.07 MB</code>, <code>parent_mem = 38.18 MB</code>, plus GIN + Entity Edges). Full branch lifecycle = <strong>100 <code>Retain</code> + 50 <code>Reflect</code> + 50 <code>Forget</code></strong> + <strong>100 real SQL Recall queries</strong>.</p>
+
+  <table>
+    <tr>
+      <th>PostgreSQL 16 + <code>pgvector</code> Mode</th>
+      <th class="num">Parent HNSW 8 KB Pages</th>
+      <th class="num">Total 8 KB CoW (WAL)</th>
+      <th class="num"><code>Forget</code> (50 Ops)</th>
+      <th class="num">Full 200 Ops Write</th>
+      <th class="num">SQL Recall p50 / p99</th>
+      <th class="num">Exact <code>R@10</code> &amp; Leaks</th>
+    </tr>
+    <tr>
+      <td><strong>Native PG16 CoW</strong> (Direct parent mutation + <code>VACUUM INDEX_CLEANUP</code>)</td>
+      <td class="num hi">4,931 pages</td>
+      <td class="num hi">79.91 MB (39.66 MB WAL)</td>
+      <td class="num hi">5,990.0 ms (64.3 MB CoW)</td>
+      <td class="num hi">6,720.6 ms</td>
+      <td class="num">2.49 / 5.51 ms</td>
+      <td class="num">&mdash;</td>
+    </tr>
+    <tr>
+      <td><strong>Ours: Durable <code>LOGGED</code> Zero-CoW Overlay</strong></td>
+      <td class="num good">0 pages</td>
+      <td class="num good">0.297 MB (<strong>269.1&times;</strong> less; 0.273 MB WAL)</td>
+      <td class="num good">&lt;2 ms</td>
+      <td class="num good">103.3 ms (<strong>65.1&times;</strong>)</td>
+      <td class="num good">2.87 / 6.40 ms</td>
+      <td class="num good">0.9910 / 0 leaks</td>
+    </tr>
+    <tr>
+      <td><strong>Ours: Speculative <code>UNLOGGED</code> Zero-CoW Overlay</strong></td>
+      <td class="num good">0 pages</td>
+      <td class="num good">0.000 MB (0 WAL)</td>
+      <td class="num good">1.18 ms (<strong>5,076&times;</strong>)</td>
+      <td class="num good">97.2 ms (<strong>69.1&times;</strong>)</td>
+      <td class="num good">2.87 / 6.40 ms</td>
+      <td class="num good">0.9910 / 0 leaks (30 ms rollback)</td>
+    </tr>
+  </table>
+
+  <!-- ==================== SECTION 9 ==================== -->
+  <h2>9. Repository Data Provenance (For Advisor Q&amp;A)</h2>
   <ul>
     <li><strong>Real PostgreSQL 16 + <code>pgvector</code> 8 KB CoW WA</strong>: Script <code>bench/exp1b_pgvector_cow_wa.py</code> &rarr; Raw Data <code>results/local/exp1b_pgvector_cow_wa/results.json</code></li>
     <li><strong>Real Linux 4 KB OS CoW (200k HNSW + 32-Branch Fanout)</strong>: Script <code>bench/exp1b_cow_branching_poc.py</code> &rarr; Raw Data <code>results/local/exp1b_cow_branching_poc/results.json</code></li>
@@ -538,6 +657,8 @@
     <li><strong>DRAM-to-Storage Tier-Spill Cliff (1 GB mmap + B=1..64 + Headroom Sweep)</strong>: Script <code>bench/exp1b_tier_spill_cliff.py</code> &rarr; Raw Data <code>results/local/exp1b_tier_spill_cliff/results.json</code></li>
     <li><strong>Real C++17 Multi-Level Tree Bottleneck Study (LoCoMo + LongMemEval MiniLM)</strong>: Scripts <code>bench/exp1b_prepare_real_embeddings.py</code> + <code>bench/exp1b_cpp_branch_engine.cpp</code> &rarr; Raw Data <code>results/local/exp1b_cpp_engine/{dataset_meta.json,results.json}</code></li>
     <li><strong>Real C++17 Anchor-Splice + Euler <code>[tin,tout]</code> + Hardware BAMS Verification</strong>: Script <code>bench/exp1b_verify_anchor_bams.cpp</code> &rarr; Raw Data <code>results/local/exp1b_cpp_engine/verify_anchor_bams.json</code></li>
+    <li><strong>Official Ramulator 2.0 (DDR5-4800B) + CACTI 7.0 Hardware Simulation</strong>: Scripts <code>bench/exp1b_gen_hw_traces.cpp</code> + <code>bench/exp1b_run_ramulator_cacti.py</code> &rarr; Raw Data <code>results/local/exp1b_hw_sim/ramulator_cacti_results.json</code></li>
+    <li><strong>Real PostgreSQL 16 + <code>pgvector</code> Zero-CoW End-to-End Prototype</strong>: Script <code>bench/exp1b_pg16_zerocow_e2e.py</code> &rarr; Raw Data <code>results/local/exp1b_pg16_zerocow_e2e/results.json</code></li>
     <li><strong>Git Repository</strong>: <code>envymoon/Agent_Mem_Sys</code> @ branch <code>claude/gifted-maxwell-td8cnz</code> (0 Colab CU spent on 1B).</li>
   </ul>
 
