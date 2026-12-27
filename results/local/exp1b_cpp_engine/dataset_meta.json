@@ -1,0 +1,25 @@
+{
+  "timestamp_utc": "2026-12-27T06:10:22Z",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "dim": 384,
+  "datasets": [
+    "snap-research/locomo (locomo10.json)",
+    "xiaowu0162/longmemeval-cleaned (longmemeval_s_cleaned.json)"
+  ],
+  "n_parent": 32000,
+  "n_branch_pool": 8000,
+  "n_queries": 500,
+  "entity_deg": 8,
+  "mean_query_top1_cosine": 0.5919,
+  "binary_file": "/home/antigravity/exp1b_assets/real_agent_mem_384d.bin",
+  "binary_size_mb": 60.33,
+  "total_prep_seconds": 435.46,
+  "corpus_stats": {
+    "locomo_turns_used": 5846,
+    "longmemeval_turns_used": 34458,
+    "total_unique_real_turns": 40304,
+    "queries_longmemeval_knowledge_update": 34,
+    "queries_total": 500,
+    "unique_sessions": 4121
+  }
+}
